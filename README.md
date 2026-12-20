@@ -36,7 +36,9 @@ npx serve -l 8080
 
 - 首頁主視覺是 three.js 3D 零件場景（`assets/hero3d.js`），版本在 `index.html` 的 importmap 指定。載入失敗或不支援 WebGL 時會自動退回漸層背景。
 - 主視覺移出畫面或分頁切到背景時會暫停動畫；系統開啟「減少動態」時只顯示靜態畫面，淡入效果也會關閉。
-- 首頁「OUR WORKS」區塊會把所有軟體的截圖做成環形輪播（推薦的軟體排前面），點中間那張進介紹頁。
+- 首頁「OUR WORKS」區塊會從每個軟體取前兩張截圖，輪流排成環形輪播（推薦的軟體排前面），點中間那張進介紹頁。
+- 右上角的月亮／太陽按鈕切換亮色與「星空暗色」皮膚（`assets/theme.js`）。選擇會記在瀏覽器裡；沒選過就跟著系統的深色模式。暗色時背景會畫閃爍的星星與流星，分頁切到背景時暫停。
+- 內容區最寬 1440px（`style.css` 的 `--maxw`）。
 - 截圖在頁內輪播，點圖片開全螢幕燈箱，不會開新分頁。截圖比例不限，建議寬度 1600px 以上、存成 WebP 或 PNG。
 
 ## 新增一個軟體
@@ -57,6 +59,8 @@ npx serve -l 8080
    | `description` | | 詳細介紹，空一行（`\n\n`）分段 |
    | `features` | | 主要功能清單 |
    | `cover` | | 首頁卡片的封面圖；沒填就用第一張截圖 |
+   | `homepage` | | 官方網站網址（https），顯示在介紹頁資訊欄 |
+   | `source` | | 原始碼網址（https），顯示為「原始碼 GitHub ↗」 |
    | `screenshots` | | `[{ "src": "assets/screenshots/xxx.png", "caption": "說明" }]`；`src` 留空會顯示「截圖準備中」 |
    | `requirements` | | 系統需求 `[{ "label": "作業系統", "value": "Windows 10 以上" }]` |
    | `install` | | 安裝步驟清單 |
@@ -102,6 +106,10 @@ gh release create pinterest-adblock-v1.1.0 release-assets/pinterest-adblock-1.1.
 (Get-FileHash release-assets/pinterest-adblock-1.1.0.zip -Algorithm SHA256).Hash.ToLower()
 ```
 
+### 檔案放在其他倉庫的軟體
+
+像靈光閣的安裝檔在 `catboss1995/lumina-craft-releases`，`downloads` 直接填完整的 `url`，不需要複製檔案過來；`file` 與 `sha256` 只是給頁面顯示用。
+
 ### 發布新版本（既有軟體）
 
 1. 打包新檔放進 `release-assets/`，用新 tag 執行 `gh release create`。
@@ -136,3 +144,24 @@ npx wrangler pages deploy . --project-name catboss-parts
 > 注意：用 Wrangler 直接上傳時，`release-assets/` 也會被一起上傳，請先移開該資料夾，或只上傳網站需要的檔案。
 
 Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參數會保留，不影響使用。
+
+## 推薦其他開發者的作品
+
+首頁「推薦好作品」區塊的資料在 `data/software.json` 最後的 `recommended`。新增一筆：
+
+```json
+{
+  "name": "作品名稱",
+  "author": "作者",
+  "kind": "iOS／Android App",
+  "summary": "一兩句介紹",
+  "url": "https://點卡片會開的網址",
+  "tags": ["獸圈", "社群"],
+  "links": [{ "label": "官網", "url": "https://..." }],
+  "hue": 150
+}
+```
+
+- `tags` 會變成 #標籤，訪客點標籤可以篩選。
+- 卡片頭像用作品名稱第一個字自動產生，不放別人的 Logo；`hue`（0–360）可選，決定頭像與光暈的顏色。
+- 網址只接受 `https://`。沒有任何一筆時，整個區塊會自動隱藏。

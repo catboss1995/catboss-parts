@@ -162,12 +162,11 @@
     $('#marquee').innerHTML = '<div>' + run + '</div><div>' + run + '</div>';
 
     /* 作品展示 */
-    var slides = [];
-    data.software.slice().sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); }).forEach(function (sw) {
-      (sw.screenshots || []).filter(function (s) { return s.src; }).forEach(function (s) {
-        slides.push({ sw: sw, src: s.src, caption: s.caption });
-      });
+    /* 每個作品取前兩張截圖，輪流排（推薦的作品優先），避免同一個作品連續好幾張 */
+    var slides = [], perSw = data.software.slice().sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); }).map(function (sw) {
+      return (sw.screenshots || []).filter(function (s) { return s.src; }).slice(0, 2).map(function (s) { return { sw: sw, src: s.src, caption: s.caption }; });
     });
+    for (var round = 0; round < 2; round++) perSw.forEach(function (arr) { if (arr[round]) slides.push(arr[round]); });
     Coverflow($('#coverflow'), slides, data);
 
     /* 探索 */
@@ -259,6 +258,53 @@
     sortSel.addEventListener('change', function () { state.sort = sortSel.value; update(); });
     update();
     reveal('.bento-card');
+    renderPicks(data);
+  }
+
+  /* 推薦其他開發者的作品：資料在 software.json 的 recommended，可用 #tag 篩選 */
+  function safeUrl(u) { return /^https:\/\//.test(String(u || '')) ? String(u) : ''; }
+  function renderPicks(data) {
+    var picks = (data.recommended || []).filter(function (p) { return p && p.name && safeUrl(p.url); });
+    var sec = $('#picks');
+    if (!sec || !picks.length) return;
+    sec.hidden = false;
+    var tags = [];
+    picks.forEach(function (p) { (p.tags || []).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
+    var active = '';
+    function drawTags() {
+      $('#pick-tags').innerHTML = ['', ].concat(tags).map(function (t) {
+        return '<button type="button" class="pick-tag' + (t === active ? ' active' : '') + '" data-tag="' + esc(t) + '">' + (t ? '#' + esc(t) : '全部') + '</button>';
+      }).join('');
+    }
+    function draw() {
+      drawTags();
+      var hues = [18, 330, 265, 200, 150, 40];
+      $('#pick-list').innerHTML = picks.filter(function (p) { return !active || (p.tags || []).indexOf(active) >= 0; }).map(function (p, i) {
+        var hue = typeof p.hue === 'number' ? p.hue : hues[picks.indexOf(p) % hues.length];
+        var initial = Array.from(String(p.name).trim())[0] || '?';
+        var links = (p.links || []).filter(function (l) { return l && l.label && safeUrl(l.url); }).map(function (l) {
+          return '<a class="pick-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>';
+        }).join('');
+        return '<article class="pick-card" style="--h:' + hue + '">' +
+          '<div class="pick-top"><span class="pick-avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+            '<div class="pick-title"><h3><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a></h3>' +
+            '<p>by ' + esc(p.author || '—') + (p.kind ? ' · ' + esc(p.kind) : '') + '</p></div>' +
+            '<span class="pick-out" aria-hidden="true">' + icon('arrow') + '</span></div>' +
+          '<p class="pick-summary">' + esc(p.summary || '') + '</p>' +
+          '<p class="pick-chips">' + (p.tags || []).map(function (t) { return '<button type="button" class="pick-chip" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('') + '</p>' +
+          (links ? '<p class="pick-links">' + links + '</p>' : '') +
+        '</article>';
+      }).join('');
+      reveal('.pick-card');
+    }
+    sec.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tag]');
+      if (!b) return;
+      var t = b.getAttribute('data-tag');
+      active = (b.classList.contains('pick-chip') && t === active) ? '' : t;
+      draw();
+    });
+    draw();
   }
 
   /* 環形輪播（coverflow）：中間一張放大，兩側往後傾斜；可拖曳、滑動、方向鍵、自動播放 */
@@ -367,7 +413,9 @@
       ['分類', '<span class="with-ico">' + icon(c.icon) + esc(c.name) + '</span>'],
       ['授權', sw.license && esc(sw.license)],
       ['平台', esc((sw.platforms || []).join('、'))],
-      ['檔案大小', main && main.size && esc(main.size)]
+      ['檔案大小', main && main.size && esc(main.size)],
+      ['官方網站', sw.homepage && /^https:\/\//.test(sw.homepage) && '<a href="' + esc(sw.homepage) + '" target="_blank" rel="noopener">' + esc(sw.homepage.replace(/^https:\/\/|\/$/g, '')) + ' ↗</a>'],
+      ['原始碼', sw.source && /^https:\/\//.test(sw.source) && '<a href="' + esc(sw.source) + '" target="_blank" rel="noopener">GitHub ↗</a>']
     ].filter(function (r) { return r[1]; });
 
     var dlButtons = downloads.map(function (d, i) {

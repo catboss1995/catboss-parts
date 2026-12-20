@@ -7,11 +7,191 @@
     "downloadRepo": "catboss1995/catboss-parts"
   },
   "categories": [
-    { "id": "browser-extension", "name": "瀏覽器擴充功能", "icon": "browser" },
-    { "id": "desktop", "name": "桌面軟體", "icon": "monitor" },
-    { "id": "tool", "name": "小工具與腳本", "icon": "terminal" }
+    {
+      "id": "browser-extension",
+      "name": "瀏覽器擴充功能",
+      "icon": "browser"
+    },
+    {
+      "id": "desktop",
+      "name": "桌面軟體",
+      "icon": "monitor"
+    },
+    {
+      "id": "tool",
+      "name": "小工具與腳本",
+      "icon": "terminal"
+    }
   ],
   "software": [
+    {
+      "id": "lumina-craft",
+      "name": "靈光閣 Lumina Craft",
+      "category": "desktop",
+      "icon": "assets/icons/lumina-craft.png",
+      "summary": "給繪師的委託工作室：排單看板、待收款、交稿月曆、個人門戶頁與認親卡冊，一本帳理清楚。",
+      "version": "5.2.5",
+      "updated": "2026-12-20",
+      "license": "免費",
+      "platforms": [
+        "Windows",
+        "Android",
+        "網頁版"
+      ],
+      "tags": [
+        "繪師",
+        "委託管理",
+        "記帳",
+        "獸圈",
+        "同人場次",
+        "離線"
+      ],
+      "featured": true,
+      "homepage": "https://lumina-craft.pages.dev/",
+      "description": "靈光閣把委託排單看板、待收款、交稿月曆、個人門戶頁和認親卡冊放進同一個 App。打開工作台就知道進行中有幾件、7 天內要交幾件，扣掉手續費後實際拿到多少、時薪多少也都幫你算好。\n\n資料預設存在你自己的裝置，不用註冊、離線也能用；想多台裝置一起用，可以掃 QR 點對點直連，或接上你自己的 Firebase 專案即時同步。Windows、Android 與網頁版都免費。",
+      "features": [
+        "委託看板與工作台：依階段分欄拖曳，進度、工時一目了然",
+        "線上委託收件匣，審核後直接建單",
+        "實收淨額與真實時薪：扣除 PayPal 等手續費，外幣自動換算新台幣",
+        "交稿月曆：一鍵帶入台灣動漫場次、獸聚、海外場次，每格附農曆",
+        "個人門戶頁：委託狀態、名額與價目表和帳本連動，匯出成單一 HTML",
+        "閃卡名片與認親卡冊，內建 23 種紙、11 種加工的紙樣本冊",
+        "靈感素材庫、審圖板、縮時錄製、配色盤、番茄鐘等繪圖小工具",
+        "瀏覽器採集外掛：拖曳收藏網頁圖片、區域與整頁截圖",
+        "直播前按 Alt+P 一鍵隱藏帳本內容",
+        "離線優先、免註冊；備份與同步自動排除金鑰"
+      ],
+      "screenshots": [
+        {
+          "src": "assets/screenshots/lumina-craft-dashboard.webp",
+          "caption": "工作台：進行中委託、累計工時、待收款與委託看板"
+        },
+        {
+          "src": "assets/screenshots/lumina-craft-finance.webp",
+          "caption": "財務與時薪：累計接單、實收淨額、平均時薪與待收款明細"
+        },
+        {
+          "src": "assets/screenshots/lumina-craft-calendar.webp",
+          "caption": "行事曆與場次：交稿日、到期提醒與自動帶入的場次"
+        },
+        {
+          "src": "assets/screenshots/lumina-craft-portal.webp",
+          "caption": "個人門戶工作室：左邊編輯、右邊即時預覽手機版個人頁"
+        },
+        {
+          "src": "assets/screenshots/lumina-craft-flashcard.webp",
+          "caption": "閃卡名片：正面顯示名稱、Handle 與開放委託狀態"
+        }
+      ],
+      "requirements": [
+        {
+          "label": "Windows",
+          "value": "Windows 10／11，64 位元（x64）"
+        },
+        {
+          "label": "Android",
+          "value": "Android 8.0 以上"
+        },
+        {
+          "label": "網頁版",
+          "value": "新版瀏覽器；iPhone／iPad／Mac 可用網頁版加入主畫面"
+        },
+        {
+          "label": "帳號",
+          "value": "不需要註冊，資料預設只存在你的裝置"
+        },
+        {
+          "label": "程式碼簽章",
+          "value": "安裝檔尚未簽章，Windows 可能跳出「已保護您的電腦」，比對 SHA-256 後按「其他資訊 › 仍要執行」"
+        }
+      ],
+      "install": [
+        "Windows：下載安裝版並執行；不想安裝可以改用免安裝版。",
+        "若跳出「Windows 已保護您的電腦」，先比對下方的 SHA-256 檢查碼，再按「其他資訊」→「仍要執行」。",
+        "Android：下載 APK 後點開安裝，第一次需允許「安裝不明來源的應用程式」。",
+        "iPhone／iPad／Mac：直接開啟網頁版（catboss1995.github.io/lumina-craft），用「加入主畫面」就能離線使用。",
+        "瀏覽器採集外掛：解壓縮後雙擊「一鍵安裝外掛.bat」，再用「載入未封裝項目」安裝。"
+      ],
+      "downloads": [
+        {
+          "label": "下載 v5.2.5（Windows 安裝版）",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaCraft-Setup-5.2.5.exe",
+          "file": "LuminaCraft-Setup-5.2.5.exe",
+          "size": "100 MB",
+          "sha256": "b4a6926244ce19e29f22644bf7219b445a307805f4ab222263ad39b1eebf0560"
+        },
+        {
+          "label": "Windows 免安裝版",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaCraft-Portable-5.2.5.exe",
+          "file": "LuminaCraft-Portable-5.2.5.exe",
+          "size": "88 MB",
+          "sha256": "104509174c4be20b12f2a9db83bf0cb86290428f6aaa8c6cd2a68eced1e44024"
+        },
+        {
+          "label": "Android APK",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaCraft-5.2.5.apk",
+          "file": "LuminaCraft-5.2.5.apk",
+          "size": "2.0 MB",
+          "sha256": "4016e857eb9ff20f0e4f3212d13600bbbefa07c497e41f02b46c3eda34c4d90f"
+        },
+        {
+          "label": "瀏覽器採集外掛 v4.0.1",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaClipper-Extension-4.0.1.zip",
+          "file": "LuminaClipper-Extension-4.0.1.zip",
+          "size": "27 KB",
+          "sha256": "1f0e154d703e21772249fc7555f876873fffaa6b02abfc6175938775c07c3760"
+        },
+        {
+          "label": "開啟網頁版（免安裝）",
+          "url": "https://catboss1995.github.io/lumina-craft/",
+          "note": "安裝檔只放在官方網站與 github.com/catboss1995/lumina-craft-releases，請勿使用其他網站轉載的檔案。"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "5.2.5",
+          "date": "2026-12-20",
+          "notes": [
+            "新圖示、紙樣本冊與手機月曆"
+          ]
+        },
+        {
+          "version": "5.2.4",
+          "date": "2026-12-20",
+          "notes": [
+            "手機完整版與全新個人網頁"
+          ]
+        },
+        {
+          "version": "5.2.3",
+          "date": "2026-12-20",
+          "notes": [
+            "可點的月曆、里程碑與認親卡編輯"
+          ]
+        },
+        {
+          "version": "5.2.1",
+          "date": "2026-12-19",
+          "notes": [
+            "閃卡名片、離線交換與同步修正"
+          ]
+        },
+        {
+          "version": "5.0.1",
+          "date": "2026-12-10",
+          "notes": [
+            "安全強化更新"
+          ]
+        },
+        {
+          "version": "5.0.0",
+          "date": "2026-12-09",
+          "notes": [
+            "跨平台 App 與雙軌即時同步"
+          ]
+        }
+      ]
+    },
     {
       "id": "pinterest-adblock",
       "name": "Pinterest Ad Blocker",
@@ -21,8 +201,17 @@
       "version": "1.1.0",
       "updated": "2026-12-20",
       "license": "免費",
-      "platforms": ["Chrome", "Edge", "Brave"],
-      "tags": ["Pinterest", "廣告封鎖", "MV3", "隱私"],
+      "platforms": [
+        "Chrome",
+        "Edge",
+        "Brave"
+      ],
+      "tags": [
+        "Pinterest",
+        "廣告封鎖",
+        "MV3",
+        "隱私"
+      ],
       "featured": true,
       "description": "一個 Manifest V3 瀏覽器擴充功能，專門隱藏 Pinterest 上的推廣／贊助圖釘（Promoted、Sponsored、推廣、贊助、贊助內容…），並把廣告留下的空位補起來，版面不會出現破洞。\n\n支援 pinterest.com 及各國網域（tw.pinterest.com 等）。不發出任何網路請求、不含統計、不載入遠端程式碼，唯一需要的權限是 storage，網站存取僅限 Pinterest 網域。",
       "features": [
@@ -36,15 +225,36 @@
         "零網路請求、零統計、零遠端程式碼"
       ],
       "screenshots": [
-        { "src": "assets/screenshots/pinterest-adblock-real-before.webp", "caption": "安裝前：Pinterest 動態裡混著推廣圖釘（紅框處的「贊助內容」）" },
-        { "src": "assets/screenshots/pinterest-adblock-real-after.webp", "caption": "安裝後：推廣圖釘消失，下面的圖釘自動往上補位，不留空洞" },
-        { "src": "assets/screenshots/pinterest-adblock-popup.webp", "caption": "彈出視窗：開關、本分頁與累計封鎖數、預覽模式等選項" }
+        {
+          "src": "assets/screenshots/pinterest-adblock-real-before.webp",
+          "caption": "安裝前：Pinterest 動態裡混著推廣圖釘（紅框處的「贊助內容」）"
+        },
+        {
+          "src": "assets/screenshots/pinterest-adblock-real-after.webp",
+          "caption": "安裝後：推廣圖釘消失，下面的圖釘自動往上補位，不留空洞"
+        },
+        {
+          "src": "assets/screenshots/pinterest-adblock-popup.webp",
+          "caption": "彈出視窗：開關、本分頁與累計封鎖數、預覽模式等選項"
+        }
       ],
       "requirements": [
-        { "label": "瀏覽器", "value": "Chrome 105 以上，或 Edge、Brave 等 Chromium 系瀏覽器" },
-        { "label": "作業系統", "value": "Windows、macOS、Linux（只要能執行上述瀏覽器）" },
-        { "label": "權限", "value": "storage；網站存取僅限 Pinterest 網域" },
-        { "label": "安裝方式", "value": "以「載入未封裝項目」安裝（尚未上架商店）" }
+        {
+          "label": "瀏覽器",
+          "value": "Chrome 105 以上，或 Edge、Brave 等 Chromium 系瀏覽器"
+        },
+        {
+          "label": "作業系統",
+          "value": "Windows、macOS、Linux（只要能執行上述瀏覽器）"
+        },
+        {
+          "label": "權限",
+          "value": "storage；網站存取僅限 Pinterest 網域"
+        },
+        {
+          "label": "安裝方式",
+          "value": "以「載入未封裝項目」安裝（尚未上架商店）"
+        }
       ],
       "install": [
         "下載 zip 檔並解壓縮到一個固定的資料夾（之後請不要刪除或搬移它）。",
@@ -76,9 +286,288 @@
         {
           "version": "1.0.0",
           "date": "2026-12-13",
-          "notes": ["第一版發布"]
+          "notes": [
+            "第一版發布"
+          ]
         }
       ]
+    },
+    {
+      "id": "lumitranslate-ai",
+      "name": "LumiTranslate AI",
+      "category": "browser-extension",
+      "icon": "assets/icons/lumitranslate-ai.png",
+      "summary": "免費 AI 網頁翻譯擴充：整頁雙語對照、12 種翻譯與 AI 引擎、圖片翻譯、整頁摘要與生字本。",
+      "version": "3.0.0",
+      "updated": "2026-12-08",
+      "license": "免費（MIT 開源）",
+      "platforms": [
+        "Chrome",
+        "Edge",
+        "Firefox"
+      ],
+      "tags": [
+        "翻譯",
+        "AI",
+        "雙語對照",
+        "Gemini",
+        "生字本"
+      ],
+      "featured": true,
+      "source": "https://github.com/catboss1995/lumitranslate-ai",
+      "description": "跨瀏覽器（Chrome／Edge 與 Firefox，Manifest V3）的免費 AI 網頁翻譯擴充功能。按一下就把整頁變成原文、譯文上下對照，不用申請任何金鑰就能用 Microsoft Bing 與 Google 免費翻譯；想要更自然的譯文，再填入免費的 Gemini、Groq、OpenRouter 等 AI 金鑰即可。\n\n除了網頁翻譯，也能翻譯圖片裡的文字、一鍵產生整頁重點摘要、讓多個引擎的譯文並排比較，並把查過的單字收進個人生字本，匯出成 Anki 卡片。所有金鑰只存在你自己的瀏覽器裡。",
+      "features": [
+        "整頁雙語對照翻譯，4 種譯文樣式，也可以只顯示譯文",
+        "12 種翻譯與 AI 引擎：Bing、Google 免金鑰，Gemini、Groq、Cerebras、OpenRouter、DeepL、Ollama 本機 AI 等",
+        "引擎失敗時自動切換到下一個，AI 譯文逐字串流顯示",
+        "對圖片按右鍵，翻譯圖片、漫畫或截圖裡的文字",
+        "一鍵產生整頁重點摘要與專有名詞整理",
+        "多引擎譯文並排比較，附延遲毫秒數",
+        "個人雙語生字本，內建閃卡測驗，可匯出 Anki／Quizlet CSV",
+        "在輸入框連按 3 下空白鍵，把中文換成外語，可選語氣",
+        "YouTube 雙語字幕；雙語文件與 SRT 字幕閱讀器",
+        "自訂術語對照表；設定可匯出、匯入"
+      ],
+      "screenshots": [
+        {
+          "src": "assets/screenshots/lumitranslate-ai-page.webp",
+          "caption": "整頁雙語對照：英文段落下方直接附上繁體中文譯文"
+        },
+        {
+          "src": "assets/screenshots/lumitranslate-ai-menu.webp",
+          "caption": "網頁右側的懸浮選單：切換引擎、譯文樣式、摘要與自動翻譯"
+        },
+        {
+          "src": "assets/screenshots/lumitranslate-ai-popup.webp",
+          "caption": "彈出視窗：整頁翻譯、輸入翻外語、生字本與紀錄"
+        },
+        {
+          "src": "assets/screenshots/lumitranslate-ai-options.webp",
+          "caption": "設定頁：選擇運作模式與免費翻譯引擎"
+        }
+      ],
+      "requirements": [
+        {
+          "label": "瀏覽器",
+          "value": "Chrome、Edge 等 Chromium 系瀏覽器，或 Firefox 109 以上"
+        },
+        {
+          "label": "作業系統",
+          "value": "Windows、macOS、Linux（只要能執行上述瀏覽器）"
+        },
+        {
+          "label": "AI 金鑰",
+          "value": "選填。不填也能用 Bing／Google 免費翻譯；AI 功能需自備免費金鑰"
+        },
+        {
+          "label": "權限",
+          "value": "storage、contextMenus、activeTab；只連線到各翻譯與 AI 服務的網址"
+        },
+        {
+          "label": "安裝方式",
+          "value": "以「載入未封裝項目」安裝（尚未上架商店）"
+        }
+      ],
+      "install": [
+        "Chrome／Edge：下載 zip 檔並解壓縮到一個固定的資料夾（之後請不要刪除或搬移它）。",
+        "開啟 chrome://extensions（Edge：edge://extensions），打開右上角的「開發人員模式」。",
+        "按「載入未封裝項目」，選擇剛剛解壓縮、含有 manifest.json 的資料夾。",
+        "Firefox：下載 xpi 檔，開啟 about:debugging#/runtime/this-firefox，按「載入暫時附加元件」並選擇該檔案。",
+        "打開任何外文網頁，按 Alt+T 或右側的「文」按鈕即可開始翻譯。"
+      ],
+      "downloads": [
+        {
+          "label": "下載 v3.0.0（Chrome／Edge）",
+          "file": "LumiTranslate-AI-v3.0.0-chrome-edge.zip",
+          "tag": "lumitranslate-ai-v3.0.0",
+          "size": "277 KB",
+          "sha256": "43b4bddd0b3a709031d9113dcaf1e3f71624267db2a3cea2b562ff37268ae142"
+        },
+        {
+          "label": "下載 v3.0.0（Firefox）",
+          "file": "LumiTranslate-AI-v3.0.0-firefox.xpi",
+          "tag": "lumitranslate-ai-v3.0.0",
+          "size": "277 KB",
+          "sha256": "600991000406c0ea2143eb7d60733e16c04704603d53eb872f743e67fd619b13",
+          "note": "Firefox 版為未簽章的 .xpi，需用「載入暫時附加元件」安裝，重開瀏覽器後要重新載入。"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "3.0.0",
+          "date": "2026-12-08",
+          "notes": [
+            "整合多家免費 AI 供應商，並支援自動故障切換",
+            "AI 譯文逐字串流顯示",
+            "新增圖片文字翻譯、整頁摘要、多引擎對比",
+            "新增雙語生字本與 Anki 匯出"
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-07",
+          "notes": [
+            "第一版發布"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hf-lens",
+      "name": "HF Lens",
+      "category": "browser-extension",
+      "icon": "assets/icons/hf-lens.png",
+      "summary": "Hugging Face Hub 的中文助手：模型白話懶人包、顯存估算、授權燈號與 README 雙語翻譯。",
+      "version": "1.0.0",
+      "updated": "2026-12-08",
+      "license": "免費",
+      "platforms": [
+        "Chrome",
+        "Edge",
+        "Firefox"
+      ],
+      "tags": [
+        "Hugging Face",
+        "AI 模型",
+        "VRAM",
+        "中文化",
+        "Gemini"
+      ],
+      "featured": true,
+      "description": "專為 Hugging Face Hub（huggingface.co）打造的瀏覽器擴充功能。打開任何模型、資料集或 Space 頁面，就會在上方出現一張中文分析卡片：這個模型在做什麼、要多少顯存、能不能商用，以及可以直接複製的上手程式碼。\n\n基本分析完全不需要 API 金鑰。填入免費的 Google Gemini 金鑰後，還能讓 AI 讀 README 寫出更深入的懶人包，並把英文 README 翻成繁體中文雙語對照。",
+      "features": [
+        "模型／資料集／Space 白話懶人包卡片，免金鑰即時分析",
+        "顯存（VRAM）估算：FP16 原版與 4-bit 量化各需要多少，附顯卡建議",
+        "商用授權紅黃綠燈：把 Apache、MIT、Llama、CC-BY-NC 等條款說成白話",
+        "自動產生 Ollama、Transformers、Diffusers 等上手程式碼",
+        "搜尋列表頁的每張卡片加上中文簡介、參數量與「快速解讀」",
+        "HF 網頁介面中文化，滑過標籤就跳出繁中術語百科",
+        "README 雙語對照翻譯，保留程式碼區塊，快捷鍵 Alt+H",
+        "Gemini 模型自動選快又穩的那個，遇到限流自動切換"
+      ],
+      "screenshots": [
+        {
+          "src": "assets/screenshots/hf-lens-model.webp",
+          "caption": "模型頁的中文分析卡：用途、參數量與顯存、商用授權、中文支援度"
+        },
+        {
+          "src": "assets/screenshots/hf-lens-list.webp",
+          "caption": "模型列表：每個模型下方加上中文任務說明、4-bit 顯存與「快速解讀」"
+        },
+        {
+          "src": "assets/screenshots/hf-lens-popup.webp",
+          "caption": "彈出視窗：介面中文化模式與各項功能開關"
+        },
+        {
+          "src": "assets/screenshots/hf-lens-options.webp",
+          "caption": "設定頁：填入免費 Gemini 金鑰，並選擇 AI 模型切換方式"
+        }
+      ],
+      "requirements": [
+        {
+          "label": "瀏覽器",
+          "value": "Chrome、Edge 等 Chromium 系瀏覽器，或 Firefox 109 以上"
+        },
+        {
+          "label": "作業系統",
+          "value": "Windows、macOS、Linux（只要能執行上述瀏覽器）"
+        },
+        {
+          "label": "AI 金鑰",
+          "value": "選填。AI 深度解讀與 README 翻譯需要免費的 Gemini 金鑰"
+        },
+        {
+          "label": "權限",
+          "value": "storage、activeTab；網站存取僅限 huggingface.co 與 Gemini API"
+        },
+        {
+          "label": "安裝方式",
+          "value": "以「載入未封裝項目」安裝（尚未上架商店）"
+        }
+      ],
+      "install": [
+        "Chrome／Edge：下載 zip 檔並解壓縮到一個固定的資料夾（之後請不要刪除或搬移它）。",
+        "開啟 chrome://extensions（Edge：edge://extensions），打開右上角的「開發人員模式」。",
+        "按「載入未封裝項目」，選擇剛剛解壓縮、含有 manifest.json 的資料夾。",
+        "Firefox：下載 xpi 檔，開啟 about:debugging#/runtime/this-firefox，按「載入暫時附加元件」並選擇該檔案。",
+        "打開 huggingface.co 上任何一個模型頁面，分析卡片就會出現。"
+      ],
+      "downloads": [
+        {
+          "label": "下載 v1.0.0（Chrome／Edge）",
+          "file": "HF-Lens-v1.0.0-chrome-edge.zip",
+          "tag": "hf-lens-v1.0.0",
+          "size": "295 KB",
+          "sha256": "87887a439dccdf7138bbc84430c4d52522fc323ce4f8668413918b51f8fa926a"
+        },
+        {
+          "label": "下載 v1.0.0（Firefox）",
+          "file": "HF-Lens-v1.0.0-firefox.xpi",
+          "tag": "hf-lens-v1.0.0",
+          "size": "295 KB",
+          "sha256": "85be276f2e6a25a98bc51fa031fcf240125a0d2b89578998c446c369c0edd75e",
+          "note": "Firefox 版為未簽章的 .xpi，需用「載入暫時附加元件」安裝，重開瀏覽器後要重新載入。"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-08",
+          "notes": [
+            "第一版發布"
+          ]
+        }
+      ]
+    }
+  ],
+  "recommended": [
+    {
+      "name": "Kemori",
+      "author": "熊沢 影なお",
+      "kind": "iOS／Android App",
+      "summary": "給獸圈的社群 App：一個帳號可以有多個獸設，用自己或獸設的身份發文、開相簿、揪團參加活動。晚上 6 點到早上 6 點還有營火可以坐坐。",
+      "url": "https://kemori.app/",
+      "tags": [
+        "獸圈",
+        "社群",
+        "獸設",
+        "App"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://kemori.app/"
+        },
+        {
+          "label": "App Store",
+          "url": "https://apps.apple.com/tw/app/kemori/id6838194963"
+        },
+        {
+          "label": "Google Play",
+          "url": "https://play.google.com/store/apps/details?id=com.piewalker.kemori"
+        }
+      ],
+      "hue": 150
+    },
+    {
+      "name": "獸展通 FurExpo",
+      "author": "Dent Lion",
+      "kind": "網頁工具（公開測試中）",
+      "summary": "以獸展販售會為主的工具：買家可以先設定預買清單、查看售價；攤主可以在後台上架商品、管理庫存，現場還能用內建的 POS 快速結帳。",
+      "url": "https://www.facebook.com/share/p/197v2CSbgG/",
+      "tags": [
+        "獸圈",
+        "獸展",
+        "販售會",
+        "POS"
+      ],
+      "links": [
+        {
+          "label": "作者介紹貼文",
+          "url": "https://www.facebook.com/share/p/197v2CSbgG/"
+        }
+      ],
+      "hue": 28
     }
   ]
 }
