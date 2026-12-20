@@ -553,8 +553,8 @@
       "name": "獸展通 FurExpo",
       "author": "Dent Lion",
       "kind": "網頁工具（公開測試中）",
-      "summary": "以獸展販售會為主的工具：買家可以先設定預買清單、查看售價；攤主可以在後台上架商品、管理庫存，現場還能用內建的 POS 快速結帳。",
-      "url": "https://www.facebook.com/share/p/197v2CSbgG/",
+      "summary": "逛獸展的好夥伴：一次看完每場獸展的攤位、攤主與周邊售價，入場前就排好預買清單。攤主可以在後台上架商品、管理庫存，現場還能用內建 POS 快速結帳。",
+      "url": "https://furexpo.dent-tw.workers.dev/",
       "tags": [
         "獸圈",
         "獸展",
@@ -563,11 +563,51 @@
       ],
       "links": [
         {
-          "label": "作者介紹貼文",
+          "label": "逛攤位（前台）",
+          "url": "https://furexpo.dent-tw.workers.dev/"
+        },
+        {
+          "label": "攤主後台",
+          "url": "https://furexpo.dent-tw.workers.dev/login"
+        },
+        {
+          "label": "專案說明簡報",
+          "url": "https://docs.google.com/presentation/d/13zIpea4ejv1N5hA5Xm1CJiZvwGC2NOHX/edit?usp=sharing"
+        },
+        {
+          "label": "作者貼文",
           "url": "https://www.facebook.com/share/p/197v2CSbgG/"
         }
       ],
       "hue": 28
+    },
+    {
+      "name": "Furgenda",
+      "author": "KC Krescent",
+      "kind": "iOS App／網頁版",
+      "summary": "跟著你逛活動的行程 App：瀏覽獸展與獸聚的活動資訊、排自己的個人行程、看場地與攤位地圖，還有推播提醒，收訊不好時也能離線看。UTFG、獸無限、OFFF 等活動都有用。",
+      "url": "https://furgenda.app/",
+      "tags": [
+        "獸圈",
+        "獸展",
+        "活動行程",
+        "App"
+      ],
+      "links": [
+        {
+          "label": "網頁版",
+          "url": "https://furgenda.app/"
+        },
+        {
+          "label": "App Store",
+          "url": "https://apps.apple.com/tw/app/furgenda/id6761103992"
+        },
+        {
+          "label": "作者貼文",
+          "url": "https://www.facebook.com/share/p/1EPQ7Nw6QT/"
+        }
+      ],
+      "hue": 265
     }
   ]
 }
