@@ -80,11 +80,32 @@
     }
   }
 
+  /* 捲動到畫面內時淡入；系統設定「減少動態」時直接顯示 */
+  var revealObserver = ('IntersectionObserver' in window) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('is-in'); revealObserver.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' })
+    : null;
+
+  function reveal(selector) {
+    if (!revealObserver) return;
+    document.querySelectorAll(selector).forEach(function (el, i) {
+      if (el.classList.contains('reveal')) return;
+      el.classList.add('reveal');
+      el.style.setProperty('--d', Math.min(i, 6) * 60 + 'ms');
+      revealObserver.observe(el);
+    });
+  }
+
   /* ---------- 首頁 ---------- */
 
   function renderHome(data) {
     var site = data.site;
     document.title = site.name;
+    var stat = $('#hero-stat');
+    if (stat) stat.textContent = data.software.length + ' 個作品 · ' + data.categories.length + ' 個分類';
     var state = { cat: params().get('cat') || '', q: params().get('q') || '', sort: params().get('sort') || 'updated' };
     var qInput = $('#q'), sortSel = $('#sort');
     qInput.value = state.q;
@@ -151,7 +172,7 @@
       }).join('');
     }
 
-    function update() { syncUrl(); renderCats(); renderList(); }
+    function update() { syncUrl(); renderCats(); renderList(); reveal('.sw-card'); }
 
     $('#categories').addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]');
@@ -192,12 +213,7 @@
       return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
 
-    var shots = (sw.screenshots || []).map(function (s) {
-      var inner = s.src
-        ? '<a href="' + esc(s.src) + '" target="_blank" rel="noopener"><img src="' + esc(s.src) + '" alt="' + esc(s.caption) + '" loading="lazy"></a>'
-        : '<div class="shot-placeholder"><span>截圖準備中</span></div>';
-      return '<figure class="shot">' + inner + '<figcaption>' + esc(s.caption) + '</figcaption></figure>';
-    }).join('');
+    var shots = (sw.screenshots || []).length ? '<div id="gallery"></div>' : '';
 
     var rows = [
       ['版本', esc('v' + sw.version)],
@@ -238,7 +254,7 @@
           '<nav class="toc" aria-label="本頁內容">' + toc.map(function (t) { return '<a href="#' + t[0] + '">' + t[1] + '</a>'; }).join('') + '</nav>' +
           section('intro', '軟體介紹', paragraphs +
             ((sw.features || []).length ? '<h3>主要功能</h3><ul class="features">' + sw.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '')) +
-          section('shots', '截圖', shots ? '<div class="shots">' + shots + '</div>' : '') +
+          section('shots', '截圖', shots) +
           section('req', '系統需求', (sw.requirements || []).length
             ? '<table class="kv">' + sw.requirements.map(function (r) { return '<tr><th>' + esc(r.label) + '</th><td>' + esc(r.value) + '</td></tr>'; }).join('') + '</table>' : '') +
           section('install', '安裝方式', (sw.install || []).length
@@ -256,6 +272,14 @@
           '</div>' +
         '</aside>' +
       '</div>';
+
+    if (window.Gallery && $('#gallery')) window.Gallery($('#gallery'), sw.screenshots);
+    reveal('.detail-main > .panel, .detail-side .panel');
+    // 內容是載入後才畫出來的，網址帶 #錨點 時補捲動一次
+    if (location.hash) {
+      var anchor = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (anchor) anchor.scrollIntoView();
+    }
   }
 
   /* ---------- 啟動 ---------- */

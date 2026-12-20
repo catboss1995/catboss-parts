@@ -1,2 +1,5 @@
 # 要上傳到 GitHub Releases 的檔案放這裡，不進版本控制
 release-assets/
+
+# 待處理的原始截圖（處理後放進 assets/screenshots/）
+screenshots-inbox/

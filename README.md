@@ -9,7 +9,10 @@ data/software.json    ← 唯一需要編輯的資料檔
 assets/app.js         讀取資料檔並畫出頁面（通常不用改）
 assets/style.css      樣式
 assets/icons/         軟體圖示
-assets/screenshots/   軟體截圖
+assets/screenshots/   軟體截圖（介紹頁以輪播＋全螢幕燈箱顯示）
+assets/gallery.js     截圖輪播與燈箱（可拖曳、觸控滑動、方向鍵、Esc）
+assets/hero3d.js      首頁 3D 主視覺（three.js，從 jsDelivr CDN 載入）
+screenshots-inbox/    放原始截圖的暫存區（不進 git）
 release-assets/       要上傳到 GitHub Releases 的檔案（不進 git）
 scripts/validate.mjs  檢查資料檔有沒有寫錯
 _headers              Cloudflare Pages 的 HTTP 標頭設定
@@ -28,6 +31,12 @@ npx serve -l 8080
 ```
 
 然後打開 <http://127.0.0.1:8080/>。
+
+## 動態效果
+
+- 首頁主視覺是 three.js 3D 零件場景（`assets/hero3d.js`），版本在 `index.html` 的 importmap 指定。載入失敗或不支援 WebGL 時會自動退回漸層背景。
+- 主視覺移出畫面或分頁切到背景時會暫停動畫；系統開啟「減少動態」時只顯示靜態畫面，淡入效果也會關閉。
+- 截圖在頁內輪播，點圖片開全螢幕燈箱，不會開新分頁。截圖比例不限，建議寬度 1600px 以上、存成 WebP 或 PNG。
 
 ## 新增一個軟體
 

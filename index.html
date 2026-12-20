@@ -21,9 +21,16 @@
   </header>
 
   <section class="hero">
-    <div class="wrap">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
+      <p class="hero-kicker">獨立開發 · 免費下載</p>
       <h1 data-site-name>貓大的零件開發鋪</h1>
-      <p data-site-tagline></p>
+      <p class="hero-tagline" data-site-tagline></p>
+      <p class="hero-actions">
+        <a class="btn btn-hero" href="#list-title">瀏覽全部軟體
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        <span class="hero-stat" id="hero-stat"></span>
+      </p>
     </div>
   </section>
 
@@ -53,6 +60,13 @@
   </main>
 
   <footer class="footer"><div class="wrap" id="footer"></div></footer>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    } }
+  </script>
   <script src="assets/app.js"></script>
+  <script type="module" src="assets/hero3d.js"></script>
 </body>
 </html>
