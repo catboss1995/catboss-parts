@@ -2,15 +2,18 @@
   "categories": [
     {
       "id": "install",
-      "name": "安裝與使用"
+      "name": "安裝與使用",
+      "style": "label"
     },
     {
       "id": "safety",
-      "name": "下載安全"
+      "name": "下載安全",
+      "style": "red"
     },
     {
       "id": "ai",
-      "name": "AI 工具"
+      "name": "AI 工具",
+      "style": "blue"
     }
   ],
   "articles": [
@@ -73,7 +76,11 @@
             "重新整理正在使用它的網頁，新版就生效了。"
           ]
         }
-      ]
+      ],
+      "cover": {
+        "word": "EXT.",
+        "sub": "UNPACKED · LOAD IN 60s"
+      }
     },
     {
       "id": "verify-sha256",
@@ -121,7 +128,11 @@
         {
           "warn": "比對不符時不要執行那個檔案。請刪掉它，從官方管道（本站或作者的官網、GitHub Releases）重新下載一次。"
         }
-      ]
+      ],
+      "cover": {
+        "word": "SHA-256",
+        "sub": "CHECKSUM · VERIFY"
+      }
     },
     {
       "id": "windows-smartscreen",
@@ -169,7 +180,11 @@
         {
           "warn": "只對確定來源的檔案這樣做。從不明網站、轉載站或聊天訊息拿到的安裝檔，即使檢查碼看起來很像，也不要按「仍要執行」。"
         }
-      ]
+      ],
+      "cover": {
+        "word": "RUN?",
+        "sub": "SMARTSCREEN · UNKNOWN PUBLISHER"
+      }
     },
     {
       "id": "gemini-api-key",
@@ -219,13 +234,17 @@
             "免費方案送出的內容，Google 可能會用來改進產品。機密或個人資料請不要丟進去。"
           ]
         }
-      ]
+      ],
+      "cover": {
+        "word": "API KEY",
+        "sub": "FREE TIER · AIza…"
+      }
     },
     {
       "id": "ai-coding-tools",
       "title": "AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪",
       "category": "ai",
-      "summary": "Claude Code、Cursor、Antigravity、OpenCode、Orca……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。",
+      "summary": "Claude Code、Grok Build、Antigravity、OpenCode、Orca……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。",
       "updated": "2026-12-21",
       "tags": [
         "AI",
@@ -243,13 +262,13 @@
           "h": "1. CLI 代理：在終端機裡工作"
         },
         {
-          "p": "例如 **Claude Code**、**Gemini CLI**、**OpenCode**。在專案資料夾打開終端機，用文字交代任務，它會直接修改檔案、跑指令。不綁定編輯器，搭配任何工具都行，適合習慣終端機的人。"
+          "p": "例如 **Claude Code**、**OpenCode**。在專案資料夾打開終端機，用文字交代任務，它會直接修改檔案、跑指令。不綁定編輯器，搭配任何工具都行，適合習慣終端機的人。"
         },
         {
           "h": "2. AI 編輯器：在 IDE 裡工作"
         },
         {
-          "p": "例如 **Cursor**、**Google Antigravity**。整個編輯器圍繞 AI 設計，可以一邊看程式碼、一邊把任務交給代理，改了哪些地方一目了然。剛開始接觸 AI 寫程式的人最容易上手。"
+          "p": "例如 **Grok Build**（原 Cursor）、**Google Antigravity**。整個編輯器圍繞 AI 設計，可以一邊看程式碼、一邊把任務交給代理，改了哪些地方一目了然。剛開始接觸 AI 寫程式的人最容易上手。"
         },
         {
           "h": "3. ADE：同時指揮好幾個代理"
@@ -278,7 +297,11 @@
             }
           ]
         }
-      ]
+      ],
+      "cover": {
+        "word": "AGENT",
+        "sub": "CLI · IDE · ADE"
+      }
     }
   ]
 }

@@ -548,7 +548,8 @@
         }
       ],
       "hue": 150,
-      "group": "works"
+      "group": "works",
+      "image": "assets/picks/kemori.webp"
     },
     {
       "name": "獸展通 FurExpo",
@@ -581,7 +582,8 @@
         }
       ],
       "hue": 28,
-      "group": "works"
+      "group": "works",
+      "image": "assets/picks/furexpo.webp"
     },
     {
       "name": "Furgenda",
@@ -614,7 +616,8 @@
         }
       ],
       "hue": 265,
-      "group": "works"
+      "group": "works",
+      "image": "assets/picks/furgenda.webp"
     },
     {
       "group": "sites",
@@ -634,7 +637,8 @@
           "url": "https://huggingface.co/"
         }
       ],
-      "hue": 45
+      "hue": 45,
+      "image": "assets/picks/huggingface.webp"
     },
     {
       "group": "sites",
@@ -654,7 +658,8 @@
           "url": "https://tutorial.jumpdesign.tw/index.html"
         }
       ],
-      "hue": 340
+      "hue": 340,
+      "image": "assets/picks/jumpdesign.webp"
     },
     {
       "group": "tools",
@@ -679,7 +684,8 @@
           "url": "https://github.com/gelenmedya/rustyfiles"
         }
       ],
-      "hue": 20
+      "hue": 20,
+      "image": "assets/picks/rustyfiles.webp"
     },
     {
       "group": "tools",
@@ -704,7 +710,8 @@
           "url": "https://github.com/zheznanohana/nekodrop"
         }
       ],
-      "hue": 195
+      "hue": 195,
+      "image": "assets/picks/nekodrop.webp"
     },
     {
       "group": "tools",
@@ -729,7 +736,8 @@
           "url": "https://github.com/Nwflower/Reims-Go"
         }
       ],
-      "hue": 230
+      "hue": 230,
+      "image": "assets/picks/reims.webp"
     },
     {
       "group": "ai",
@@ -754,7 +762,8 @@
           "url": "https://github.com/anomalyco/opencode"
         }
       ],
-      "hue": 210
+      "hue": 210,
+      "image": "assets/picks/opencode.webp"
     },
     {
       "group": "ai",
@@ -779,14 +788,15 @@
           "url": "https://github.com/stablyai/orca"
         }
       ],
-      "hue": 190
+      "hue": 190,
+      "image": "assets/picks/orca.webp"
     },
     {
       "group": "ai",
       "name": "Google Antigravity",
       "author": "Google",
       "kind": "AI 代理開發平台",
-      "summary": "Google 的 AI 代理平台，用 Gemini 驅動，可以讓代理幫你寫程式、驗證結果再執行。有桌面 App、IDE、CLI 和 Python SDK，macOS、Windows、Linux 都能免費用。",
+      "summary": "Google 的 AI 代理平台，用 Gemini 驅動，也是 Gemini CLI 的接班人：讓代理幫你規劃、寫程式、驗證結果。有桌面 App、IDE、CLI 和 Python SDK，macOS、Windows、Linux 都能免費用。",
       "url": "https://antigravity.google/",
       "tags": [
         "AI",
@@ -800,7 +810,8 @@
           "url": "https://antigravity.google/"
         }
       ],
-      "hue": 250
+      "hue": 250,
+      "image": "assets/picks/antigravity.webp"
     },
     {
       "group": "ai",
@@ -820,40 +831,15 @@
           "url": "https://www.claude.com/product/claude-code"
         }
       ],
-      "hue": 22
+      "hue": 22,
+      "image": "assets/picks/claude-code.webp"
     },
     {
       "group": "ai",
-      "name": "Gemini CLI",
-      "author": "Google",
-      "kind": "終端機 AI 代理",
-      "summary": "Google 的開源終端機 AI 代理，用 Gemini 模型幫你查程式、改檔案、執行指令，個人 Google 帳號就有免費額度。",
-      "url": "https://geminicli.com/",
-      "tags": [
-        "AI",
-        "寫程式",
-        "CLI",
-        "開源",
-        "Gemini"
-      ],
-      "links": [
-        {
-          "label": "官網",
-          "url": "https://geminicli.com/"
-        },
-        {
-          "label": "GitHub",
-          "url": "https://github.com/google-gemini/gemini-cli"
-        }
-      ],
-      "hue": 215
-    },
-    {
-      "group": "ai",
-      "name": "Cursor",
+      "name": "Grok Build（原 Cursor）",
       "author": "Anysphere",
       "kind": "AI 程式編輯器",
-      "summary": "以 VS Code 為基礎的 AI 程式編輯器，可以在編輯器裡把整段任務交給 AI 代理，熟悉 VS Code 的人上手最快。",
+      "summary": "原本的 Cursor，現在更名為 Grok Build：以 VS Code 為基礎的 AI 程式編輯器，可以把整段任務交給代理、和團隊一起開發。熟悉 VS Code 的人上手最快。",
       "url": "https://cursor.com/",
       "tags": [
         "AI",
@@ -866,7 +852,8 @@
           "url": "https://cursor.com/"
         }
       ],
-      "hue": 0
+      "hue": 0,
+      "image": "assets/picks/cursor.webp"
     },
     {
       "group": "ai",
@@ -890,7 +877,8 @@
           "url": "https://github.com/ollama/ollama"
         }
       ],
-      "hue": 120
+      "hue": 120,
+      "image": "assets/picks/ollama.webp"
     },
     {
       "group": "ai",
@@ -909,7 +897,8 @@
           "url": "https://lmstudio.ai/"
         }
       ],
-      "hue": 275
+      "hue": 275,
+      "image": "assets/picks/lmstudio.webp"
     },
     {
       "group": "ai",
@@ -929,7 +918,8 @@
           "url": "https://openrouter.ai/"
         }
       ],
-      "hue": 300
+      "hue": 300,
+      "image": "assets/picks/openrouter.webp"
     },
     {
       "group": "ai",
@@ -953,7 +943,8 @@
           "url": "https://aistudio.google.com/apikey"
         }
       ],
-      "hue": 230
+      "hue": 230,
+      "image": "assets/picks/aistudio.webp"
     }
   ]
 }

@@ -164,6 +164,7 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 ```
 
 - `group` 決定放在哪一組：`works`（好作品，預設）、`ai`（AI 專區）、`sites`（推薦站點）、`tools`（推薦工具）。
+- `image`（選填）是卡片上方的預覽圖，放在 `assets/picks/`，建議 800×500 的 webp。沒填會顯示彩色字首。
 - `tags` 會變成 #標籤，訪客點標籤可以篩選。
 - 卡片頭像用作品名稱第一個字自動產生，不放別人的 Logo；`hue`（0–360）可選，決定頭像與光暈的顏色。
 - 網址只接受 `https://`。沒有任何一筆時，整個區塊會自動隱藏。
@@ -197,4 +198,5 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 - `id` 會變成網址 `knowledge.html?a=my-article`，請用英文小寫和連字號。
 - `category` 要對到 `categories` 裡的 `id`；想加新分類，就在 `categories` 多加一筆。
 - `related` 填軟體的 `id`，文章右側會出現「相關軟體」。
+- `cover` 是封面海報上的大字：`{ "word": "SHA-256", "sub": "CHECKSUM · VERIFY" }`。封面由程式自動畫，風格跟著分類的 `style` 走：`label`（黑白標籤）、`red`（紅灰海報）、`blue`（藍色網點）。
 - 內文不接受 HTML，只支援上面這些區塊；連結只能是 https 或站內網址。

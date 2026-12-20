@@ -263,6 +263,21 @@
   }
 
   /* 推薦其他開發者的作品：資料在 software.json 的 recommended，可用 #tag 篩選 */
+  /* 依字串產生固定的條碼圖樣（純裝飾） */
+  function barcode(seed, w, h, color) {
+    var x = 0, out = '', n = 0;
+    for (var i = 0; i < String(seed).length; i++) n = (n * 31 + String(seed).charCodeAt(i)) >>> 0;
+    while (x < w) {
+      n = (n * 1103515245 + 12345) >>> 0;
+      var bw = 1 + (n >>> 16) % 3, gap = 1 + (n >>> 20) % 3;
+      if (x + bw > w) break;
+      out += '<rect x="' + x + '" y="0" width="' + bw + '" height="' + h + '"/>';
+      x += bw + gap;
+    }
+    return '<svg class="barcode" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" fill="' + (color || 'currentColor') + '" aria-hidden="true">' + out + '</svg>';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
   function safeUrl(u) { return /^https:\/\//.test(String(u || '')) ? String(u) : ''; }
   function renderPicks(data) {
     var picks = (data.recommended || []).filter(function (p) { return p && p.name && safeUrl(p.url); });
@@ -285,30 +300,42 @@
       drawTags();
       var GROUPS = [['works', '好作品', 'WORKS'], ['ai', 'AI 專區', 'AI'], ['sites', '推薦站點', 'SITES'], ['tools', '推薦工具', 'TOOLS']];
       var shown = picks.filter(function (p) { return !active || (p.tags || []).indexOf(active) >= 0; });
+      var gi = 0;
       $('#pick-list').innerHTML = GROUPS.map(function (g) {
         var items = shown.filter(function (p) { return (p.group || 'works') === g[0]; });
         if (!items.length) return '';
-        return '<div class="pick-group"><h3 class="pick-group-title"><span>' + g[2] + '</span>' + esc(g[1]) + '<em>' + items.length + '</em></h3>' +
-          '<div class="pick-grid">' + items.map(card).join('') + '</div></div>';
+        gi++;
+        return '<div class="pick-group"><h3 class="pick-group-title"><b aria-hidden="true">' + pad2(gi) + '</b><span>' + g[2] + '</span>' + esc(g[1]) + '<em>' + items.length + '</em></h3>' +
+          '<div class="pick-grid">' + items.map(function (p, i) { return card(p, i); }).join('') + '</div></div>';
       }).join('');
       reveal('.pick-card');
     }
-    function card(p) {
+    function card(p, i) {
       var hues = [18, 330, 265, 200, 150, 40];
-        var hue = typeof p.hue === 'number' ? p.hue : hues[picks.indexOf(p) % hues.length];
-        var initial = Array.from(String(p.name).trim())[0] || '?';
-        var links = (p.links || []).filter(function (l) { return l && l.label && safeUrl(l.url); }).map(function (l) {
-          return '<a class="pick-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>';
-        }).join('');
-        return '<article class="pick-card" style="--h:' + hue + '">' +
-          '<div class="pick-top"><span class="pick-avatar" aria-hidden="true">' + esc(initial) + '</span>' +
-            '<div class="pick-title"><h3><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a></h3>' +
-            '<p>by ' + esc(p.author || '—') + (p.kind ? ' · ' + esc(p.kind) : '') + '</p></div>' +
+      var hue = typeof p.hue === 'number' ? p.hue : hues[picks.indexOf(p) % hues.length];
+      var initial = Array.from(String(p.name).trim())[0] || '?';
+      var img = /^assets\/[\w\-\/.]+$/.test(String(p.image || '')) ? p.image : '';
+      var links = (p.links || []).filter(function (l) { return l && l.label && safeUrl(l.url); }).map(function (l) {
+        return '<a class="pick-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>';
+      }).join('');
+      return '<article class="pick-card" style="--h:' + hue + '">' +
+        '<div class="pick-media">' +
+          (img ? '<img src="' + esc(img) + '" alt="' + esc(p.name) + ' 網站畫面" loading="lazy" decoding="async">'
+               : '<span class="pick-media-fallback" aria-hidden="true">' + esc(initial) + '</span>') +
+          '<span class="pick-no">No.' + pad2(i + 1) + '</span>' +
+          (p.kind ? '<span class="pick-kind">' + esc(p.kind) + '</span>' : '') +
+          '<span class="pick-bar">' + barcode(p.name, 64, 18) + '</span>' +
+        '</div>' +
+        '<div class="pick-body">' +
+          '<span class="pick-avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+          '<div class="pick-top"><div class="pick-title"><h3><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a></h3>' +
+            '<p>by ' + esc(p.author || '—') + '</p></div>' +
             '<span class="pick-out" aria-hidden="true">' + icon('arrow') + '</span></div>' +
           '<p class="pick-summary">' + esc(p.summary || '') + '</p>' +
-          '<p class="pick-chips">' + (p.tags || []).map(function (t) { return '<button type="button" class="pick-chip" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('') + '</p>' +
+          '<p class="pick-chips">' + (p.tags || []).map(function (t) { return '<button type="button" class="pick-chip' + (t === active ? ' active' : '') + '" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('') + '</p>' +
           (links ? '<p class="pick-links">' + links + '</p>' : '') +
-        '</article>';
+        '</div>' +
+      '</article>';
     }
     sec.addEventListener('click', function (e) {
       var b = e.target.closest('[data-tag]');
@@ -528,6 +555,94 @@
     return '';
   }
 
+  /* ---------- 知識專區封面：程式畫的海報（不用任何外部圖片） ---------- */
+  function textW(t, size) {
+    var w = 0; Array.from(String(t)).forEach(function (ch) { w += ch.charCodeAt(0) > 255 ? size : size * .62; });
+    return w;
+  }
+  function pillsSvg(list, x, y, ink, fillLast) {
+    var out = '', cx = x;
+    list.forEach(function (t, i) {
+      var w = textW(t, 12) + 24, last = fillLast && i === list.length - 1;
+      if (cx + w > 462) return;
+      out += '<rect x="' + cx + '" y="' + y + '" width="' + w + '" height="24" rx="12" fill="' + (last ? fillLast : 'none') + '" stroke="' + (last ? fillLast : ink) + '" stroke-width="1.6"/>' +
+        '<text x="' + (cx + w / 2) + '" y="' + (y + 16.5) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + (last ? '#fff' : ink) + '">' + esc(t) + '</text>';
+      cx += w + 6;
+    });
+    return out;
+  }
+  function starSvg(cx, cy, r, color, bg) {
+    var arms = [0, 60, 120].map(function (deg) {
+      return '<line x1="' + (cx - r) + '" y1="' + cy + '" x2="' + (cx + r) + '" y2="' + cy + '" transform="rotate(' + deg + ' ' + cx + ' ' + cy + ')"/>';
+    }).join('');
+    return '<g stroke-linecap="round" stroke="' + color + '" stroke-width="' + (r * .5) + '">' + arms + '</g>' +
+           '<g stroke-linecap="round" stroke="' + bg + '" stroke-width="' + (r * .28) + '">' + arms + '</g>';
+  }
+  function kbCover(a, no, cat) {
+    var c = a.cover || {}, word = String(c.word || a.title).slice(0, 10), sub = String(c.sub || '');
+    var style = (cat && cat.style) || 'label', uid = 'c' + String(a.id).replace(/[^\w]/g, '');
+    var num = 'No.' + pad2(no), tags = (a.tags || []).slice(0, 3);
+    var fit = function (max, width) { return Math.min(max, width / (Array.from(word).length * .74)); };
+    var svg = '';
+    if (style === 'red') {
+      var red = '#b3191f', ink = '#15110e', bg = '#efedea', fs = fit(64, 300);
+      svg = '<rect width="480" height="300" fill="' + bg + '"/>' +
+        '<rect x="214" y="16" width="250" height="206" rx="30" fill="#aab4c3"/>' +
+        '<g stroke="#e2b93b" stroke-width="1" opacity=".95">' +
+          [300, 330, 360, 390, 420, 450].map(function (x) { return '<line x1="' + x + '" y1="60" x2="' + x + '" y2="200"/>'; }).join('') +
+          [60, 88, 116, 144, 172, 200].map(function (y) { return '<line x1="300" y1="' + y + '" x2="464" y2="' + y + '"/>'; }).join('') + '</g>' +
+        '<circle cx="448" cy="34" r="24" fill="' + red + '"/>' +
+        '<rect x="16" y="16" width="34" height="268" rx="17" fill="' + red + '"/>' +
+        '<circle cx="33" cy="44" r="11" fill="#fff"/><circle cx="33" cy="44" r="4.5" fill="' + red + '"/>' +
+        '<circle cx="33" cy="256" r="11" fill="#fff"/><circle cx="33" cy="256" r="4.5" fill="' + red + '"/>' +
+        '<text x="70" y="40" font-family="Unbounded" font-size="12" font-weight="700" fill="' + ink + '">' + num + '</text>' +
+        '<text x="70" y="58" font-size="11" fill="' + ink + '" opacity=".7">' + esc(cat ? cat.name : '') + '</text>' +
+        starSvg(130, 112, 26, red, bg) + starSvg(438, 262, 14, red, bg) +
+        '<g transform="translate(234,34)">' + barcode(a.id, 64, 20, '#fff') + '</g>' +
+        '<text x="68" y="206" font-family="Unbounded" font-size="' + fs + '" font-weight="800" fill="' + ink + '" letter-spacing="-1">' + esc(word) + '</text>' +
+        '<text x="70" y="228" font-family="Unbounded" font-size="9.5" font-weight="500" letter-spacing="1.5" fill="' + red + '">' + esc(sub) + '</text>' +
+        pillsSvg(tags, 68, 252, ink, red);
+    } else if (style === 'blue') {
+      var blue = '#2f5bd3', ink2 = '#111', paper = '#f1eee7', fs2 = fit(78, 330);
+      svg = '<defs><pattern id="' + uid + 'h" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="#fff"/></pattern>' +
+          '<radialGradient id="' + uid + 'g" cx=".72" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+          '<mask id="' + uid + 'm"><rect width="480" height="300" fill="url(#' + uid + 'g)"/></mask></defs>' +
+        '<rect width="480" height="300" fill="' + paper + '"/>' +
+        '<rect x="22" y="44" width="436" height="168" rx="26" fill="' + blue + '"/>' +
+        '<rect x="22" y="44" width="436" height="168" rx="26" fill="url(#' + uid + 'h)" mask="url(#' + uid + 'm)"/>' +
+        '<rect x="8" y="30" width="' + Math.min(450, Array.from(word).length * fs2 * .84 + 40) + '" height="' + (fs2 * .78 + 30) + '" rx="22" fill="' + paper + '"/>' +
+        '<text x="26" y="' + (fs2 * .78 + 44) + '" font-family="Unbounded" font-size="' + fs2 + '" font-weight="800" fill="' + ink2 + '" letter-spacing="-2">' + esc(word) + '</text>' +
+        '<text x="440" y="172" text-anchor="end" font-family="Unbounded" font-size="12" font-weight="800" fill="#fff" letter-spacing="1">' + num + '</text>' +
+        '<text x="440" y="190" text-anchor="end" font-family="Unbounded" font-size="9.5" font-weight="500" fill="#fff" letter-spacing="1.4">' + esc(sub) + '</text>' +
+        [0, 1, 2].map(function (i) {
+          var x = 22 + i * 148;
+          return '<rect x="' + x + '" y="226" width="140" height="58" rx="16" fill="' + blue + '"/>' +
+            '<rect x="' + x + '" y="226" width="140" height="58" rx="16" fill="url(#' + uid + 'h)" opacity="' + (.25 + i * .2) + '"/>' +
+            (tags[i] ? '<text x="' + (x + 14) + '" y="262" font-size="14" font-weight="900" fill="#fff">#' + esc(tags[i]) + '</text>' : '');
+        }).join('');
+    } else {
+      var k = '#15110e', cream = '#f4f2ec', fs3 = fit(72, 268);
+      svg = '<rect width="480" height="300" fill="' + cream + '"/>' +
+        '<rect x="10" y="10" width="460" height="280" rx="22" fill="none" stroke="' + k + '" stroke-width="3"/>' +
+        '<text x="30" y="46" font-family="Unbounded" font-size="13" font-weight="800" fill="' + k + '">' + num + '</text>' +
+        '<rect x="96" y="30" width="' + (textW(cat ? cat.name : '', 12) + 24) + '" height="22" rx="11" fill="none" stroke="' + k + '" stroke-width="1.6"/>' +
+        '<text x="108" y="45.5" font-size="12" font-weight="700" fill="' + k + '">' + esc(cat ? cat.name : '') + '</text>' +
+        '<rect x="28" y="66" width="300" height="118" rx="10" fill="' + k + '"/>' +
+        '<text x="44" y="' + (125 + fs3 * .36) + '" font-family="Unbounded" font-size="' + fs3 + '" font-weight="800" fill="#fff" letter-spacing="-1">' + esc(word) + '</text>' +
+        '<g transform="translate(398,92)"><circle r="30" fill="none" stroke="' + k + '" stroke-width="7"/>' +
+          [0, 45, 90, 135, 180, 225, 270, 315].map(function (d) { return '<rect x="-3" y="-38" width="6" height="12" rx="2" fill="' + k + '" transform="rotate(' + d + ')"/>'; }).join('') +
+          '<circle r="11" fill="' + k + '"/></g>' +
+        '<rect x="348" y="150" width="108" height="66" rx="18" fill="none" stroke="' + k + '" stroke-width="4"/>' +
+        '<text x="402" y="196" text-anchor="middle" font-family="Unbounded" font-size="34" font-weight="800" fill="' + k + '">' + pad2(no) + '</text>' +
+        '<g transform="translate(30,206)">' + barcode(a.id, 150, 40, k) + '</g>' +
+        '<text x="30" y="266" font-family="Unbounded" font-size="9" fill="' + k + '" letter-spacing="2">' + esc(sub) + '</text>' +
+        '<text x="200" y="222" font-size="15" font-weight="900" fill="' + k + '">MADE BY CATBOSS</text>' +
+        '<text x="200" y="240" font-size="11" fill="' + k + '" opacity=".75">貓大的零件開發鋪・知識專區</text>' +
+        '<g fill="' + k + '">' + (function () { var d = ''; for (var y = 0; y < 4; y++) for (var x = 0; x < 9; x++) d += '<circle cx="' + (360 + x * 10) + '" cy="' + (238 + y * 10) + '" r="' + (1.2 + (x + y) % 3 * .5) + '"/>'; return d; })() + '</g>';
+    }
+    return '<svg class="kb-cover is-' + style + '" viewBox="0 0 480 300" role="img" aria-label="' + esc(a.title) + ' 封面" font-family="Noto Sans TC, sans-serif">' + svg + '</svg>';
+  }
+
   function renderKnowledge(data) {
     var root = $('#kb');
     fetch(KB_URL, { cache: 'no-cache' })
@@ -540,11 +655,15 @@
         if (art) return article(art);
         list();
 
-        function card(a) {
-          return '<a class="kb-card" href="knowledge.html?a=' + encodeURIComponent(a.id) + '">' +
+        function catOfKb(id) { return cats.filter(function (x) { return x.id === id; })[0]; }
+        function noOf(a) { return arts.indexOf(a) + 1; }
+        function card(a, featured) {
+          return '<a class="kb-card' + (featured ? ' is-featured' : '') + '" href="knowledge.html?a=' + encodeURIComponent(a.id) + '">' +
+            '<span class="kb-cover-wrap">' + kbCover(a, noOf(a), catOfKb(a.category)) + '</span>' +
+            '<span class="kb-card-body">' +
             '<span class="kb-cat">' + esc(catName(a.category)) + '</span>' +
             '<h3>' + esc(a.title) + '</h3><p>' + esc(a.summary || '') + '</p>' +
-            '<span class="kb-meta"><span>' + icon('calendar') + fmtDate(a.updated) + '</span><span class="kb-read">閱讀' + icon('arrow') + '</span></span></a>';
+            '<span class="kb-meta"><span>' + icon('calendar') + fmtDate(a.updated) + '</span><span class="kb-read">閱讀' + icon('arrow') + '</span></span></span></a>';
         }
 
         function list() {
@@ -567,7 +686,7 @@
               if (!q) return true;
               return [a.title, a.summary, (a.tags || []).join(' '), JSON.stringify(a.blocks || [])].join(' ').toLowerCase().indexOf(q) >= 0;
             });
-            $('#kb-list').innerHTML = shown.map(card).join('');
+            $('#kb-list').innerHTML = shown.map(function (a, i) { return card(a, i === 0 && !state.q && shown.length > 2); }).join('');
             $('#kb-empty').hidden = shown.length > 0;
             reveal('.kb-card');
           }
@@ -591,8 +710,10 @@
               '<article class="panel kb-article">' +
                 '<p class="kb-art-meta"><a class="kb-cat" href="knowledge.html?cat=' + encodeURIComponent(a.category) + '">' + esc(catName(a.category)) + '</a>' +
                   '<span>' + icon('calendar') + fmtDate(a.updated) + ' 更新</span></p>' +
+                '<div class="kb-art-head"><div>' +
                 '<h1>' + esc(a.title) + '</h1>' +
                 (a.summary ? '<p class="lead">' + esc(a.summary) + '</p>' : '') +
+                '</div>' + kbCover(a, arts.indexOf(a) + 1, cats.filter(function (x) { return x.id === a.category; })[0]) + '</div>' +
                 '<div class="kb-body">' + (a.blocks || []).map(kbBlock).join('') + '</div>' +
                 ((a.tags || []).length ? '<p class="chips">' + a.tags.map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join('') + '</p>' : '') +
               '</article>' +
