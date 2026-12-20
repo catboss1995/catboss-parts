@@ -242,6 +242,11 @@ img { max-width: 100%; }
 .pick-tag { height: 38px; padding: 0 16px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); font-size: .9rem; font-weight: 500; }
 .pick-tag:hover { color: var(--ink); transform: translateY(-1px); }
 .pick-tag.active { color: #fff; border-color: transparent; background: var(--grad); box-shadow: 0 8px 20px -8px rgba(255,61,110,.7); }
+.pick-group + .pick-group { margin-top: 40px; }
+.pick-group-title { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 1.15rem; font-weight: 900; color: var(--ink); }
+.pick-group-title span { font-family: var(--display); font-size: .68rem; letter-spacing: .22em; padding: 5px 10px; border-radius: 999px; color: var(--accent); background: var(--accent-soft); }
+.pick-group-title em { font-style: normal; font-family: var(--display); font-size: .78rem; color: var(--muted); }
+.pick-group-title::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 22px; }
 .pick-card { --h: 18; position: relative; display: flex; flex-direction: column; padding: 26px 26px 22px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); overflow: hidden; isolation: isolate; transition: transform .35s var(--ease), box-shadow .35s, opacity .6s var(--ease) var(--d, 0ms); }
 .pick-card::before { content: ""; position: absolute; z-index: -1; width: 280px; height: 280px; right: -110px; top: -140px; border-radius: 50%; background: radial-gradient(circle, hsla(var(--h), 90%, 62%, .28), transparent 68%); transition: transform .6s var(--ease); }

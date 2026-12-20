@@ -547,7 +547,8 @@
           "url": "https://play.google.com/store/apps/details?id=com.piewalker.kemori"
         }
       ],
-      "hue": 150
+      "hue": 150,
+      "group": "works"
     },
     {
       "name": "獸展通 FurExpo",
@@ -579,7 +580,8 @@
           "url": "https://www.facebook.com/share/p/197v2CSbgG/"
         }
       ],
-      "hue": 28
+      "hue": 28,
+      "group": "works"
     },
     {
       "name": "Furgenda",
@@ -607,7 +609,123 @@
           "url": "https://www.facebook.com/share/p/1EPQ7Nw6QT/"
         }
       ],
-      "hue": 265
+      "hue": 265,
+      "group": "works"
+    },
+    {
+      "group": "sites",
+      "name": "Hugging Face",
+      "author": "Hugging Face",
+      "kind": "AI 模型社群平台",
+      "summary": "開源 AI 的大本營：上百萬個模型、資料集和線上可玩的 Spaces 都在這裡，想找最新的開源模型先來這邊逛。（貓大的 HF Lens 就是幫它加中文說明的擴充功能。）",
+      "url": "https://huggingface.co/",
+      "tags": [
+        "AI",
+        "AI 模型",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "前往網站",
+          "url": "https://huggingface.co/"
+        }
+      ],
+      "hue": 45
+    },
+    {
+      "group": "sites",
+      "name": "田甜甜教案實驗室",
+      "author": "田甜甜",
+      "kind": "設計教學網站",
+      "summary": "網頁設計、UI 設計與平面設計的教學網站，作者從 2003 年開始做設計、2007 年開始教設計，有教程、設計資源、部落格，還有學員作品可以觀摩。",
+      "url": "https://tutorial.jumpdesign.tw/index.html",
+      "tags": [
+        "設計教學",
+        "網頁設計",
+        "UI 設計"
+      ],
+      "links": [
+        {
+          "label": "前往網站",
+          "url": "https://tutorial.jumpdesign.tw/index.html"
+        }
+      ],
+      "hue": 340
+    },
+    {
+      "group": "tools",
+      "name": "rustyfiles",
+      "author": "gelenmedya",
+      "kind": "檔案管理器",
+      "summary": "用 Rust 從頭寫、GPU 繪製的檔案管理器，視窗永遠不會卡住，十萬個檔案的資料夾不到 0.2 秒打開。有分頁、雙窗格、壓縮檔像資料夾一樣直接開，還能即時預覽。免費開源。",
+      "url": "https://rustyfiles.com/",
+      "tags": [
+        "Windows",
+        "macOS",
+        "檔案管理",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://rustyfiles.com/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/gelenmedya/rustyfiles"
+        }
+      ],
+      "hue": 20
+    },
+    {
+      "group": "tools",
+      "name": "NekoDrop",
+      "author": "Studio Zhe",
+      "kind": "Windows 工具",
+      "summary": "讓 Windows 也能用 AirDrop：用電腦內建的無線網卡，直接和 iPhone、iPad、Mac 互傳檔案，不用外接網卡、蘋果裝置也不用裝 App。官網可以先檢查網卡相容性。",
+      "url": "https://nekodrop.studiozhe.com/",
+      "tags": [
+        "Windows",
+        "AirDrop",
+        "傳檔案",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://nekodrop.studiozhe.com/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/zheznanohana/nekodrop"
+        }
+      ],
+      "hue": 195
+    },
+    {
+      "group": "tools",
+      "name": "Reims-Go",
+      "author": "Nwflower",
+      "kind": "Windows 虛擬機工具",
+      "summary": "在 Windows 10／11 上跑 macOS 虛擬機的啟動器與工作台，免編譯、開箱即用，圖形透過 Vulkan 用顯示卡硬體加速，還有插件市集與共享資料夾。",
+      "url": "https://reims.dev/",
+      "tags": [
+        "Windows",
+        "macOS",
+        "虛擬機",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://reims.dev/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Nwflower/Reims-Go"
+        }
+      ],
+      "hue": 230
     }
   ]
 }

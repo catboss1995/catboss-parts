@@ -278,8 +278,18 @@
     }
     function draw() {
       drawTags();
+      var GROUPS = [['works', '好作品', 'WORKS'], ['sites', '推薦站點', 'SITES'], ['tools', '推薦工具', 'TOOLS']];
+      var shown = picks.filter(function (p) { return !active || (p.tags || []).indexOf(active) >= 0; });
+      $('#pick-list').innerHTML = GROUPS.map(function (g) {
+        var items = shown.filter(function (p) { return (p.group || 'works') === g[0]; });
+        if (!items.length) return '';
+        return '<div class="pick-group"><h3 class="pick-group-title"><span>' + g[2] + '</span>' + esc(g[1]) + '<em>' + items.length + '</em></h3>' +
+          '<div class="pick-grid">' + items.map(card).join('') + '</div></div>';
+      }).join('');
+      reveal('.pick-card');
+    }
+    function card(p) {
       var hues = [18, 330, 265, 200, 150, 40];
-      $('#pick-list').innerHTML = picks.filter(function (p) { return !active || (p.tags || []).indexOf(active) >= 0; }).map(function (p, i) {
         var hue = typeof p.hue === 'number' ? p.hue : hues[picks.indexOf(p) % hues.length];
         var initial = Array.from(String(p.name).trim())[0] || '?';
         var links = (p.links || []).filter(function (l) { return l && l.label && safeUrl(l.url); }).map(function (l) {
@@ -294,8 +304,6 @@
           '<p class="pick-chips">' + (p.tags || []).map(function (t) { return '<button type="button" class="pick-chip" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('') + '</p>' +
           (links ? '<p class="pick-links">' + links + '</p>' : '') +
         '</article>';
-      }).join('');
-      reveal('.pick-card');
     }
     sec.addEventListener('click', function (e) {
       var b = e.target.closest('[data-tag]');

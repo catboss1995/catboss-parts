@@ -147,10 +147,11 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 
 ## 推薦其他開發者的作品
 
-首頁「推薦好作品」區塊的資料在 `data/software.json` 最後的 `recommended`。新增一筆：
+首頁推薦區塊（好作品・好站・好工具）的資料在 `data/software.json` 最後的 `recommended`。新增一筆：
 
 ```json
 {
+  "group": "works",
   "name": "作品名稱",
   "author": "作者",
   "kind": "iOS／Android App",
@@ -162,6 +163,7 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 }
 ```
 
+- `group` 決定放在哪一組：`works`（好作品，預設）、`sites`（推薦站點）、`tools`（推薦工具）。
 - `tags` 會變成 #標籤，訪客點標籤可以篩選。
 - 卡片頭像用作品名稱第一個字自動產生，不放別人的 Logo；`hue`（0–360）可選，決定頭像與光暈的顏色。
 - 網址只接受 `https://`。沒有任何一筆時，整個區塊會自動隱藏。
