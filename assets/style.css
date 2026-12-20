@@ -104,7 +104,8 @@ a.chip:hover { background: var(--accent-soft); color: var(--accent-dark); }
 .features li::marker { color: var(--accent); }
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 .shot { margin: 0; }
-.shot img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #f3f0ec; border-radius: 8px; border: 1px solid var(--line); display: block; transition: border-color .15s; }
+.shot a:hover img { border-color: var(--accent); }
 .shot-placeholder { aspect-ratio: 16 / 10; border: 2px dashed var(--line); border-radius: 8px; display: grid; place-items: center; color: var(--muted); background: repeating-linear-gradient(45deg, #faf8f6, #faf8f6 10px, #f4f1ed 10px, #f4f1ed 20px); }
 .shot figcaption { font-size: .85rem; color: var(--muted); margin-top: 6px; text-align: center; }
 .kv { width: 100%; border-collapse: collapse; }

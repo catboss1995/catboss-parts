@@ -36,8 +36,9 @@
         "零網路請求、零統計、零遠端程式碼"
       ],
       "screenshots": [
-        { "src": "", "caption": "彈出視窗：開關與封鎖統計" },
-        { "src": "", "caption": "預覽模式：廣告以虛線框標示" }
+        { "src": "assets/screenshots/pinterest-adblock-popup.webp", "caption": "彈出視窗：開關、本分頁與累計封鎖數、選項" },
+        { "src": "assets/screenshots/pinterest-adblock-blocked.webp", "caption": "開啟後：推廣圖釘被隱藏，版面不留空位（示範頁面）" },
+        { "src": "assets/screenshots/pinterest-adblock-peek.webp", "caption": "預覽模式：廣告以紅色虛線框淡化標示（示範頁面）" }
       ],
       "requirements": [
         { "label": "瀏覽器", "value": "Chrome 105 以上，或 Edge、Brave 等 Chromium 系瀏覽器" },
