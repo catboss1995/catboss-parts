@@ -586,7 +586,7 @@
     {
       "name": "Furgenda",
       "author": "KC Krescent",
-      "kind": "iOS App／網頁版",
+      "kind": "iOS／Android App・網頁版",
       "summary": "跟著你逛活動的行程 App：瀏覽獸展與獸聚的活動資訊、排自己的個人行程、看場地與攤位地圖，還有推播提醒，收訊不好時也能離線看。UTFG、獸無限、OFFF 等活動都有用。",
       "url": "https://furgenda.app/",
       "tags": [
@@ -603,6 +603,10 @@
         {
           "label": "App Store",
           "url": "https://apps.apple.com/tw/app/furgenda/id6761103992"
+        },
+        {
+          "label": "Google Play",
+          "url": "https://play.google.com/store/apps/details?id=com.furgenda.mobile"
         },
         {
           "label": "作者貼文",
