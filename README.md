@@ -163,7 +163,38 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 }
 ```
 
-- `group` 決定放在哪一組：`works`（好作品，預設）、`sites`（推薦站點）、`tools`（推薦工具）。
+- `group` 決定放在哪一組：`works`（好作品，預設）、`ai`（AI 專區）、`sites`（推薦站點）、`tools`（推薦工具）。
 - `tags` 會變成 #標籤，訪客點標籤可以篩選。
 - 卡片頭像用作品名稱第一個字自動產生，不放別人的 Logo；`hue`（0–360）可選，決定頭像與光暈的顏色。
 - 網址只接受 `https://`。沒有任何一筆時，整個區塊會自動隱藏。
+
+## 知識專區（寫文章）
+
+選單的「知識專區」是 `knowledge.html`，文章放在 `data/knowledge.json` 的 `articles`。新增一篇：
+
+```json
+{
+  "id": "my-article",
+  "title": "文章標題",
+  "category": "install",
+  "summary": "列表卡片上的一兩句簡介",
+  "updated": "2026-12-21",
+  "tags": ["標籤"],
+  "related": ["lumitranslate-ai"],
+  "blocks": [
+    { "p": "一段文字，可用 **粗體** 和 `程式碼`" },
+    { "h": "小標題" },
+    { "ol": ["步驟一", "步驟二"] },
+    { "ul": ["重點一", "重點二"] },
+    { "code": "可以一鍵複製的指令" },
+    { "tip": "綠色的小提醒" },
+    { "warn": "橘色的注意事項" },
+    { "links": [{ "label": "按鈕文字", "url": "https://..." }] }
+  ]
+}
+```
+
+- `id` 會變成網址 `knowledge.html?a=my-article`，請用英文小寫和連字號。
+- `category` 要對到 `categories` 裡的 `id`；想加新分類，就在 `categories` 多加一筆。
+- `related` 填軟體的 `id`，文章右側會出現「相關軟體」。
+- 內文不接受 HTML，只支援上面這些區塊；連結只能是 https 或站內網址。

@@ -25,6 +25,7 @@
     check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
     download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>'
   };
 
@@ -77,7 +78,7 @@
     if (f) {
       f.innerHTML =
         '<div class="footer-brand"><strong>' + esc(site.name) + '</strong><p>' + esc(site.tagline || '') + '</p></div>' +
-        '<div class="footer-links"><a href="./#explore">全部軟體</a><a href="./#showcase">作品展示</a>' +
+        '<div class="footer-links"><a href="./#explore">全部軟體</a><a href="./#showcase">作品展示</a><a href="knowledge.html">知識專區</a>' +
           (site.github ? '<a href="' + esc(site.github) + '" rel="noopener">GitHub</a>' : '') + '</div>' +
         '<p class="footer-copy">© ' + new Date().getFullYear() + ' ' + esc(site.author || site.name) + ' · 本站軟體皆為作者自行開發，免費提供下載。</p>';
     }
@@ -269,16 +270,20 @@
     if (!sec || !picks.length) return;
     sec.hidden = false;
     var tags = [];
-    picks.forEach(function (p) { (p.tags || []).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
+    /* 篩選列只放兩個以上項目共用的標籤，避免一長串；卡片上的標籤一樣可以點 */
+    var tagCount = {};
+    picks.forEach(function (p) { (p.tags || []).forEach(function (t) { tagCount[t] = (tagCount[t] || 0) + 1; if (tags.indexOf(t) < 0) tags.push(t); }); });
+    tags = tags.filter(function (t) { return tagCount[t] > 1; });
     var active = '';
     function drawTags() {
-      $('#pick-tags').innerHTML = ['', ].concat(tags).map(function (t) {
+      var bar = tags.slice(); if (active && bar.indexOf(active) < 0) bar.push(active);
+      $('#pick-tags').innerHTML = [''].concat(bar).map(function (t) {
         return '<button type="button" class="pick-tag' + (t === active ? ' active' : '') + '" data-tag="' + esc(t) + '">' + (t ? '#' + esc(t) : '全部') + '</button>';
       }).join('');
     }
     function draw() {
       drawTags();
-      var GROUPS = [['works', '好作品', 'WORKS'], ['sites', '推薦站點', 'SITES'], ['tools', '推薦工具', 'TOOLS']];
+      var GROUPS = [['works', '好作品', 'WORKS'], ['ai', 'AI 專區', 'AI'], ['sites', '推薦站點', 'SITES'], ['tools', '推薦工具', 'TOOLS']];
       var shown = picks.filter(function (p) { return !active || (p.tags || []).indexOf(active) >= 0; });
       $('#pick-list').innerHTML = GROUPS.map(function (g) {
         var items = shown.filter(function (p) { return (p.group || 'works') === g[0]; });
@@ -500,16 +505,133 @@
     }
   }
 
+  /* ---------- 知識專區 ---------- */
+  var KB_URL = 'data/knowledge.json';
+  /* 只允許 https 或站內相對連結 */
+  function linkOk(u) { u = String(u || ''); return /^https:\/\//.test(u) || /^\.?\/?[\w\-.]*(\?[\w=&\-]*)?(#[\w\-]*)?$/.test(u) ? u : ''; }
+  /* 先跳脫，再套 **粗體** 與 `程式碼`，不接受任何 HTML */
+  function inline(t) {
+    return esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  function kbBlock(b) {
+    if (b.h) return '<h2>' + inline(b.h) + '</h2>';
+    if (b.p) return '<p>' + inline(b.p) + '</p>';
+    if (b.ol) return '<ol class="kb-steps">' + b.ol.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ol>';
+    if (b.ul) return '<ul class="kb-list">' + b.ul.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>';
+    if (b.code) return '<div class="kb-code"><pre><code>' + esc(b.code) + '</code></pre><button type="button" class="kb-copy" data-copy="' + esc(b.code) + '">複製</button></div>';
+    if (b.tip) return '<p class="kb-note is-tip"><strong>小提醒</strong>' + inline(b.tip) + '</p>';
+    if (b.warn) return '<p class="kb-note is-warn"><strong>注意</strong>' + inline(b.warn) + '</p>';
+    if (b.links) return '<p class="kb-links">' + b.links.filter(function (l) { return linkOk(l.url); }).map(function (l) {
+      var ext = /^https:/.test(l.url);
+      return '<a class="pick-link" href="' + esc(l.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l.label) + (ext ? ' ↗' : ' →') + '</a>';
+    }).join('') + '</p>';
+    return '';
+  }
+
+  function renderKnowledge(data) {
+    var root = $('#kb');
+    fetch(KB_URL, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (kb) {
+        var cats = kb.categories || [], arts = kb.articles || [];
+        function catName(id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
+        var id = params().get('a');
+        var art = id && arts.filter(function (a) { return a.id === id; })[0];
+        if (art) return article(art);
+        list();
+
+        function card(a) {
+          return '<a class="kb-card" href="knowledge.html?a=' + encodeURIComponent(a.id) + '">' +
+            '<span class="kb-cat">' + esc(catName(a.category)) + '</span>' +
+            '<h3>' + esc(a.title) + '</h3><p>' + esc(a.summary || '') + '</p>' +
+            '<span class="kb-meta"><span>' + icon('calendar') + fmtDate(a.updated) + '</span><span class="kb-read">閱讀' + icon('arrow') + '</span></span></a>';
+        }
+
+        function list() {
+          var state = { cat: params().get('cat') || '', q: '' };
+          document.title = '知識專區 – ' + data.site.name;
+          root.innerHTML =
+            '<section class="kb-hero"><p class="picks-kicker">KNOWLEDGE</p><h1>知識專區</h1>' +
+              '<p class="muted">用貓大的軟體會遇到的問題、AI 工具入門，整理成一篇一篇的小知識。</p>' +
+              '<label class="kb-search"><span class="sr-only">搜尋文章</span>' + icon('search') + '<input id="kb-q" type="search" placeholder="搜尋文章，例如：安裝、Gemini、SHA-256" autocomplete="off"></label></section>' +
+            '<nav class="filter-pills" id="kb-cats" aria-label="文章分類"></nav>' +
+            '<div class="kb-grid" id="kb-list"></div><p class="empty" id="kb-empty" hidden>找不到符合的文章，換個關鍵字試試。</p>';
+          function draw() {
+            $('#kb-cats').innerHTML = [{ id: '', name: '全部' }].concat(cats).map(function (c) {
+              var n = arts.filter(function (a) { return !c.id || a.category === c.id; }).length;
+              return '<button type="button" class="pill' + (state.cat === c.id ? ' active' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '<em>' + n + '</em></button>';
+            }).join('');
+            var q = state.q.trim().toLowerCase();
+            var shown = arts.filter(function (a) {
+              if (state.cat && a.category !== state.cat) return false;
+              if (!q) return true;
+              return [a.title, a.summary, (a.tags || []).join(' '), JSON.stringify(a.blocks || [])].join(' ').toLowerCase().indexOf(q) >= 0;
+            });
+            $('#kb-list').innerHTML = shown.map(card).join('');
+            $('#kb-empty').hidden = shown.length > 0;
+            reveal('.kb-card');
+          }
+          $('#kb-cats').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-cat]'); if (!b) return;
+            state.cat = b.getAttribute('data-cat');
+            var u = new URL(location.href); if (state.cat) u.searchParams.set('cat', state.cat); else u.searchParams.delete('cat');
+            history.replaceState(null, '', u); draw();
+          });
+          $('#kb-q').addEventListener('input', function (e) { state.q = e.target.value; draw(); });
+          draw();
+        }
+
+        function article(a) {
+          document.title = a.title + ' – 知識專區 – ' + data.site.name;
+          var related = (a.related || []).map(function (sid) { return data.software.filter(function (s) { return s.id === sid; })[0]; }).filter(Boolean);
+          var others = arts.filter(function (x) { return x.id !== a.id; }).slice(0, 4);
+          root.innerHTML =
+            '<nav class="crumbs" aria-label="麵包屑"><a href="./">首頁</a> › <a href="knowledge.html">知識專區</a> › ' + esc(a.title) + '</nav>' +
+            '<div class="detail-grid">' +
+              '<article class="panel kb-article">' +
+                '<p class="kb-art-meta"><a class="kb-cat" href="knowledge.html?cat=' + encodeURIComponent(a.category) + '">' + esc(catName(a.category)) + '</a>' +
+                  '<span>' + icon('calendar') + fmtDate(a.updated) + ' 更新</span></p>' +
+                '<h1>' + esc(a.title) + '</h1>' +
+                (a.summary ? '<p class="lead">' + esc(a.summary) + '</p>' : '') +
+                '<div class="kb-body">' + (a.blocks || []).map(kbBlock).join('') + '</div>' +
+                ((a.tags || []).length ? '<p class="chips">' + a.tags.map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join('') + '</p>' : '') +
+              '</article>' +
+              '<aside class="detail-side">' +
+                (related.length ? '<div class="panel side-box"><h2>相關軟體</h2><div class="kb-rel">' + related.map(function (sw) {
+                  return '<a class="kb-rel-item" href="software.html?id=' + encodeURIComponent(sw.id) + '">' + iconHtml(sw, 'kb-rel-icon') +
+                    '<span><strong>' + esc(sw.name) + '</strong><small>v' + esc(sw.version) + ' · ' + esc(catOf(data, sw.category).name) + '</small></span></a>';
+                }).join('') + '</div></div>' : '') +
+                '<div class="panel side-box"><h2>其他文章</h2><div class="kb-more">' + others.map(function (x) {
+                  return '<a href="knowledge.html?a=' + encodeURIComponent(x.id) + '">' + esc(x.title) + '</a>';
+                }).join('') + '</div><p class="kb-back"><a href="knowledge.html">← 回到知識專區</a></p></div>' +
+              '</aside>' +
+            '</div>';
+          reveal('.kb-article, .detail-side .panel');
+          root.addEventListener('click', function (e) {
+            var b = e.target.closest('.kb-copy'); if (!b) return;
+            var t = b.getAttribute('data-copy');
+            (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+              b.textContent = '已複製'; setTimeout(function () { b.textContent = '複製'; }, 1500);
+            }, function () { b.textContent = '請手動複製'; });
+          });
+        }
+      })
+      .catch(function (err) {
+        root.innerHTML = '<div class="panel"><h2>文章載入失敗</h2><p>無法讀取 ' + KB_URL + '（' + esc(err.message) + '）。</p></div>';
+      });
+  }
+
   /* ---------- 啟動 ---------- */
 
   fetch(DATA_URL, { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (data) {
       applySite(data.site);
-      if (document.body.dataset.page === 'detail') renderDetail(data); else renderHome(data);
+      var page = document.body.dataset.page;
+      if (page === 'detail') renderDetail(data); else if (page === 'knowledge') renderKnowledge(data); else renderHome(data);
     })
     .catch(function (err) {
-      var target = $('#detail') || $('#list');
+      var target = $('#detail') || $('#kb') || $('#list');
       target.innerHTML = '<div class="panel"><h2>資料載入失敗</h2><p>無法讀取 ' + DATA_URL + '（' + esc(err.message) +
         '）。如果你是直接雙擊開啟 HTML 檔，請改用本機伺服器預覽，見 README。</p></div>';
     });

@@ -1,0 +1,284 @@
+{
+  "categories": [
+    {
+      "id": "install",
+      "name": "安裝與使用"
+    },
+    {
+      "id": "safety",
+      "name": "下載安全"
+    },
+    {
+      "id": "ai",
+      "name": "AI 工具"
+    }
+  ],
+  "articles": [
+    {
+      "id": "install-unpacked-extension",
+      "title": "安裝還沒上架商店的瀏覽器擴充功能",
+      "category": "install",
+      "summary": "本站的擴充功能多半還沒上架商店，要用「載入未封裝項目」安裝。Chrome、Edge、Brave 和 Firefox 的步驟一次看懂。",
+      "updated": "2026-12-21",
+      "tags": [
+        "擴充功能",
+        "Chrome",
+        "Edge",
+        "Firefox"
+      ],
+      "related": [
+        "pinterest-adblock",
+        "lumitranslate-ai",
+        "hf-lens"
+      ],
+      "blocks": [
+        {
+          "p": "擴充功能還沒上架到 Chrome 線上應用程式商店或 Firefox 附加元件網站時，可以用瀏覽器內建的開發人員模式直接安裝。過程大約一分鐘，不需要任何額外工具。"
+        },
+        {
+          "h": "Chrome、Edge、Brave"
+        },
+        {
+          "ol": [
+            "下載 **zip** 檔，解壓縮到一個**固定的資料夾**（例如 `文件\\擴充功能\\` 底下）。之後請不要刪除或搬移它，瀏覽器每次啟動都會從這裡讀取。",
+            "在網址列輸入 `chrome://extensions`（Edge 是 `edge://extensions`，Brave 是 `brave://extensions`）。",
+            "打開右上角（Edge 在左下角）的「**開發人員模式**」。",
+            "按「**載入未封裝項目**」，選擇剛剛解壓縮、裡面有 `manifest.json` 的那一層資料夾。",
+            "看到擴充功能出現在清單裡就完成了。建議按工具列的拼圖圖示，把它釘選出來。"
+          ]
+        },
+        {
+          "tip": "選資料夾時若跳出「找不到資訊清單檔」，代表選錯層了。打開資料夾看看，選到直接看得到 manifest.json 的那一層。"
+        },
+        {
+          "h": "Firefox"
+        },
+        {
+          "ol": [
+            "下載 **xpi** 檔。",
+            "在網址列輸入 `about:debugging#/runtime/this-firefox`。",
+            "按「**載入暫時附加元件**」，選擇下載的 xpi 檔。"
+          ]
+        },
+        {
+          "warn": "未經 Mozilla 簽章的附加元件只能「暫時」載入：關掉 Firefox 再打開後會消失，需要再照上面步驟載入一次。"
+        },
+        {
+          "h": "之後怎麼更新"
+        },
+        {
+          "ol": [
+            "下載新版 zip，解壓縮後**覆蓋**原本的資料夾。",
+            "回到擴充功能頁面，在該擴充功能上按「**重新載入**」（圓形箭頭圖示）。",
+            "重新整理正在使用它的網頁，新版就生效了。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify-sha256",
+      "title": "下載後怎麼確認檔案沒被改過（SHA-256 檢查碼）",
+      "category": "safety",
+      "summary": "每個下載檔都附有 SHA-256 檢查碼。花十秒鐘比對，就能確定手上的檔案和作者發布的一模一樣。",
+      "updated": "2026-12-21",
+      "tags": [
+        "SHA-256",
+        "下載安全",
+        "PowerShell"
+      ],
+      "related": [
+        "lumina-craft",
+        "lumitranslate-ai"
+      ],
+      "blocks": [
+        {
+          "p": "SHA-256 檢查碼就像檔案的指紋：檔案只要被改動一個位元組，算出來的檢查碼就會完全不同。本站每個軟體的介紹頁，在「下載」區下方都列有各個檔案的 SHA-256。"
+        },
+        {
+          "h": "Windows"
+        },
+        {
+          "ol": [
+            "在下載資料夾空白處按住 **Shift** 再按右鍵，選「在終端機中開啟」（或開啟 PowerShell 後用 `cd` 切換到下載資料夾）。",
+            "輸入下面這行，把檔名換成你下載的檔案："
+          ]
+        },
+        {
+          "code": "Get-FileHash .\\LuminaCraft-Setup-5.2.5.exe -Algorithm SHA256"
+        },
+        {
+          "p": "把算出來的 Hash 和介紹頁上的檢查碼比對，每個字元都一樣才算通過（大小寫不影響）。"
+        },
+        {
+          "h": "macOS、Linux"
+        },
+        {
+          "p": "打開終端機，切換到檔案所在的資料夾後執行："
+        },
+        {
+          "code": "shasum -a 256 檔名"
+        },
+        {
+          "warn": "比對不符時不要執行那個檔案。請刪掉它，從官方管道（本站或作者的官網、GitHub Releases）重新下載一次。"
+        }
+      ]
+    },
+    {
+      "id": "windows-smartscreen",
+      "title": "Windows 跳出「Windows 已保護您的電腦」怎麼辦",
+      "category": "safety",
+      "summary": "個人開發者的安裝檔通常沒有付費的程式碼簽章，Windows 會先擋一下。確認檔案沒問題後，兩步就能繼續安裝。",
+      "updated": "2026-12-21",
+      "tags": [
+        "Windows",
+        "SmartScreen",
+        "下載安全"
+      ],
+      "related": [
+        "lumina-craft"
+      ],
+      "blocks": [
+        {
+          "p": "Windows 內建的 SmartScreen 會攔下它「還不認識」的程式。安裝檔沒有程式碼簽章、或下載的人還不多時，就會出現藍色的「Windows 已保護您的電腦」視窗。這不代表檔案有毒，只是 Windows 沒辦法替你確認來源。"
+        },
+        {
+          "h": "安全地繼續安裝"
+        },
+        {
+          "ol": [
+            "先照「下載後怎麼確認檔案沒被改過」那篇，比對 **SHA-256 檢查碼**。",
+            "在藍色視窗點「**其他資訊**」。",
+            "確認「應用程式」那一行的檔名是你剛下載的那個（發行者會顯示「未知的發行者」）。",
+            "按「**仍要執行**」。"
+          ]
+        },
+        {
+          "h": "防毒軟體說它是病毒？"
+        },
+        {
+          "p": "沒有簽章、下載量又少的新程式，偶爾會被防毒軟體誤判。確認檔案來自官方管道、檢查碼一致後，可以把檔案上傳到 VirusTotal 看看多家防毒引擎的結果，也可以回報給作者。"
+        },
+        {
+          "links": [
+            {
+              "label": "VirusTotal",
+              "url": "https://www.virustotal.com/"
+            }
+          ]
+        },
+        {
+          "warn": "只對確定來源的檔案這樣做。從不明網站、轉載站或聊天訊息拿到的安裝檔，即使檢查碼看起來很像，也不要按「仍要執行」。"
+        }
+      ]
+    },
+    {
+      "id": "gemini-api-key",
+      "title": "免費申請 Google Gemini API 金鑰",
+      "category": "ai",
+      "summary": "LumiTranslate AI 和 HF Lens 的 AI 功能都可以用免費的 Gemini 金鑰。不用綁信用卡，三分鐘就能拿到。",
+      "updated": "2026-12-21",
+      "tags": [
+        "Gemini",
+        "API 金鑰",
+        "免費"
+      ],
+      "related": [
+        "lumitranslate-ai",
+        "hf-lens"
+      ],
+      "blocks": [
+        {
+          "p": "Gemini API 有免費方案，申請只需要一個 Google 帳號。拿到的金鑰貼進擴充功能的設定頁，就能使用 AI 翻譯、AI 摘要等功能。"
+        },
+        {
+          "h": "申請步驟"
+        },
+        {
+          "ol": [
+            "前往 Google AI Studio 的 API 金鑰頁面，用 Google 帳號登入。",
+            "按「**Create API key**」（建立 API 金鑰）。",
+            "複製產生的金鑰（一長串以 `AIza` 開頭的字）。",
+            "打開擴充功能的設定頁，貼到 Gemini API Key 欄位，按「測試連線」確認可用後儲存。"
+          ]
+        },
+        {
+          "links": [
+            {
+              "label": "Google AI Studio：API 金鑰",
+              "url": "https://aistudio.google.com/apikey"
+            }
+          ]
+        },
+        {
+          "h": "使用時要注意"
+        },
+        {
+          "ul": [
+            "金鑰就像密碼：**不要**貼到公開的地方，也不要上傳到 GitHub。外流了就到同一個頁面刪除，再建一把新的。",
+            "免費方案有每分鐘、每天的次數上限。用量太大時會暫時失敗（錯誤碼 429），等一下再試即可。",
+            "免費方案送出的內容，Google 可能會用來改進產品。機密或個人資料請不要丟進去。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-coding-tools",
+      "title": "AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪",
+      "category": "ai",
+      "summary": "Claude Code、Cursor、Antigravity、OpenCode、Orca……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。",
+      "updated": "2026-12-21",
+      "tags": [
+        "AI",
+        "寫程式",
+        "CLI",
+        "IDE",
+        "ADE"
+      ],
+      "related": [],
+      "blocks": [
+        {
+          "p": "現在的 AI 寫程式工具大多是「代理」（agent）：不只補一兩行程式，而是能讀整個專案、改好幾個檔案、自己執行指令和測試。差別主要在你用什麼介面跟它合作。"
+        },
+        {
+          "h": "1. CLI 代理：在終端機裡工作"
+        },
+        {
+          "p": "例如 **Claude Code**、**Gemini CLI**、**OpenCode**。在專案資料夾打開終端機，用文字交代任務，它會直接修改檔案、跑指令。不綁定編輯器，搭配任何工具都行，適合習慣終端機的人。"
+        },
+        {
+          "h": "2. AI 編輯器：在 IDE 裡工作"
+        },
+        {
+          "p": "例如 **Cursor**、**Google Antigravity**。整個編輯器圍繞 AI 設計，可以一邊看程式碼、一邊把任務交給代理，改了哪些地方一目了然。剛開始接觸 AI 寫程式的人最容易上手。"
+        },
+        {
+          "h": "3. ADE：同時指揮好幾個代理"
+        },
+        {
+          "p": "ADE 是 Agent Development Environment（代理開發環境）。例如 **Orca**，可以同時開好幾個 CLI 代理，各自在獨立的 git worktree 裡做不同任務，互不干擾，再統一檢查成果。適合任務多、想平行處理的時候。"
+        },
+        {
+          "h": "模型從哪裡來"
+        },
+        {
+          "ul": [
+            "**雲端模型**：Claude、GPT、Gemini 等，能力最強，通常依用量或訂閱付費。",
+            "**本機模型**：用 **Ollama** 或 **LM Studio** 在自己電腦上跑開源模型，免費、資料不出門，但吃顯示卡與記憶體。",
+            "**模型入口**：**OpenRouter** 一個金鑰就能切換幾百種模型，也有免費模型可以試。"
+          ]
+        },
+        {
+          "tip": "怎麼開始：想先體驗，從 AI 編輯器下手；已經習慣終端機，試試 CLI 代理；同時有好幾件事要做，再考慮 ADE。這些工具都整理在首頁的「AI 專區」。"
+        },
+        {
+          "links": [
+            {
+              "label": "看 AI 專區的工具",
+              "url": "./#picks"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

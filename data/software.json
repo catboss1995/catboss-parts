@@ -730,6 +730,230 @@
         }
       ],
       "hue": 230
+    },
+    {
+      "group": "ai",
+      "name": "OpenCode",
+      "author": "Anomaly（原 SST 團隊）",
+      "kind": "開源 AI 寫程式代理",
+      "summary": "開源的 AI 寫程式代理，可以在終端機、桌面 App 或編輯器裡用。能接 200 多家供應商的模型（Claude、GPT、Gemini…），也能先用免費模型開始。",
+      "url": "https://opencode.ai/",
+      "tags": [
+        "AI",
+        "寫程式",
+        "CLI",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://opencode.ai/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "hue": 210
+    },
+    {
+      "group": "ai",
+      "name": "Orca ADE",
+      "author": "Stably AI",
+      "kind": "代理開發環境（ADE）",
+      "summary": "同時跑好幾個 AI 寫程式代理的桌面工作台：Claude Code、Codex、OpenCode 可以並排，每個代理在自己的 git worktree 裡工作，還有內建瀏覽器和手機 App 可以遠端盯進度。",
+      "url": "https://orca.dev/",
+      "tags": [
+        "AI",
+        "寫程式",
+        "ADE",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://orca.dev/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/stablyai/orca"
+        }
+      ],
+      "hue": 190
+    },
+    {
+      "group": "ai",
+      "name": "Google Antigravity",
+      "author": "Google",
+      "kind": "AI 代理開發平台",
+      "summary": "Google 的 AI 代理平台，用 Gemini 驅動，可以讓代理幫你寫程式、驗證結果再執行。有桌面 App、IDE、CLI 和 Python SDK，macOS、Windows、Linux 都能免費用。",
+      "url": "https://antigravity.google/",
+      "tags": [
+        "AI",
+        "寫程式",
+        "IDE",
+        "Gemini"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://antigravity.google/"
+        }
+      ],
+      "hue": 250
+    },
+    {
+      "group": "ai",
+      "name": "Claude Code",
+      "author": "Anthropic",
+      "kind": "AI 寫程式代理",
+      "summary": "Anthropic 的 AI 寫程式代理，在終端機或編輯器裡讀懂整個專案、直接改檔案、跑指令，適合交辦一整段開發工作。",
+      "url": "https://www.claude.com/product/claude-code",
+      "tags": [
+        "AI",
+        "寫程式",
+        "CLI"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://www.claude.com/product/claude-code"
+        }
+      ],
+      "hue": 22
+    },
+    {
+      "group": "ai",
+      "name": "Gemini CLI",
+      "author": "Google",
+      "kind": "終端機 AI 代理",
+      "summary": "Google 的開源終端機 AI 代理，用 Gemini 模型幫你查程式、改檔案、執行指令，個人 Google 帳號就有免費額度。",
+      "url": "https://geminicli.com/",
+      "tags": [
+        "AI",
+        "寫程式",
+        "CLI",
+        "開源",
+        "Gemini"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://geminicli.com/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/google-gemini/gemini-cli"
+        }
+      ],
+      "hue": 215
+    },
+    {
+      "group": "ai",
+      "name": "Cursor",
+      "author": "Anysphere",
+      "kind": "AI 程式編輯器",
+      "summary": "以 VS Code 為基礎的 AI 程式編輯器，可以在編輯器裡把整段任務交給 AI 代理，熟悉 VS Code 的人上手最快。",
+      "url": "https://cursor.com/",
+      "tags": [
+        "AI",
+        "寫程式",
+        "IDE"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://cursor.com/"
+        }
+      ],
+      "hue": 0
+    },
+    {
+      "group": "ai",
+      "name": "Ollama",
+      "author": "Ollama",
+      "kind": "本機 AI 模型",
+      "summary": "在自己電腦上跑開源大型語言模型的工具，一行指令下載就能用，資料不用離開電腦。LumiTranslate AI 也能接 Ollama 做離線翻譯。",
+      "url": "https://ollama.com/",
+      "tags": [
+        "AI",
+        "本機模型",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://ollama.com/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/ollama/ollama"
+        }
+      ],
+      "hue": 120
+    },
+    {
+      "group": "ai",
+      "name": "LM Studio",
+      "author": "Element Labs",
+      "kind": "本機 AI 模型",
+      "summary": "有圖形介面的本機模型工具：搜尋、下載開源模型，在自己電腦上聊天或架成本機 API，不熟指令也能用。",
+      "url": "https://lmstudio.ai/",
+      "tags": [
+        "AI",
+        "本機模型"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://lmstudio.ai/"
+        }
+      ],
+      "hue": 275
+    },
+    {
+      "group": "ai",
+      "name": "OpenRouter",
+      "author": "OpenRouter",
+      "kind": "AI 模型入口",
+      "summary": "一個金鑰就能呼叫幾百種 AI 模型，比較各家價格與速度，還有一批免費模型可以試。LumiTranslate AI 也支援 OpenRouter。",
+      "url": "https://openrouter.ai/",
+      "tags": [
+        "AI",
+        "API",
+        "免費模型"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://openrouter.ai/"
+        }
+      ],
+      "hue": 300
+    },
+    {
+      "group": "ai",
+      "name": "Google AI Studio",
+      "author": "Google",
+      "kind": "Gemini 開發平台",
+      "summary": "試玩 Gemini 模型、申請免費 Gemini API 金鑰的地方。LumiTranslate AI、HF Lens 的 AI 功能用的就是這裡申請的金鑰。",
+      "url": "https://aistudio.google.com/",
+      "tags": [
+        "AI",
+        "API",
+        "Gemini"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://aistudio.google.com/"
+        },
+        {
+          "label": "申請 API 金鑰",
+          "url": "https://aistudio.google.com/apikey"
+        }
+      ],
+      "hue": 230
     }
   ]
 }
