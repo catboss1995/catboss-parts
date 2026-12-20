@@ -7,9 +7,9 @@
     "downloadRepo": "catboss1995/catboss-parts"
   },
   "categories": [
-    { "id": "browser-extension", "name": "瀏覽器擴充功能", "icon": "🧩" },
-    { "id": "desktop", "name": "桌面軟體", "icon": "🖥️" },
-    { "id": "tool", "name": "小工具與腳本", "icon": "🔧" }
+    { "id": "browser-extension", "name": "瀏覽器擴充功能", "icon": "browser" },
+    { "id": "desktop", "name": "桌面軟體", "icon": "monitor" },
+    { "id": "tool", "name": "小工具與腳本", "icon": "terminal" }
   ],
   "software": [
     {

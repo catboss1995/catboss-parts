@@ -11,9 +11,10 @@
 <body data-page="home">
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">⚙</span><span data-site-name>貓大的零件開發鋪</span></a>
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/></svg></span><span data-site-name>貓大的零件開發鋪</span></a>
       <form class="search" role="search" onsubmit="return false">
         <label class="sr-only" for="q">搜尋軟體</label>
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="搜尋軟體名稱、標籤…" autocomplete="off">
       </form>
     </div>
@@ -28,13 +29,17 @@
 
   <main class="wrap layout">
     <aside class="sidebar">
-      <h2 class="side-title">分類</h2>
-      <nav id="categories" class="cat-list" aria-label="軟體分類"></nav>
-      <h2 class="side-title">排序</h2>
-      <select id="sort" aria-label="排序方式">
-        <option value="updated">最近更新</option>
-        <option value="name">名稱</option>
-      </select>
+      <div class="side-block side-cats">
+        <h2 class="side-title">分類</h2>
+        <nav id="categories" class="cat-list" aria-label="軟體分類"></nav>
+      </div>
+      <div class="side-block side-sort">
+        <h2 class="side-title">排序</h2>
+        <select id="sort" aria-label="排序方式">
+          <option value="updated">最近更新</option>
+          <option value="name">名稱</option>
+        </select>
+      </div>
     </aside>
 
     <section class="content" aria-live="polite">

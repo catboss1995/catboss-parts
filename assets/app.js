@@ -12,6 +12,26 @@
 
   function $(sel) { return document.querySelector(sel); }
 
+  /* 線條圖示（24×24，stroke 用文字顏色）。分類的 "icon" 欄位填這裡的名稱。 */
+  var ICONS = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    browser: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M6.5 6.5h.01M9.5 6.5h.01"/>',
+    monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    terminal: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m7 10 3 3-3 3M13 16h4"/>',
+    box: '<path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/>',
+    phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>'
+  };
+
+  function icon(name, cls) {
+    return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.box) + '</svg>';
+  }
+
   function params() { return new URLSearchParams(location.search); }
 
   function fmtDate(iso) {
@@ -46,7 +66,7 @@
 
   function catOf(data, id) {
     for (var i = 0; i < data.categories.length; i++) if (data.categories[i].id === id) return data.categories[i];
-    return { id: id, name: id, icon: '' };
+    return { id: id, name: id, icon: 'box' };
   }
 
   function applySite(site) {
@@ -88,11 +108,11 @@
 
     function renderCats() {
       var bySearch = data.software.filter(function (sw) { return matches(sw, state.q); });
-      var items = [{ id: '', name: '全部軟體', icon: '📦' }].concat(data.categories);
+      var items = [{ id: '', name: '全部軟體', icon: 'grid' }].concat(data.categories);
       $('#categories').innerHTML = items.map(function (c) {
         var n = bySearch.filter(function (sw) { return !c.id || sw.category === c.id; }).length;
         return '<button type="button" class="cat' + (c.id === state.cat ? ' active' : '') + '" data-cat="' + esc(c.id) + '">' +
-          '<span>' + esc(c.icon) + ' ' + esc(c.name) + '</span><span class="cat-n">' + n + '</span></button>';
+          '<span class="cat-label">' + icon(c.icon) + '<span>' + esc(c.name) + '</span></span><span class="cat-n">' + n + '</span></button>';
       }).join('');
     }
 
@@ -117,16 +137,16 @@
           '<a class="sw-icon-link" href="' + href + '">' + iconHtml(sw, 'sw-icon') + '</a>' +
           '<div class="sw-body">' +
             '<h3><a href="' + href + '">' + esc(sw.name) + '</a> <span class="ver">v' + esc(sw.version) + '</span>' +
-              (sw.featured ? ' <span class="badge hot">推薦</span>' : '') + '</h3>' +
+              (sw.featured ? ' <span class="badge hot">' + icon('star') + '推薦</span>' : '') + '</h3>' +
             '<p class="sw-summary">' + esc(sw.summary) + '</p>' +
             '<p class="sw-meta">' +
-              '<span>' + esc(c.icon) + ' ' + esc(c.name) + '</span>' +
-              '<span>更新：' + fmtDate(sw.updated) + '（' + daysAgo(sw.updated) + '）</span>' +
-              (sw.license ? '<span>授權：' + esc(sw.license) + '</span>' : '') +
+              '<span>' + icon(c.icon) + esc(c.name) + '</span>' +
+              '<span>' + icon('calendar') + '更新：' + fmtDate(sw.updated) + '（' + daysAgo(sw.updated) + '）</span>' +
+              (sw.license ? '<span>' + icon('check') + '授權：' + esc(sw.license) + '</span>' : '') +
             '</p>' +
             '<p class="chips">' + (sw.platforms || []).map(function (p) { return '<span class="chip">' + esc(p) + '</span>'; }).join('') + '</p>' +
           '</div>' +
-          '<a class="btn btn-dl sw-cta" href="' + href + '">前往下載</a>' +
+          '<a class="btn btn-dl sw-cta" href="' + href + '">' + icon('download') + '前往下載</a>' +
         '</article>';
       }).join('');
     }
@@ -180,17 +200,17 @@
     }).join('');
 
     var rows = [
-      ['版本', 'v' + sw.version],
-      ['更新日期', fmtDate(sw.updated) + '（' + daysAgo(sw.updated) + '）'],
-      ['分類', c.icon + ' ' + c.name],
-      ['授權', sw.license],
-      ['平台', (sw.platforms || []).join('、')],
-      ['檔案大小', main && main.size]
+      ['版本', esc('v' + sw.version)],
+      ['更新日期', esc(fmtDate(sw.updated) + '（' + daysAgo(sw.updated) + '）')],
+      ['分類', '<span class="with-ico">' + icon(c.icon) + esc(c.name) + '</span>'],
+      ['授權', sw.license && esc(sw.license)],
+      ['平台', esc((sw.platforms || []).join('、'))],
+      ['檔案大小', main && main.size && esc(main.size)]
     ].filter(function (r) { return r[1]; });
 
     var dlButtons = downloads.map(function (d, i) {
       return '<a class="btn btn-dl' + (i ? ' btn-secondary' : ' btn-big') + '" href="' + esc(downloadUrl(site, d)) + '" rel="noopener">' +
-        '<span class="dl-arrow" aria-hidden="true">⬇</span> ' + esc(d.label || ('下載 ' + d.file)) +
+        icon('download', 'dl-arrow') + esc(d.label || ('下載 ' + d.file)) +
         (d.size ? '<small>' + esc(d.size) + '</small>' : '') + '</a>' +
         (d.note ? '<p class="muted small">' + esc(d.note) + '</p>' : '');
     }).join('') || '<p class="muted">目前尚無可下載的檔案。</p>';
@@ -232,7 +252,7 @@
         '</div>' +
         '<aside class="detail-side">' +
           '<div class="panel side-box">' + dlButtons +
-            '<table class="kv compact">' + rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' +
+            '<table class="kv compact">' + rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>' +
           '</div>' +
         '</aside>' +
       '</div>';

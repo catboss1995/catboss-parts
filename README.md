@@ -38,7 +38,7 @@ npx serve -l 8080
    |---|---|---|
    | `id` | ✔ | 網址用的代號，小寫英數與 `-`，例如 `my-tool` → `software.html?id=my-tool` |
    | `name` | ✔ | 軟體名稱 |
-   | `category` | ✔ | 對應 `categories` 裡的 `id`；要新分類就在 `categories` 加一筆 |
+   | `category` | ✔ | 對應 `categories` 裡的 `id`；要新分類就在 `categories` 加一筆，分類的 `icon` 填圖示名稱：`browser`、`monitor`、`terminal`、`phone`、`globe`、`box`、`grid`（定義在 `assets/app.js` 的 `ICONS`） |
    | `summary` | ✔ | 列表上顯示的一句話介紹 |
    | `version` | ✔ | 目前版本，例如 `1.2.0` |
    | `updated` | ✔ | 更新日期 `YYYY-MM-DD`，首頁預設依這個排序 |
