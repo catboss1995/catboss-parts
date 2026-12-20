@@ -441,6 +441,12 @@
         '</a>' +
         (d.note ? '<p class="dl-note">' + esc(d.note) + '</p>' : '');
     }).join('') || '<p class="muted">目前尚無可下載的檔案。</p>';
+    /* 有官網就在下載按鈕下面多放一顆「官網」 */
+    var home = safeUrl(sw.homepage);
+    if (home) dlButtons += '<a class="dl-btn is-link is-home" href="' + esc(home) + '" target="_blank" rel="noopener">' +
+      '<span class="dl-ico">' + icon('globe') + '</span>' +
+      '<span class="dl-text"><strong>官網</strong><small><span>' + esc(home.replace(/^https:\/\/|\/$/g, '')) + '</span></small></span>' +
+      '<span class="dl-go" aria-hidden="true">' + icon('arrow') + '</span></a>';
     dlButtons = '<div class="dl-list">' + dlButtons + '</div>';
 
     var hashes = downloads.filter(function (d) { return d.sha256; }).map(function (d) {

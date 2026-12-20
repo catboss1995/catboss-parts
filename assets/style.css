@@ -288,7 +288,7 @@ html[data-theme="dark"] .pick-chip { color: hsl(var(--h), 85%, 72%); }
 .crumbs { padding: 26px 0 14px; font-size: .88rem; color: var(--muted); }
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: var(--ink); }
-.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; padding-bottom: 48px; align-items: start; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; padding-bottom: 48px; align-items: start; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 26px 30px; box-shadow: var(--shadow-sm); margin-bottom: 18px; }
 .panel h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 10px; }
 .panel h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--grad); transform: rotate(45deg); }
@@ -353,7 +353,7 @@ a.chip:hover { background: var(--accent-soft); border-color: rgba(255,91,31,.3);
 .dl-ico { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: var(--ink); color: var(--on-ink); }
 .dl-ico .ico { width: 20px; height: 20px; }
 .dl-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.35; }
-.dl-text strong { font-size: 1rem; font-weight: 700; }
+.dl-text strong { font-size: .97rem; font-weight: 700; }
 .dl-text small { display: flex; flex-wrap: wrap; margin-top: 3px; font-size: .8rem; color: var(--muted); }
 .dl-text small span { white-space: nowrap; }
 .dl-plat { font-style: normal; font-size: .88rem; font-weight: 600; opacity: .92; }
@@ -371,6 +371,8 @@ a.chip:hover { background: var(--accent-soft); border-color: rgba(255,91,31,.3);
 .dl-btn.is-primary .dl-text strong { font-size: 1.12rem; }
 .dl-btn.is-primary .dl-text small { color: rgba(255,255,255,.85); }
 .dl-btn.is-primary .dl-go, .dl-btn.is-primary:hover .dl-go { color: #fff; background: rgba(255,255,255,.18); }
+.dl-btn.is-home .dl-ico { background: var(--accent-soft); color: var(--accent); }
+.dl-btn.is-home { margin-top: 4px; border-style: dashed; }
 .dl-note { margin: -2px 4px 4px; font-size: .82rem; color: var(--muted); line-height: 1.6; }
 html[data-theme="dark"] .dl-btn:not(.is-primary) { background: rgba(255,255,255,.05); }
 html[data-theme="dark"] .dl-btn:not(.is-primary):hover { border-color: rgba(255,255,255,.45); }

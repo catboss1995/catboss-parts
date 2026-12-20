@@ -59,7 +59,7 @@ npx serve -l 8080
    | `description` | | 詳細介紹，空一行（`\n\n`）分段 |
    | `features` | | 主要功能清單 |
    | `cover` | | 首頁卡片的封面圖；沒填就用第一張截圖 |
-   | `homepage` | | 官方網站網址（https），顯示在介紹頁資訊欄 |
+   | `homepage` | | 官方網站網址（https）；介紹頁下載區會多一顆「官網」按鈕，資訊欄也會顯示 |
    | `source` | | 原始碼網址（https），顯示為「原始碼 GitHub ↗」 |
    | `screenshots` | | `[{ "src": "assets/screenshots/xxx.png", "caption": "說明" }]`；`src` 留空會顯示「截圖準備中」 |
    | `requirements` | | 系統需求 `[{ "label": "作業系統", "value": "Windows 10 以上" }]` |

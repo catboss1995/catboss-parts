@@ -564,7 +564,7 @@
       ],
       "links": [
         {
-          "label": "逛攤位（前台）",
+          "label": "官網",
           "url": "https://furexpo.dent-tw.workers.dev/"
         },
         {
@@ -597,7 +597,7 @@
       ],
       "links": [
         {
-          "label": "網頁版",
+          "label": "官網",
           "url": "https://furgenda.app/"
         },
         {
@@ -626,7 +626,7 @@
       ],
       "links": [
         {
-          "label": "前往網站",
+          "label": "官網",
           "url": "https://huggingface.co/"
         }
       ],
@@ -646,7 +646,7 @@
       ],
       "links": [
         {
-          "label": "前往網站",
+          "label": "官網",
           "url": "https://tutorial.jumpdesign.tw/index.html"
         }
       ],
