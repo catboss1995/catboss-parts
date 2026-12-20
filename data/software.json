@@ -1,0 +1,83 @@
+{
+  "site": {
+    "name": "貓大的零件開發鋪",
+    "tagline": "貓大親手做的小工具、擴充功能與軟體，免費下載。",
+    "author": "貓大",
+    "github": "https://github.com/catboss1995",
+    "downloadRepo": "catboss1995/catboss-parts"
+  },
+  "categories": [
+    { "id": "browser-extension", "name": "瀏覽器擴充功能", "icon": "🧩" },
+    { "id": "desktop", "name": "桌面軟體", "icon": "🖥️" },
+    { "id": "tool", "name": "小工具與腳本", "icon": "🔧" }
+  ],
+  "software": [
+    {
+      "id": "pinterest-adblock",
+      "name": "Pinterest Ad Blocker",
+      "category": "browser-extension",
+      "icon": "assets/icons/pinterest-adblock.png",
+      "summary": "隱藏 Pinterest 上的推廣／贊助圖釘，並把廣告留下的空位補起來。",
+      "version": "1.1.0",
+      "updated": "2026-12-20",
+      "license": "免費",
+      "platforms": ["Chrome", "Edge", "Brave"],
+      "tags": ["Pinterest", "廣告封鎖", "MV3", "隱私"],
+      "featured": true,
+      "description": "一個 Manifest V3 瀏覽器擴充功能，專門隱藏 Pinterest 上的推廣／贊助圖釘（Promoted、Sponsored、推廣、贊助、贊助內容…），並把廣告留下的空位補起來，版面不會出現破洞。\n\n支援 pinterest.com 及各國網域（tw.pinterest.com 等）。不發出任何網路請求、不含統計、不載入遠端程式碼，唯一需要的權限是 storage，網站存取僅限 Pinterest 網域。",
+      "features": [
+        "隱藏首頁、搜尋結果與「更多類似內容」中的推廣圖釘",
+        "自動補齊瀑布流版面中被隱藏圖釘留下的空位",
+        "辨識繁體、簡體中文與英文的廣告標籤，包含夾帶零寬字元的變體",
+        "只隱藏不刪除，不會讓 Pinterest 頁面當掉變空白",
+        "彈出視窗：開關、本分頁封鎖數、累計封鎖數",
+        "預覽模式：廣告以紅色虛線框淡化顯示，方便確認會封鎖哪些內容",
+        "可在工具列圖示上顯示封鎖數量",
+        "零網路請求、零統計、零遠端程式碼"
+      ],
+      "screenshots": [
+        { "src": "", "caption": "彈出視窗：開關與封鎖統計" },
+        { "src": "", "caption": "預覽模式：廣告以虛線框標示" }
+      ],
+      "requirements": [
+        { "label": "瀏覽器", "value": "Chrome 105 以上，或 Edge、Brave 等 Chromium 系瀏覽器" },
+        { "label": "作業系統", "value": "Windows、macOS、Linux（只要能執行上述瀏覽器）" },
+        { "label": "權限", "value": "storage；網站存取僅限 Pinterest 網域" },
+        { "label": "安裝方式", "value": "以「載入未封裝項目」安裝（尚未上架商店）" }
+      ],
+      "install": [
+        "下載 zip 檔並解壓縮到一個固定的資料夾（之後請不要刪除或搬移它）。",
+        "開啟 chrome://extensions（Edge：edge://extensions，Brave：brave://extensions）。",
+        "開啟右上角的「開發人員模式」。",
+        "按「載入未封裝項目」，選擇剛剛解壓縮、含有 manifest.json 的資料夾。",
+        "重新整理已開啟的 Pinterest 分頁即可生效。"
+      ],
+      "downloads": [
+        {
+          "label": "下載 v1.1.0（zip）",
+          "file": "pinterest-adblock-1.1.0.zip",
+          "tag": "pinterest-adblock-v1.1.0",
+          "size": "24 KB",
+          "sha256": "56bdbf100ce417ac0ead88529b3f865236d0ace17c469de09719f1d4cb0defab"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-20",
+          "notes": [
+            "改善推廣圖釘的偵測準確度",
+            "改為隱藏廣告而非刪除，避免 Pinterest 頁面當掉變空白",
+            "自動補齊廣告被隱藏後留下的版面空位",
+            "新增預覽模式、工具列計數與除錯紀錄選項"
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-13",
+          "notes": ["第一版發布"]
+        }
+      ]
+    }
+  ]
+}

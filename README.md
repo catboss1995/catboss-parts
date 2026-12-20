@@ -1,0 +1,127 @@
+# 貓大的零件開發鋪
+
+貓大自製軟體的下載站。純靜態網站：沒有建置步驟、沒有相依套件，**所有內容都寫在 `data/software.json`**。
+
+```
+index.html            首頁：軟體列表、分類、搜尋、排序
+software.html         軟體介紹頁（software.html?id=<軟體 id>）
+data/software.json    ← 唯一需要編輯的資料檔
+assets/app.js         讀取資料檔並畫出頁面（通常不用改）
+assets/style.css      樣式
+assets/icons/         軟體圖示
+assets/screenshots/   軟體截圖
+release-assets/       要上傳到 GitHub Releases 的檔案（不進 git）
+scripts/validate.mjs  檢查資料檔有沒有寫錯
+_headers              Cloudflare Pages 的 HTTP 標頭設定
+```
+
+## 本機預覽
+
+網頁用 `fetch` 讀資料檔，直接雙擊 HTML 會讀不到，請開一個本機伺服器（擇一）：
+
+```powershell
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+```powershell
+npx serve -l 8080
+```
+
+然後打開 <http://127.0.0.1:8080/>。
+
+## 新增一個軟體
+
+1. 把圖示放進 `assets/icons/`（建議 128×128 以上的正方形 PNG），截圖放進 `assets/screenshots/`。
+2. 在 `data/software.json` 的 `software` 陣列加一筆（可以複製 Pinterest Ad Blocker 那筆來改）：
+
+   | 欄位 | 必填 | 說明 |
+   |---|---|---|
+   | `id` | ✔ | 網址用的代號，小寫英數與 `-`，例如 `my-tool` → `software.html?id=my-tool` |
+   | `name` | ✔ | 軟體名稱 |
+   | `category` | ✔ | 對應 `categories` 裡的 `id`；要新分類就在 `categories` 加一筆 |
+   | `summary` | ✔ | 列表上顯示的一句話介紹 |
+   | `version` | ✔ | 目前版本，例如 `1.2.0` |
+   | `updated` | ✔ | 更新日期 `YYYY-MM-DD`，首頁預設依這個排序 |
+   | `icon` | | 圖示路徑；沒填會用名稱第一個字當圖示 |
+   | `license`、`platforms`、`tags`、`featured` | | 授權、支援平台、搜尋標籤、是否顯示「推薦」 |
+   | `description` | | 詳細介紹，空一行（`\n\n`）分段 |
+   | `features` | | 主要功能清單 |
+   | `screenshots` | | `[{ "src": "assets/screenshots/xxx.png", "caption": "說明" }]`；`src` 留空會顯示「截圖準備中」 |
+   | `requirements` | | 系統需求 `[{ "label": "作業系統", "value": "Windows 10 以上" }]` |
+   | `install` | | 安裝步驟清單 |
+   | `downloads` | | 下載檔，見下方 |
+   | `changelog` | | 更新紀錄，**最新的放最前面** `[{ "version", "date", "notes": [] }]` |
+
+3. 檢查有沒有寫錯：
+
+   ```powershell
+   node scripts/validate.mjs
+   ```
+
+4. 本機預覽確認沒問題後 commit、push，Cloudflare Pages 會自動重新部署。
+
+### 下載檔（GitHub Releases）
+
+下載檔放在**這個網站倉庫**的 GitHub Releases（倉庫需為公開，訪客才下載得到；軟體本身的原始碼倉庫可以維持私人）。每個軟體的每個版本用一個 tag，命名規則 `<軟體 id>-v<版本>`。
+
+`downloads` 每一筆：
+
+```json
+{
+  "label": "下載 v1.1.0（zip）",
+  "file": "pinterest-adblock-1.1.0.zip",
+  "tag": "pinterest-adblock-v1.1.0",
+  "size": "24 KB",
+  "sha256": "（選填，會顯示在頁面上讓使用者核對）",
+  "note": "（選填，按鈕下方的小字）"
+}
+```
+
+網站會自動組出下載網址 `https://github.com/<site.downloadRepo>/releases/download/<tag>/<file>`。檔案若放在別處，改填 `"url": "https://..."` 即可（就不需要 `tag`、`file`）。
+
+上傳步驟（需已安裝並登入 `gh`）：
+
+```powershell
+gh release create pinterest-adblock-v1.1.0 release-assets/pinterest-adblock-1.1.0.zip --repo catboss1995/catboss-parts --title "Pinterest Ad Blocker v1.1.0" --notes "改善偵測、只隱藏不刪除、補齊版面空位"
+```
+
+取得檔案的 SHA-256（填進 `sha256`）：
+
+```powershell
+(Get-FileHash release-assets/pinterest-adblock-1.1.0.zip -Algorithm SHA256).Hash.ToLower()
+```
+
+### 發布新版本（既有軟體）
+
+1. 打包新檔放進 `release-assets/`，用新 tag 執行 `gh release create`。
+2. 在 `data/software.json` 更新該軟體的 `version`、`updated`、`downloads`，並在 `changelog` **最前面**加一筆。
+3. `node scripts/validate.mjs`，commit、push。
+
+## 部署到 Cloudflare Pages
+
+1. 在 GitHub 建立**公開**倉庫 `catboss1995/catboss-parts`（名稱若不同，記得改 `data/software.json` 的 `site.downloadRepo`），把這個資料夾 push 上去：
+
+   ```powershell
+   git init -b main
+   git add .
+   git commit -m "Initial site"
+   gh repo create catboss1995/catboss-parts --public --source . --push
+   ```
+
+2. 登入 Cloudflare 後台 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，選擇 `catboss-parts` 倉庫。
+3. 建置設定：
+   - Framework preset：**None**
+   - Build command：**留空**
+   - Build output directory：**`/`**
+4. 按 **Save and Deploy**。完成後網址為 `https://<專案名稱>.pages.dev`，之後每次 push 到 `main` 都會自動更新。
+5. （選用）在專案的 **Custom domains** 綁定自己的網域。
+
+不想連 GitHub 也可以用 Wrangler 直接上傳：
+
+```powershell
+npx wrangler pages deploy . --project-name catboss-parts
+```
+
+> 注意：用 Wrangler 直接上傳時，`release-assets/` 也會被一起上傳，請先移開該資料夾，或只上傳網站需要的檔案。
+
+Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參數會保留，不影響使用。
