@@ -11,7 +11,7 @@ assets/style.css      樣式
 assets/icons/         軟體圖示
 assets/screenshots/   軟體截圖（介紹頁以輪播＋全螢幕燈箱顯示）
 assets/gallery.js     截圖輪播與燈箱（可拖曳、觸控滑動、方向鍵、Esc）
-assets/hero3d.js      首頁 3D 主視覺（three.js，從 jsDelivr CDN 載入）
+assets/hero3d.js      首頁 3D 主視覺（three.js，從 jsDelivr CDN 載入；字型來自 Google Fonts）
 screenshots-inbox/    放原始截圖的暫存區（不進 git）
 release-assets/       要上傳到 GitHub Releases 的檔案（不進 git）
 scripts/validate.mjs  檢查資料檔有沒有寫錯
@@ -36,6 +36,7 @@ npx serve -l 8080
 
 - 首頁主視覺是 three.js 3D 零件場景（`assets/hero3d.js`），版本在 `index.html` 的 importmap 指定。載入失敗或不支援 WebGL 時會自動退回漸層背景。
 - 主視覺移出畫面或分頁切到背景時會暫停動畫；系統開啟「減少動態」時只顯示靜態畫面，淡入效果也會關閉。
+- 首頁「OUR WORKS」區塊會把所有軟體的截圖做成環形輪播（推薦的軟體排前面），點中間那張進介紹頁。
 - 截圖在頁內輪播，點圖片開全螢幕燈箱，不會開新分頁。截圖比例不限，建議寬度 1600px 以上、存成 WebP 或 PNG。
 
 ## 新增一個軟體
@@ -55,6 +56,7 @@ npx serve -l 8080
    | `license`、`platforms`、`tags`、`featured` | | 授權、支援平台、搜尋標籤、是否顯示「推薦」 |
    | `description` | | 詳細介紹，空一行（`\n\n`）分段 |
    | `features` | | 主要功能清單 |
+   | `cover` | | 首頁卡片的封面圖；沒填就用第一張截圖 |
    | `screenshots` | | `[{ "src": "assets/screenshots/xxx.png", "caption": "說明" }]`；`src` 留空會顯示「截圖準備中」 |
    | `requirements` | | 系統需求 `[{ "label": "作業系統", "value": "Windows 10 以上" }]` |
    | `install` | | 安裝步驟清單 |

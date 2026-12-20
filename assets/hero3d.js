@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const host = document.querySelector('.hero');
 const canvas = document.getElementById('hero-canvas');
+const host = canvas && canvas.parentElement;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (host && canvas) {
@@ -171,10 +171,9 @@ function init() {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const wide = camera.aspect > 1.25;
-    rig.position.set(wide ? Math.min(camera.aspect * 2.2, 5.2) : 0, wide ? 0 : -0.6, 0);
-    rig.scale.setScalar(wide ? 1 : 0.72);
-    canvas.style.opacity = wide ? '1' : '0.45';
+    // 卡片比例不定：依寬高比縮放，讓整組零件剛好塞進卡片
+    rig.position.set(0, 0, 0);
+    rig.scale.setScalar(Math.max(0.55, Math.min(1, camera.aspect * 0.8)));
   }
   new ResizeObserver(layout).observe(host);
   layout();

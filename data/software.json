@@ -36,9 +36,9 @@
         "零網路請求、零統計、零遠端程式碼"
       ],
       "screenshots": [
-        { "src": "assets/screenshots/pinterest-adblock-popup.webp", "caption": "彈出視窗：開關、本分頁與累計封鎖數、選項" },
-        { "src": "assets/screenshots/pinterest-adblock-blocked.webp", "caption": "開啟後：推廣圖釘被隱藏，版面不留空位（示範頁面）" },
-        { "src": "assets/screenshots/pinterest-adblock-peek.webp", "caption": "預覽模式：廣告以紅色虛線框淡化標示（示範頁面）" }
+        { "src": "assets/screenshots/pinterest-adblock-real-before.webp", "caption": "安裝前：Pinterest 動態裡混著推廣圖釘（紅框處的「贊助內容」）" },
+        { "src": "assets/screenshots/pinterest-adblock-real-after.webp", "caption": "安裝後：推廣圖釘消失，下面的圖釘自動往上補位，不留空洞" },
+        { "src": "assets/screenshots/pinterest-adblock-popup.webp", "caption": "彈出視窗：開關、本分頁與累計封鎖數、預覽模式等選項" }
       ],
       "requirements": [
         { "label": "瀏覽器", "value": "Chrome 105 以上，或 Edge、Brave 等 Chromium 系瀏覽器" },

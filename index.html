@@ -5,61 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>貓大的零件開發鋪</title>
   <meta name="description" content="貓大親手做的小工具、擴充功能與軟體，免費下載。">
+  <meta name="theme-color" content="#f3f1ed">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Unbounded:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="home">
-  <header class="topbar">
-    <div class="wrap topbar-inner">
+  <header class="nav">
+    <div class="nav-bar">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/></svg></span><span data-site-name>貓大的零件開發鋪</span></a>
+      <nav class="nav-links" aria-label="主選單">
+        <a href="#showcase">作品展示</a>
+        <a href="#explore">全部軟體</a>
+        <a href="#categories-bento">分類</a>
+      </nav>
       <form class="search" role="search" onsubmit="return false">
         <label class="sr-only" for="q">搜尋軟體</label>
         <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="搜尋軟體名稱、標籤…" autocomplete="off">
+        <input id="q" type="search" placeholder="搜尋軟體…" autocomplete="off">
       </form>
+      <a class="nav-gh" id="nav-gh" href="https://github.com/catboss1995" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+      </a>
     </div>
   </header>
 
-  <section class="hero">
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
-    <div class="wrap hero-inner">
-      <p class="hero-kicker">獨立開發 · 免費下載</p>
-      <h1 data-site-name>貓大的零件開發鋪</h1>
-      <p class="hero-tagline" data-site-tagline></p>
-      <p class="hero-actions">
-        <a class="btn btn-hero" href="#list-title">瀏覽全部軟體
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
-        <span class="hero-stat" id="hero-stat"></span>
-      </p>
-    </div>
-  </section>
+  <main>
+    <!-- 主視覺：便當盒版面 -->
+    <section class="wrap bento" aria-label="網站介紹">
+      <div class="bento-card bento-main">
+        <span class="chip-soft"><i class="dot"></i>獨立開發 · 全部免費</span>
+        <h1>親手打造的<br><span class="grad">軟體小零件</span></h1>
+        <p class="bento-lead" data-site-tagline></p>
+        <form class="hero-search" role="search" id="hero-search">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="sr-only" for="hero-q">搜尋軟體</label>
+          <input id="hero-q" type="search" placeholder="想找什麼工具？例如：廣告、Pinterest" autocomplete="off">
+          <button type="submit" class="btn-dark">搜尋</button>
+        </form>
+        <dl class="stats" id="stats"></dl>
+      </div>
 
-  <main class="wrap layout">
-    <aside class="sidebar">
-      <div class="side-block side-cats">
-        <h2 class="side-title">分類</h2>
-        <nav id="categories" class="cat-list" aria-label="軟體分類"></nav>
+      <div class="bento-card bento-3d" aria-hidden="true">
+        <canvas id="hero-canvas"></canvas>
+        <span class="bento-3d-label">PARTS&nbsp;LAB</span>
+        <span class="bento-3d-hint">移動滑鼠看看 ↗</span>
       </div>
-      <div class="side-block side-sort">
-        <h2 class="side-title">排序</h2>
-        <select id="sort" aria-label="排序方式">
-          <option value="updated">最近更新</option>
-          <option value="name">名稱</option>
-        </select>
-      </div>
-    </aside>
 
-    <section class="content" aria-live="polite">
-      <div class="list-head">
-        <h2 id="list-title">全部軟體</h2>
-        <span id="list-count" class="muted"></span>
+      <a class="bento-card bento-latest" id="bento-latest" href="#explore">
+        <span class="bento-kicker">最新上架</span>
+      </a>
+
+      <div class="bento-card bento-cats" id="categories-bento">
+        <span class="bento-kicker">分類</span>
+        <div class="bento-cat-list" id="bento-cats"></div>
       </div>
-      <div id="list" class="sw-list"></div>
+    </section>
+
+    <!-- 跑馬燈標籤 -->
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+    <!-- 作品展示：環形輪播 -->
+    <section class="showcase" id="showcase" aria-labelledby="showcase-title">
+      <div class="wrap showcase-head">
+        <p class="showcase-intro">每一個作品都從自己的需求出發，<br>做到好用，然後免費分享出來。</p>
+        <h2 class="display" id="showcase-title"><span>OUR</span> WORKS</h2>
+      </div>
+      <div class="coverflow" id="coverflow" tabindex="0" role="region" aria-roledescription="輪播" aria-label="作品展示，可用左右方向鍵切換"></div>
+      <div class="cf-controls">
+        <button type="button" class="pill-btn" id="cf-prev" aria-label="上一個"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+        <div class="cf-dots" id="cf-dots"></div>
+        <button type="button" class="pill-btn is-solid" id="cf-next" aria-label="下一個"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- 探索全部軟體 -->
+    <section class="wrap explore" id="explore" aria-labelledby="list-title">
+      <div class="explore-head">
+        <div>
+          <h2 id="list-title">探索全部軟體</h2>
+          <p class="muted" id="list-sub">依分類篩選，或直接搜尋你需要的工具。</p>
+        </div>
+        <div class="explore-tools">
+          <span id="list-count" class="count-chip"></span>
+          <label class="select-pill">
+            <span class="sr-only">排序方式</span>
+            <select id="sort">
+              <option value="updated">最近更新</option>
+              <option value="name">名稱</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <nav id="categories" class="filter-pills" aria-label="軟體分類"></nav>
+      <div id="list" class="sw-grid"></div>
       <p id="empty" class="empty" hidden>找不到符合的軟體，換個關鍵字試試。</p>
     </section>
   </main>
 
-  <footer class="footer"><div class="wrap" id="footer"></div></footer>
+  <footer class="site-footer"><div class="wrap footer-inner" id="footer"></div></footer>
+
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
