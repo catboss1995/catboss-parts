@@ -339,6 +339,37 @@ a.chip:hover { background: var(--accent-soft); border-color: rgba(255,91,31,.3);
 .btn-secondary { background: #fff; color: var(--ink); border: 1px solid var(--line-2); width: 100%; margin-top: 8px; box-shadow: none; }
 .btn:active { transform: translateY(1px); }
 
+/* 介紹頁下載按鈕 */
+.dl-list { display: flex; flex-direction: column; gap: 10px; }
+.dl-btn { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 14px; border-radius: 18px; text-decoration: none; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-2); overflow: hidden; isolation: isolate; transition: transform .2s var(--ease), box-shadow .3s, border-color .2s, background-color .2s; }
+.dl-btn:hover { transform: translateY(-2px); border-color: var(--ink); box-shadow: var(--shadow-md); }
+.dl-btn:active { transform: translateY(0); }
+.dl-btn:focus-visible { outline: 3px solid rgba(255,91,31,.5); outline-offset: 2px; }
+.dl-ico { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: var(--ink); color: var(--on-ink); }
+.dl-ico .ico { width: 20px; height: 20px; }
+.dl-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.35; }
+.dl-text strong { font-size: 1rem; font-weight: 700; }
+.dl-text small { display: flex; flex-wrap: wrap; margin-top: 3px; font-size: .8rem; color: var(--muted); }
+.dl-text small span { white-space: nowrap; }
+.dl-plat { font-style: normal; font-size: .88rem; font-weight: 600; opacity: .92; }
+.dl-text small span + span::before { content: "·"; margin: 0 7px; opacity: .6; }
+.dl-btn.is-link .dl-go .ico { transform: rotate(-45deg); }
+.dl-btn.is-link:hover .dl-go { transform: translate(2px, -2px); }
+.dl-go { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; color: var(--muted); transition: transform .3s var(--ease), color .2s; }
+.dl-go .ico { width: 18px; height: 18px; transform: rotate(90deg); }
+.dl-btn:hover .dl-go { color: var(--ink); transform: translateY(2px); }
+.dl-btn.is-primary { padding: 18px 18px 18px 16px; color: #fff; border-color: transparent; background: var(--grad); box-shadow: 0 14px 30px -14px rgba(255,61,110,.8); }
+.dl-btn.is-primary::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%); transform: translateX(-120%); transition: transform .9s; }
+.dl-btn.is-primary:hover::after { transform: translateX(120%); }
+.dl-btn.is-primary:hover { border-color: transparent; box-shadow: 0 18px 36px -14px rgba(255,61,110,.95); }
+.dl-btn.is-primary .dl-ico { width: 46px; height: 46px; background: rgba(255,255,255,.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.dl-btn.is-primary .dl-text strong { font-size: 1.12rem; }
+.dl-btn.is-primary .dl-text small { color: rgba(255,255,255,.85); }
+.dl-btn.is-primary .dl-go, .dl-btn.is-primary:hover .dl-go { color: #fff; background: rgba(255,255,255,.18); }
+.dl-note { margin: -2px 4px 4px; font-size: .82rem; color: var(--muted); line-height: 1.6; }
+html[data-theme="dark"] .dl-btn:not(.is-primary) { background: rgba(255,255,255,.05); }
+html[data-theme="dark"] .dl-btn:not(.is-primary):hover { border-color: rgba(255,255,255,.45); }
+
 /* =========================================================
    截圖輪播＋燈箱
    ========================================================= */

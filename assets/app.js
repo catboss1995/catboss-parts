@@ -418,12 +418,22 @@
       ['原始碼', sw.source && /^https:\/\//.test(sw.source) && '<a href="' + esc(sw.source) + '" target="_blank" rel="noopener">GitHub ↗</a>']
     ].filter(function (r) { return r[1]; });
 
+    /* 下載按鈕：圖示＋兩行文字（標題／平台・格式・大小）＋箭頭；長標題也能整齊換行 */
     var dlButtons = downloads.map(function (d, i) {
-      return '<a class="btn btn-dl' + (i ? ' btn-secondary' : ' btn-big') + '" href="' + esc(downloadUrl(site, d)) + '" rel="noopener">' +
-        icon('download', 'dl-arrow') + esc(d.label || ('下載 ' + d.file)) +
-        (d.size ? '<small>' + esc(d.size) + '</small>' : '') + '</a>' +
-        (d.note ? '<p class="muted small">' + esc(d.note) + '</p>' : '');
+      var label = String(d.label || ('下載 ' + (d.file || '')));
+      var m = label.match(/^(.*?)\s*[（(]([^）)]+)[）)]\s*$/);
+      var title = m ? m[1] : label;
+      var ext = d.file && /\.([a-z0-9]{2,4})$/i.exec(d.file);
+      var meta = [ext && ext[1].toUpperCase(), d.size].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+      var isFile = !!d.file;
+      return '<a class="dl-btn' + (i ? '' : ' is-primary') + (isFile ? '' : ' is-link') + '" href="' + esc(downloadUrl(site, d)) + '" rel="noopener"' + (isFile ? '' : ' target="_blank"') + '>' +
+          '<span class="dl-ico">' + icon(isFile ? 'download' : 'globe') + '</span>' +
+          '<span class="dl-text"><strong>' + esc(title) + '</strong>' + (m ? '<em class="dl-plat">' + esc(m[2]) + '</em>' : '') + (meta ? '<small>' + meta + '</small>' : '') + '</span>' +
+          '<span class="dl-go" aria-hidden="true">' + icon('arrow') + '</span>' +
+        '</a>' +
+        (d.note ? '<p class="dl-note">' + esc(d.note) + '</p>' : '');
     }).join('') || '<p class="muted">目前尚無可下載的檔案。</p>';
+    dlButtons = '<div class="dl-list">' + dlButtons + '</div>';
 
     var hashes = downloads.filter(function (d) { return d.sha256; }).map(function (d) {
       return '<p class="hash"><span>' + esc(d.file) + ' SHA-256</span><code>' + esc(d.sha256) + '</code></p>';
