@@ -315,6 +315,7 @@
       var hue = typeof p.hue === 'number' ? p.hue : hues[picks.indexOf(p) % hues.length];
       var initial = Array.from(String(p.name).trim())[0] || '?';
       var img = /^assets\/[\w\-\/.]+$/.test(String(p.image || '')) ? p.image : '';
+      var logo = /^assets\/[\w\-\/.]+$/.test(String(p.logo || '')) ? p.logo : '';
       var links = (p.links || []).filter(function (l) { return l && l.label && safeUrl(l.url); }).map(function (l) {
         return '<a class="pick-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>';
       }).join('');
@@ -327,7 +328,8 @@
           '<span class="pick-bar">' + barcode(p.name, 64, 18) + '</span>' +
         '</div>' +
         '<div class="pick-body">' +
-          '<span class="pick-avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+          (logo ? '<span class="pick-avatar has-logo" aria-hidden="true"><img src="' + esc(logo) + '" alt="" loading="lazy" decoding="async"></span>'
+                : '<span class="pick-avatar" aria-hidden="true">' + esc(initial) + '</span>') +
           '<div class="pick-top"><div class="pick-title"><h3><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a></h3>' +
             '<p>by ' + esc(p.author || '—') + '</p></div>' +
             '<span class="pick-out" aria-hidden="true">' + icon('arrow') + '</span></div>' +

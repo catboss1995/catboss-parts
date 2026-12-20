@@ -165,6 +165,7 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 
 - `group` 決定放在哪一組：`works`（好作品，預設）、`ai`（AI 專區）、`sites`（推薦站點）、`tools`（推薦工具）。
 - `image`（選填）是卡片上方的預覽圖，放在 `assets/picks/`，建議 800×500 的 webp。沒填會顯示彩色字首。
+- `logo`（選填）是圖片左下角方框裡的網站 Logo，放在 `assets/picks/logos/`（png 或 svg，128px 左右）。沒填會顯示彩色字首。
 - `tags` 會變成 #標籤，訪客點標籤可以篩選。
 - 卡片頭像用作品名稱第一個字自動產生，不放別人的 Logo；`hue`（0–360）可選，決定頭像與光暈的顏色。
 - 網址只接受 `https://`。沒有任何一筆時，整個區塊會自動隱藏。

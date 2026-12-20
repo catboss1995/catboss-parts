@@ -549,7 +549,8 @@
       ],
       "hue": 150,
       "group": "works",
-      "image": "assets/picks/kemori.webp"
+      "image": "assets/picks/kemori.webp",
+      "logo": "assets/picks/logos/kemori.png"
     },
     {
       "name": "獸展通 FurExpo",
@@ -583,7 +584,8 @@
       ],
       "hue": 28,
       "group": "works",
-      "image": "assets/picks/furexpo.webp"
+      "image": "assets/picks/furexpo.webp",
+      "logo": "assets/picks/logos/furexpo.png"
     },
     {
       "name": "Furgenda",
@@ -617,7 +619,8 @@
       ],
       "hue": 265,
       "group": "works",
-      "image": "assets/picks/furgenda.webp"
+      "image": "assets/picks/furgenda.webp",
+      "logo": "assets/picks/logos/furgenda.png"
     },
     {
       "group": "sites",
@@ -638,7 +641,8 @@
         }
       ],
       "hue": 45,
-      "image": "assets/picks/huggingface.webp"
+      "image": "assets/picks/huggingface.webp",
+      "logo": "assets/picks/logos/huggingface.png"
     },
     {
       "group": "sites",
@@ -659,7 +663,8 @@
         }
       ],
       "hue": 340,
-      "image": "assets/picks/jumpdesign.webp"
+      "image": "assets/picks/jumpdesign.webp",
+      "logo": "assets/picks/logos/jumpdesign.png"
     },
     {
       "group": "tools",
@@ -685,7 +690,8 @@
         }
       ],
       "hue": 20,
-      "image": "assets/picks/rustyfiles.webp"
+      "image": "assets/picks/rustyfiles.webp",
+      "logo": "assets/picks/logos/rustyfiles.png"
     },
     {
       "group": "tools",
@@ -711,7 +717,8 @@
         }
       ],
       "hue": 195,
-      "image": "assets/picks/nekodrop.webp"
+      "image": "assets/picks/nekodrop.webp",
+      "logo": "assets/picks/logos/nekodrop.svg"
     },
     {
       "group": "tools",
@@ -737,7 +744,8 @@
         }
       ],
       "hue": 230,
-      "image": "assets/picks/reims.webp"
+      "image": "assets/picks/reims.webp",
+      "logo": "assets/picks/logos/reims.svg"
     },
     {
       "group": "ai",
@@ -763,7 +771,8 @@
         }
       ],
       "hue": 210,
-      "image": "assets/picks/opencode.webp"
+      "image": "assets/picks/opencode.webp",
+      "logo": "assets/picks/logos/opencode.png"
     },
     {
       "group": "ai",
@@ -789,7 +798,8 @@
         }
       ],
       "hue": 190,
-      "image": "assets/picks/orca.webp"
+      "image": "assets/picks/orca.webp",
+      "logo": "assets/picks/logos/orca.png"
     },
     {
       "group": "ai",
@@ -811,7 +821,8 @@
         }
       ],
       "hue": 250,
-      "image": "assets/picks/antigravity.webp"
+      "image": "assets/picks/antigravity.webp",
+      "logo": "assets/picks/logos/antigravity.png"
     },
     {
       "group": "ai",
@@ -832,7 +843,8 @@
         }
       ],
       "hue": 22,
-      "image": "assets/picks/claude-code.webp"
+      "image": "assets/picks/claude-code.webp",
+      "logo": "assets/picks/logos/claude-code.png"
     },
     {
       "group": "ai",
@@ -853,7 +865,8 @@
         }
       ],
       "hue": 0,
-      "image": "assets/picks/cursor.webp"
+      "image": "assets/picks/cursor.webp",
+      "logo": "assets/picks/logos/cursor.png"
     },
     {
       "group": "ai",
@@ -878,7 +891,8 @@
         }
       ],
       "hue": 120,
-      "image": "assets/picks/ollama.webp"
+      "image": "assets/picks/ollama.webp",
+      "logo": "assets/picks/logos/ollama.png"
     },
     {
       "group": "ai",
@@ -898,7 +912,8 @@
         }
       ],
       "hue": 275,
-      "image": "assets/picks/lmstudio.webp"
+      "image": "assets/picks/lmstudio.webp",
+      "logo": "assets/picks/logos/lmstudio.png"
     },
     {
       "group": "ai",
@@ -919,7 +934,8 @@
         }
       ],
       "hue": 300,
-      "image": "assets/picks/openrouter.webp"
+      "image": "assets/picks/openrouter.webp",
+      "logo": "assets/picks/logos/openrouter.png"
     },
     {
       "group": "ai",
@@ -944,7 +960,8 @@
         }
       ],
       "hue": 230,
-      "image": "assets/picks/aistudio.webp"
+      "image": "assets/picks/aistudio.webp",
+      "logo": "assets/picks/logos/aistudio.png"
     }
   ]
 }
