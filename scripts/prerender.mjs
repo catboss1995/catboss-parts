@@ -4,6 +4,8 @@
 //   - 每篇文章：article-<id>.html（網址 /article-<id>）
 //   - sitemap.xml、robots.txt、llms.txt
 //
+// 也會先執行 scripts/thumbs.mjs 產生手機用小張截圖。
+//
 // 用法（改完 data/*.json 之後跑一次，再一起提交）：
 //   node scripts/prerender.mjs
 // 需要 Playwright：沒有全域安裝的話，用 PLAYWRIGHT_FROM 指向任一個裝了 playwright 的 package.json，
@@ -19,6 +21,15 @@ const SITE_URL = 'https://catboss-parts.pages.dev';
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const data = JSON.parse(read('data/software.json'));
 const kb = JSON.parse(read('data/knowledge.json'));
+
+// 先補齊手機用小張截圖
+try {
+  const { makeThumbs } = await import('./thumbs.mjs');
+  const n = await makeThumbs();
+  if (n) console.log(`產生了 ${n} 張手機用小圖`);
+} catch (e) {
+  console.warn('⚠ 沒有產生手機用小圖（' + e.message + '）。新截圖在手機上會顯示不出來，請先處理。');
+}
 
 let playwright;
 try {
@@ -58,6 +69,8 @@ function headTags({ title, description, path, image, type = 'website', schema = 
     `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:url" content="${url}">`,
     image ? `<meta property="og:image" content="${abs(image)}">` : '',
+    image && image.startsWith('assets/og/') ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : '',
+    image ? `<meta name="twitter:image" content="${abs(image)}">` : '',
     `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
     ...schema.map(ld),
   ].filter(Boolean).map((t) => '  ' + t).join('\n');
@@ -67,6 +80,8 @@ const author = { '@type': 'Person', name: data.site.author || '貓大', alternat
 const firstShot = (sw) => (sw.screenshots || []).map((s) => (typeof s === 'string' ? s : s.src)).find(Boolean);
 
 const browser = await playwright.chromium.launch();
+const { makeOg } = await import('./og.mjs');
+console.log(`產生了 ${await makeOg(browser, BASE, ROOT, data, kb, (sw) => (sw.screenshots || []).map((s) => (typeof s === 'string' ? s : s.src)).find(Boolean))} 張分享縮圖`);
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await page.emulateMedia({ reducedMotion: 'reduce' });
 const grab = async (url, sel) => {
@@ -100,7 +115,7 @@ const clean = (html) => html.replace(/\s+class="(is-in|reveal)"/g, '').replace(/
     title: data.site.name,
     description: data.site.tagline,
     path: '/',
-    image: firstShot(data.software[0]),
+    image: 'assets/og/home.jpg',
     schema: [
       { '@context': 'https://schema.org', '@type': 'WebSite', name: data.site.name, url: abs('/'), inLanguage: 'zh-Hant-TW', description: data.site.tagline, author },
       {
@@ -143,7 +158,7 @@ for (const sw of data.software) {
     { '@type': 'ListItem', position: 2, name: sw.name, item: abs(`/software-${sw.id}`) },
   ] };
   let html = swTemplate
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${headTags({ title, description: sw.summary, path: `/software-${sw.id}`, image: firstShot(sw), schema: [schema, crumbs] })}`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${headTags({ title, description: sw.summary, path: `/software-${sw.id}`, image: `assets/og/software-${sw.id}.jpg`, schema: [schema, crumbs] })}`)
     .replace('<body data-page="detail">', `<body data-page="detail" data-sw-id="${esc(sw.id)}">`)
     .replace(/(<main class="wrap" id="detail">)[\s\S]*?(<\/main>)/, `$1${clean(detail)}$2`)
     .replace(/(<div class="wrap footer-inner" id="footer">)[\s\S]*?(<\/div><\/footer>)/, `$1${clean(footer)}$2`);
@@ -164,7 +179,7 @@ for (const a of kb.articles) {
     articleBody: (a.blocks || []).map(blockText).join('\n').slice(0, 5000) || undefined,
   };
   let html = kbTemplate
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${headTags({ title, description: a.summary, path: `/article-${a.id}`, type: 'article', schema: [schema] })}`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${headTags({ title, description: a.summary, path: `/article-${a.id}`, type: 'article', image: 'assets/og/knowledge.jpg', schema: [schema] })}`)
     .replace(/<body data-page="knowledge">/, `<body data-page="knowledge" data-article-id="${esc(a.id)}">`)
     .replace(/(<main class="wrap" id="kb">)[\s\S]*?(<\/main>)/, `$1${clean(body)}$2`)
     .replace(/(<div class="wrap footer-inner" id="footer">)[\s\S]*?(<\/div><\/footer>)/, `$1${clean(footer)}$2`);

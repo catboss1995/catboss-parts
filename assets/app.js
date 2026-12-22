@@ -36,6 +36,9 @@
 
   function params() { return new URLSearchParams(location.search); }
   // 每個軟體與文章都有預先產生的靜態頁（scripts/prerender.mjs），網址比 ?id= 好讀、搜尋引擎也看得到內容
+  // 手機用小張截圖（scripts/thumbs.mjs 產生）；大螢幕、燈箱仍用原圖
+  function smSrc(src) { return /^assets\/screenshots\/[^/]+\.(webp|png|jpe?g)$/i.test(src) ? src.replace('assets/screenshots/', 'assets/screenshots/sm/').replace(/\.(png|jpe?g)$/i, '.webp') : src; }
+  function srcsetAttr(src, sizes) { var s = smSrc(src); return s === src ? '' : ' srcset="' + esc(s) + ' 640w, ' + esc(src) + ' 1600w" sizes="' + sizes + '"'; }
   function swUrl(id) { return 'software-' + encodeURIComponent(id); }
   function artUrl(id) { return 'article-' + encodeURIComponent(id); }
 
@@ -220,7 +223,7 @@
         var cover = coverOf(sw);
         return '<article class="sw-tile">' +
           '<a class="tile-cover" href="' + href + '" tabindex="-1" aria-hidden="true">' +
-            (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '<span class="tile-cover-fallback">' + iconHtml(sw, 'tile-fallback-icon') + '</span>') +
+            (cover ? '<img src="' + esc(smSrc(cover)) + '" alt="" loading="lazy" decoding="async">' : '<span class="tile-cover-fallback">' + iconHtml(sw, 'tile-fallback-icon') + '</span>') +
             '<span class="tile-tags">' + (sw.featured ? '<span class="tag tag-hot">' + icon('star') + '推薦</span>' : '') +
               '<span class="tag">' + esc(sw.license || '免費') + '</span></span>' +
             '<span class="tile-go">查看與下載 ' + icon('arrow') + '</span>' +
@@ -363,8 +366,8 @@
     root.innerHTML = slides.map(function (s, i) {
       var c = catOf(data, s.sw.category);
       return '<a class="cf-slide" href="' + swUrl(s.sw.id) + '#shots" data-i="' + i + '" draggable="false">' +
-        '<img class="cf-bg" src="' + esc(s.src) + '" alt="" draggable="false"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
-        '<img class="cf-fg" src="' + esc(s.src) + '" alt="' + esc(s.caption) + '" draggable="false"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
+        '<img class="cf-bg" src="' + esc(smSrc(s.src)) + '" alt="" draggable="false"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
+        '<img class="cf-fg" src="' + esc(s.src) + '"' + srcsetAttr(s.src, '(max-width: 700px) 82vw, min(56vw, 760px)') + ' alt="' + esc(s.caption) + '" draggable="false"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
         '<span class="cf-chip">' + icon(c.icon) + esc(c.name) + '</span>' +
         '<span class="cf-info"><strong>' + esc(s.sw.name) + '</strong><small>' + esc(s.caption) + '</small></span></a>';
     }).join('');
@@ -747,6 +750,20 @@
         root.innerHTML = '<div class="panel"><h2>文章載入失敗</h2><p>無法讀取 ' + KB_URL + '（' + esc(err.message) + '）。</p></div>';
       });
   }
+
+  /* ---------- 點擊統計：下載、贊助、開網頁版、意見回饋（只記錄點了哪一類連結，不含個人資料） ---------- */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.href, name = '', p = { link_url: href, transport_type: 'beacon' };
+    var m = href.match(/\/releases\/download\/([^/]+)\/([^/?#]+)/);
+    if (m) { name = 'download'; p.file_name = decodeURIComponent(m[2]); var sw = document.body.dataset.swId; if (sw) p.software = sw; }
+    else if (/ecpay\.com\.tw/.test(href)) { name = 'sponsor_click'; p.method = 'ecpay'; }
+    else if (/ko-fi\.com/.test(href)) { name = 'sponsor_click'; p.method = 'kofi'; }
+    else if (/catboss1995\.github\.io\/lumina-craft/.test(href)) name = 'open_web_app';
+    else if (a.getAttribute('data-track') === 'feedback' || /\/issues\/new|forms\.gle|docs\.google\.com\/forms/.test(href)) name = 'feedback_click';
+    if (name && typeof window.gtag === 'function') window.gtag('event', name, p); // gtag 定義在每頁的 <head>
+  }, true);
 
   /* ---------- 啟動 ---------- */
 

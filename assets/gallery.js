@@ -7,6 +7,10 @@
   var CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var ZOOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 
+  function smSrc(src) { return /^assets\/screenshots\/[^/]+\.(webp|png|jpe?g)$/i.test(src) ? src.replace('assets/screenshots/', 'assets/screenshots/sm/').replace(/\.(png|jpe?g)$/i, '.webp') : src; }
+
+  function srcsetAttr(src) { var s = smSrc(src); return s === src ? '' : ' srcset="' + esc(s) + ' 640w, ' + esc(src) + ' 1600w" sizes="(max-width: 900px) 92vw, 820px"'; }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -163,7 +167,7 @@
           items.map(function (it, i) {
             var body = it.src
               ? '<button type="button" class="g-open" data-i="' + i + '" aria-label="放大檢視：' + esc(it.caption) + '">' +
-                  '<img src="' + esc(it.src) + '" alt="' + esc(it.caption) + '" draggable="false"' + (i ? ' loading="lazy"' : '') + '>' +
+                  '<img src="' + esc(it.src) + '"' + srcsetAttr(it.src) + ' alt="' + esc(it.caption) + '" draggable="false"' + (i ? ' loading="lazy"' : '') + '>' +
                   '<span class="g-zoom">' + ZOOM + '</span></button>'
               : '<div class="shot-placeholder"><span>截圖準備中</span></div>';
             return '<figure class="g-slide" aria-label="第 ' + (i + 1) + ' 張，共 ' + items.length + ' 張">' + body + '</figure>';
@@ -179,7 +183,7 @@
       (items.length > 1
         ? '<div class="g-thumbs" role="tablist" aria-label="選擇截圖">' + items.map(function (it, i) {
             return '<button type="button" class="g-thumb" role="tab" data-i="' + i + '" aria-label="' + esc(it.caption || ('第 ' + (i + 1) + ' 張')) + '">' +
-              (it.src ? '<img src="' + esc(it.src) + '" alt="" loading="lazy" draggable="false">' : '<span></span>') +
+              (it.src ? '<img src="' + esc(smSrc(it.src)) + '" alt="" loading="lazy" draggable="false">' : '<span></span>') +
               '</button>';
           }).join('') + '</div>'
         : '');
