@@ -35,6 +35,9 @@
   }
 
   function params() { return new URLSearchParams(location.search); }
+  // 每個軟體與文章都有預先產生的靜態頁（scripts/prerender.mjs），網址比 ?id= 好讀、搜尋引擎也看得到內容
+  function swUrl(id) { return 'software-' + encodeURIComponent(id); }
+  function artUrl(id) { return 'article-' + encodeURIComponent(id); }
 
   function fmtDate(iso) {
     if (!iso) return '';
@@ -133,7 +136,8 @@
     var latest = byDate[0];
     if (latest) {
       var lc = catOf(data, latest.category);
-      $('#bento-latest').href = 'software.html?id=' + encodeURIComponent(latest.id);
+      $('#bento-latest').href = swUrl(latest.id);
+      $('#bento-latest').querySelectorAll('.latest-row, .latest-foot').forEach(function (n) { n.remove(); }); // 預先產生的內容
       $('#bento-latest').insertAdjacentHTML('beforeend',
         '<span class="latest-row">' + iconHtml(latest, 'latest-icon') +
           '<span class="latest-text"><strong>' + esc(latest.name) + '</strong><small>' + icon(lc.icon) + esc(lc.name) + ' · v' + esc(latest.version) + '</small></span></span>' +
@@ -212,7 +216,7 @@
 
       $('#list').innerHTML = list.map(function (sw) {
         var c = catOf(data, sw.category);
-        var href = 'software.html?id=' + encodeURIComponent(sw.id);
+        var href = swUrl(sw.id);
         var cover = coverOf(sw);
         return '<article class="sw-tile">' +
           '<a class="tile-cover" href="' + href + '" tabindex="-1" aria-hidden="true">' +
@@ -258,7 +262,7 @@
     $('#hero-search').addEventListener('submit', function (e) { e.preventDefault(); setQ(heroQ.value, heroQ); $('#explore').scrollIntoView(); });
     sortSel.addEventListener('change', function () { state.sort = sortSel.value; update(); });
     update();
-    reveal('.bento-card');
+    reveal('.bento-card:not(.bento-main)'); // 標題那張不做淡入，首屏才能馬上看到
     renderPicks(data);
   }
 
@@ -358,7 +362,7 @@
 
     root.innerHTML = slides.map(function (s, i) {
       var c = catOf(data, s.sw.category);
-      return '<a class="cf-slide" href="software.html?id=' + encodeURIComponent(s.sw.id) + '#shots" data-i="' + i + '" draggable="false">' +
+      return '<a class="cf-slide" href="' + swUrl(s.sw.id) + '#shots" data-i="' + i + '" draggable="false">' +
         '<img class="cf-bg" src="' + esc(s.src) + '" alt="" draggable="false"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
         '<img class="cf-fg" src="' + esc(s.src) + '" alt="' + esc(s.caption) + '" draggable="false"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
         '<span class="cf-chip">' + icon(c.icon) + esc(c.name) + '</span>' +
@@ -423,7 +427,7 @@
 
   function renderDetail(data) {
     var site = data.site;
-    var id = params().get('id');
+    var id = params().get('id') || document.body.dataset.swId;
     var sw = data.software.filter(function (s) { return s.id === id; })[0];
     var root = $('#detail');
 
@@ -435,7 +439,7 @@
 
     var c = catOf(data, sw.category);
     document.title = sw.name + ' v' + sw.version + ' – ' + site.name;
-    var meta = document.createElement('meta');
+    var meta = document.querySelector('meta[name="description"]') || document.createElement('meta');
     meta.name = 'description';
     meta.content = sw.summary || '';
     document.head.appendChild(meta);
@@ -652,7 +656,7 @@
       .then(function (kb) {
         var cats = kb.categories || [], arts = kb.articles || [];
         function catName(id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
-        var id = params().get('a');
+        var id = params().get('a') || document.body.dataset.articleId;
         var art = id && arts.filter(function (a) { return a.id === id; })[0];
         if (art) return article(art);
         list();
@@ -660,7 +664,7 @@
         function catOfKb(id) { return cats.filter(function (x) { return x.id === id; })[0]; }
         function noOf(a) { return arts.indexOf(a) + 1; }
         function card(a, featured) {
-          return '<a class="kb-card' + (featured ? ' is-featured' : '') + '" href="knowledge.html?a=' + encodeURIComponent(a.id) + '">' +
+          return '<a class="kb-card' + (featured ? ' is-featured' : '') + '" href="' + artUrl(a.id) + '">' +
             '<span class="kb-cover-wrap">' + kbCover(a, noOf(a), catOfKb(a.category)) + '</span>' +
             '<span class="kb-card-body">' +
             '<span class="kb-cat">' + esc(catName(a.category)) + '</span>' +
@@ -721,11 +725,11 @@
               '</article>' +
               '<aside class="detail-side">' +
                 (related.length ? '<div class="panel side-box"><h2>相關軟體</h2><div class="kb-rel">' + related.map(function (sw) {
-                  return '<a class="kb-rel-item" href="software.html?id=' + encodeURIComponent(sw.id) + '">' + iconHtml(sw, 'kb-rel-icon') +
+                  return '<a class="kb-rel-item" href="' + swUrl(sw.id) + '">' + iconHtml(sw, 'kb-rel-icon') +
                     '<span><strong>' + esc(sw.name) + '</strong><small>v' + esc(sw.version) + ' · ' + esc(catOf(data, sw.category).name) + '</small></span></a>';
                 }).join('') + '</div></div>' : '') +
                 '<div class="panel side-box"><h2>其他文章</h2><div class="kb-more">' + others.map(function (x) {
-                  return '<a href="knowledge.html?a=' + encodeURIComponent(x.id) + '">' + esc(x.title) + '</a>';
+                  return '<a href="' + artUrl(x.id) + '">' + esc(x.title) + '</a>';
                 }).join('') + '</div><p class="kb-back"><a href="knowledge.html">← 回到知識專區</a></p></div>' +
               '</aside>' +
             '</div>';

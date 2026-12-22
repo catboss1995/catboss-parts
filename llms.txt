@@ -1,0 +1,57 @@
+# 貓大的零件開發鋪
+
+> 貓大親手做的小工具、擴充功能與軟體，免費下載。
+
+- 作者：貓大（CatBoss），台灣的獨立開發者，全部軟體免費下載。
+- GitHub：https://github.com/catboss1995
+
+## 軟體
+
+- [靈光閣 Lumina Craft](https://catboss-parts.pages.dev/software-lumina-craft)（v5.2.5，2026-12-20 更新）：給繪師的委託工作室：排單看板、待收款、交稿月曆、個人門戶頁與認親卡冊，一本帳理清楚。
+  - 委託看板與工作台：依階段分欄拖曳，進度、工時一目了然
+  - 線上委託收件匣，審核後直接建單
+  - 實收淨額與真實時薪：扣除 PayPal 等手續費，外幣自動換算新台幣
+  - 交稿月曆：一鍵帶入台灣動漫場次、獸聚、海外場次，每格附農曆
+  - 個人門戶頁：委託狀態、名額與價目表和帳本連動，匯出成單一 HTML
+  - 閃卡名片與認親卡冊，內建 23 種紙、11 種加工的紙樣本冊
+  - 靈感素材庫、審圖板、縮時錄製、配色盤、番茄鐘等繪圖小工具
+  - 瀏覽器採集外掛：拖曳收藏網頁圖片、區域與整頁截圖
+  - 直播前按 Alt+P 一鍵隱藏帳本內容
+  - 離線優先、免註冊；備份與同步自動排除金鑰
+- [Pinterest Ad Blocker](https://catboss-parts.pages.dev/software-pinterest-adblock)（v1.1.0，2026-12-20 更新）：隱藏 Pinterest 上的推廣／贊助圖釘，並把廣告留下的空位補起來。
+  - 隱藏首頁、搜尋結果與「更多類似內容」中的推廣圖釘
+  - 自動補齊瀑布流版面中被隱藏圖釘留下的空位
+  - 辨識繁體、簡體中文與英文的廣告標籤，包含夾帶零寬字元的變體
+  - 只隱藏不刪除，不會讓 Pinterest 頁面當掉變空白
+  - 彈出視窗：開關、本分頁封鎖數、累計封鎖數
+  - 預覽模式：廣告以紅色虛線框淡化顯示，方便確認會封鎖哪些內容
+  - 可在工具列圖示上顯示封鎖數量
+  - 零網路請求、零統計、零遠端程式碼
+- [LumiTranslate AI](https://catboss-parts.pages.dev/software-lumitranslate-ai)（v3.0.0，2026-12-08 更新）：免費 AI 網頁翻譯擴充：整頁雙語對照、12 種翻譯與 AI 引擎、圖片翻譯、整頁摘要與生字本。
+  - 整頁雙語對照翻譯，4 種譯文樣式，也可以只顯示譯文
+  - 12 種翻譯與 AI 引擎：Bing、Google 免金鑰，Gemini、Groq、Cerebras、OpenRouter、DeepL、Ollama 本機 AI 等
+  - 引擎失敗時自動切換到下一個，AI 譯文逐字串流顯示
+  - 對圖片按右鍵，翻譯圖片、漫畫或截圖裡的文字
+  - 一鍵產生整頁重點摘要與專有名詞整理
+  - 多引擎譯文並排比較，附延遲毫秒數
+  - 個人雙語生字本，內建閃卡測驗，可匯出 Anki／Quizlet CSV
+  - 在輸入框連按 3 下空白鍵，把中文換成外語，可選語氣
+  - YouTube 雙語字幕；雙語文件與 SRT 字幕閱讀器
+  - 自訂術語對照表；設定可匯出、匯入
+- [HF Lens](https://catboss-parts.pages.dev/software-hf-lens)（v1.0.0，2026-12-08 更新）：Hugging Face Hub 的中文助手：模型白話懶人包、顯存估算、授權燈號與 README 雙語翻譯。
+  - 模型／資料集／Space 白話懶人包卡片，免金鑰即時分析
+  - 顯存（VRAM）估算：FP16 原版與 4-bit 量化各需要多少，附顯卡建議
+  - 商用授權紅黃綠燈：把 Apache、MIT、Llama、CC-BY-NC 等條款說成白話
+  - 自動產生 Ollama、Transformers、Diffusers 等上手程式碼
+  - 搜尋列表頁的每張卡片加上中文簡介、參數量與「快速解讀」
+  - HF 網頁介面中文化，滑過標籤就跳出繁中術語百科
+  - README 雙語對照翻譯，保留程式碼區塊，快捷鍵 Alt+H
+  - Gemini 模型自動選快又穩的那個，遇到限流自動切換
+
+## 知識專區
+
+- [安裝還沒上架商店的瀏覽器擴充功能](https://catboss-parts.pages.dev/article-install-unpacked-extension)：本站的擴充功能多半還沒上架商店，要用「載入未封裝項目」安裝。Chrome、Edge、Brave 和 Firefox 的步驟一次看懂。
+- [下載後怎麼確認檔案沒被改過（SHA-256 檢查碼）](https://catboss-parts.pages.dev/article-verify-sha256)：每個下載檔都附有 SHA-256 檢查碼。花十秒鐘比對，就能確定手上的檔案和作者發布的一模一樣。
+- [Windows 跳出「Windows 已保護您的電腦」怎麼辦](https://catboss-parts.pages.dev/article-windows-smartscreen)：個人開發者的安裝檔通常沒有付費的程式碼簽章，Windows 會先擋一下。確認檔案沒問題後，兩步就能繼續安裝。
+- [免費申請 Google Gemini API 金鑰](https://catboss-parts.pages.dev/article-gemini-api-key)：LumiTranslate AI 和 HF Lens 的 AI 功能都可以用免費的 Gemini 金鑰。不用綁信用卡，三分鐘就能拿到。
+- [AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪](https://catboss-parts.pages.dev/article-ai-coding-tools)：Claude Code、Grok Build、Antigravity、OpenCode、Orca……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。

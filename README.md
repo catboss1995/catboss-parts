@@ -15,6 +15,9 @@ assets/hero3d.js      首頁 3D 主視覺（three.js，從 jsDelivr CDN 載入�
 screenshots-inbox/    放原始截圖的暫存區（不進 git）
 release-assets/       要上傳到 GitHub Releases 的檔案（不進 git）
 scripts/validate.mjs  檢查資料檔有沒有寫錯
+scripts/prerender.mjs 產生靜態頁、sitemap.xml、robots.txt、llms.txt（改完資料後要跑）
+software-*.html       每個軟體的靜態頁（自動產生，網址 /software-<id>）
+article-*.html        每篇知識文章的靜態頁（自動產生，網址 /article-<id>）
 _headers              Cloudflare Pages 的 HTTP 標頭設定
 ```
 
@@ -201,3 +204,17 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 - `related` 填軟體的 `id`，文章右側會出現「相關軟體」。
 - `cover` 是封面海報上的大字：`{ "word": "SHA-256", "sub": "CHECKSUM · VERIFY" }`。封面由程式自動畫，風格跟著分類的 `style` 走：`label`（黑白標籤）、`red`（紅灰海報）、`blue`（藍色網點）。
 - 內文不接受 HTML，只支援上面這些區塊；連結只能是 https 或站內網址。
+
+## 改完資料之後：重新產生靜態頁（搜尋引擎、AI 助理才看得到）
+
+網頁內容原本都靠 JavaScript 畫出來，搜尋引擎和 ChatGPT、Claude、Perplexity 這類 AI 助理常常讀不到。
+`scripts/prerender.mjs` 會用瀏覽器把每一頁畫好，存成靜態 HTML，並更新 `sitemap.xml`、`robots.txt`、`llms.txt`。
+改了 `data/software.json` 或 `data/knowledge.json` 之後：
+
+```powershell
+node scripts/validate.mjs
+node scripts/prerender.mjs
+```
+
+需要 Playwright。沒有全域安裝的話，先 `npm i -g playwright`，或設定 `PLAYWRIGHT_FROM` 指向任一個裝了 playwright 的專案的 package.json。
+產生的 `index.html`、`software-*.html`、`article-*.html` 要一起提交。舊網址 `software.html?id=…`、`knowledge.html?a=…` 仍然可以用。

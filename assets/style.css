@@ -28,8 +28,8 @@
   --shadow-md: 0 2px 4px rgba(23,19,15,.04), 0 12px 32px -12px rgba(23,19,15,.18);
   --shadow-lg: 0 30px 60px -20px rgba(23,19,15,.35);
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --font: "Noto Sans TC", system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
-  --display: "Unbounded", "Noto Sans TC", system-ui, sans-serif;
+  --font: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Unbounded", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
   font-family: var(--font);
   color-scheme: light;
 }
@@ -171,9 +171,13 @@ img { max-width: 100%; }
 .pill-btn:hover { border-color: #fff; transform: translateY(-1px); }
 .pill-btn.is-solid { background: #fff; color: #15110e; border-color: #fff; }
 .pill-btn:disabled { opacity: .3; pointer-events: none; }
-.cf-dots { display: flex; gap: 8px; }
-.cf-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.3); cursor: pointer; transition: width .35s var(--ease), background-color .3s; }
-.cf-dots button.is-active { width: 28px; background: var(--grad); }
+.cf-dots { display: flex; }
+.cf-dots { gap: 0; align-items: center; }
+/* 按鈕本身 24px 高、至少 24px 寬（手機好按），看到的圓點畫在 ::before */
+.cf-dots button { position: relative; min-width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cf-dots button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 999px; transform: translate(-50%, -50%); background: rgba(255,255,255,.3); transition: width .35s var(--ease), background-color .3s; }
+.cf-dots button.is-active { min-width: 36px; }
+.cf-dots button.is-active::before { width: 28px; background: var(--grad); }
 
 /* ---------- 探索全部軟體 ---------- */
 .explore { padding-top: 72px; padding-bottom: 80px; }
