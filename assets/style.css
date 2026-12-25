@@ -474,7 +474,7 @@ html.lb-lock { overflow: hidden; }
   .nav { padding: 10px 10px 0; }
   .nav-bar { height: 56px; gap: 10px; padding: 0 6px 0 10px; }
   .brand { font-size: .95rem; }
-  body:not([data-page="home"]) .brand { font-size: 0; gap: 0; } /* 內頁要放搜尋框，只留圖示 */
+  body:not([data-page="home"]) .brand { flex-shrink: 0; font-size: 0; gap: 0; } /* 內頁要放搜尋框，只留圖示 */
   .latest-text small i { margin-left: 0; }
   .search { flex: 1 1 auto; }
   body[data-page="home"] .nav .search { display: none; }
