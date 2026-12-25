@@ -10,11 +10,11 @@ permissions:
 concurrency: sync-releases
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # playwright 還不支援更新的版本
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - id: sync
