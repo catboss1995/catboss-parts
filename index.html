@@ -113,6 +113,33 @@
     <!-- 跑馬燈標籤 -->
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
 
+    <!-- 捲動 3D 動畫：拆開貓頭（assets/journey3d.js）。沒有 WebGL、省流量或減少動態時整區不顯示 -->
+    <script>(function(){try{var c=document.createElement('canvas'),n=navigator.connection;if(matchMedia('(prefers-reduced-motion: reduce)').matches||(n&&n.saveData)||!window.WebGL2RenderingContext||!c.getContext('webgl2'))return;document.documentElement.classList.add('has-journey');}catch(e){}})();</script>
+    <section class="journey" id="journey" aria-label="捲動動畫：拆開貓頭看看裡面的零件">
+      <div class="journey-stage">
+        <canvas id="journey-canvas" aria-hidden="true"></canvas>
+        <div class="journey-beat is-first is-on" data-on="0,0,.13,.21">
+          <p class="journey-kicker">INSIDE THE CAT</p>
+          <h2>貓大的腦袋裡<br>裝了什麼？</h2>
+          <p>往下捲，把它拆開來看看。</p>
+        </div>
+        <div class="journey-beat is-center" data-on=".29,.36,.45,.52">
+          <p class="journey-kicker">TAKE IT APART</p>
+          <h2>一堆零件，<br>和一直轉的齒輪</h2>
+          <p>缺什麼工具，就自己動手做一個。</p>
+        </div>
+        <div class="journey-beat is-desk" data-on=".8,.88,1,1">
+          <p class="journey-kicker">THE WORKBENCH</p>
+          <h2>組好了，就是這些作品</h2>
+          <nav class="journey-list" id="journey-list" aria-label="工作台上的軟體"></nav>
+        </div>
+        <div class="journey-spots" id="journey-spots" aria-hidden="true"></div>
+        <a class="journey-skip" href="#showcase">跳過動畫 ↓</a>
+        <span class="journey-bar" aria-hidden="true"><i></i></span>
+      </div>
+    </section>
+
+    <div class="journey-after">
     <!-- 作品展示：環形輪播 -->
     <section class="showcase" id="showcase" aria-labelledby="showcase-title">
       <div class="wrap showcase-head">
@@ -126,6 +153,8 @@
         <button type="button" class="pill-btn is-solid" id="cf-next" aria-label="下一個"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
     </section>
+
+    </div>
 
     <!-- 探索全部軟體 -->
     <section class="wrap explore" id="explore" aria-labelledby="list-title">
@@ -185,6 +214,16 @@
         if (done) return; done = true;
         evs.forEach(function (e) { removeEventListener(e, go); });
         import('./assets/hero3d.js');
+      }
+      // 捲動 3D 動畫：快捲到時才下載
+      var j = document.getElementById('journey');
+      if (document.documentElement.classList.contains('has-journey') && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (en) {
+          if (!en[0].isIntersecting) return;
+          io.disconnect();
+          import('./assets/journey3d.js').catch(function () { document.documentElement.classList.remove('has-journey'); });
+        }, { rootMargin: '60% 0px' });
+        addEventListener('load', function () { io.observe(j); });
       }
       if (matchMedia('(pointer: fine)').matches) {
         addEventListener('load', function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 2500 }); });
