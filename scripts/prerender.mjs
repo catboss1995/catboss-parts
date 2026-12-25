@@ -100,7 +100,7 @@ const clean = (html) => html.replace(/\s+class="(is-in|reveal)"/g, '').replace(/
     return {
       stats: h('#stats'), 'bento-cats': h('#bento-cats'), 'list-count': h('#list-count'), categories: h('#categories'),
       list: h('#list'), footer: h('#footer'),
-      latest: [...latest.querySelectorAll('.latest-row, .latest-foot')].map((n) => n.outerHTML).join(''),
+      latest: [...latest.querySelectorAll('.latest-shot, .latest-row')].map((n) => n.outerHTML).join(''),
       latestHref: latest.getAttribute('href'),
     };
   });

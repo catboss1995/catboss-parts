@@ -139,12 +139,14 @@
     var latest = byDate[0];
     if (latest) {
       var lc = catOf(data, latest.category);
+      var cover = (latest.screenshots || []).map(function (s) { return typeof s === 'string' ? s : s.src; }).filter(Boolean)[0];
       $('#bento-latest').href = swUrl(latest.id);
-      $('#bento-latest').querySelectorAll('.latest-row, .latest-foot').forEach(function (n) { n.remove(); }); // 預先產生的內容
+      $('#bento-latest').querySelectorAll('.latest-shot, .latest-row').forEach(function (n) { n.remove(); }); // 預先產生的內容
       $('#bento-latest').insertAdjacentHTML('beforeend',
+        (cover ? '<span class="latest-shot"><img src="' + esc(cover) + '"' + srcsetAttr(cover, '(max-width: 640px) 92vw, (max-width: 1080px) 94vw, 660px') + ' alt="" decoding="async"></span>' : '') +
         '<span class="latest-row">' + iconHtml(latest, 'latest-icon') +
-          '<span class="latest-text"><strong>' + esc(latest.name) + '</strong><small>' + icon(lc.icon) + esc(lc.name) + ' · v' + esc(latest.version) + '</small></span></span>' +
-        '<span class="latest-foot"><span>' + fmtDate(latest.updated) + ' 更新</span><span class="round-arrow">' + icon('arrow') + '</span></span>');
+          '<span class="latest-text"><strong>' + esc(latest.name) + '</strong><small>' + icon(lc.icon) + esc(lc.name) + ' · v' + esc(latest.version) + '<i>' + fmtDate(latest.updated) + ' 更新</i></small></span>' +
+        '<span class="round-arrow">' + icon('arrow') + '</span></span>');
     }
 
     /* 分類便當格 */

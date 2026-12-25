@@ -1,0 +1,42 @@
+# 自動同步各軟體的最新版本：發行倉庫有新版時，更新資料、重新產生靜態頁並提交，Cloudflare Pages 會接著部署。
+# 想立刻更新：GitHub → Actions → 同步最新版本 → Run workflow
+name: 同步最新版本
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sync-releases
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: sync
+        run: node scripts/sync-releases.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: 重新產生靜態頁
+        if: steps.sync.outputs.ids != ''
+        run: |
+          node scripts/validate.mjs
+          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.56.1
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          (cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps chromium)
+          PLAYWRIGHT_FROM="$RUNNER_TEMP/pw/package.json" node scripts/prerender.mjs
+        env:
+          OG_ONLY: ${{ steps.sync.outputs.ids }}
+      - name: 提交
+        if: steps.sync.outputs.ids != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -m "自動同步：$SUMMARY"; git push; }
+        env:
+          SUMMARY: ${{ steps.sync.outputs.summary }}

@@ -30,8 +30,13 @@
       "category": "desktop",
       "icon": "assets/icons/lumina-craft.png",
       "summary": "給繪師的委託工作室：排單看板、待收款、交稿月曆、個人門戶頁與認親卡冊，一本帳理清楚。",
-      "version": "5.2.5",
-      "updated": "2026-12-20",
+      "release": {
+        "repo": "catboss1995/lumina-craft-releases",
+        "tagPrefix": "v",
+        "changelogUrl": "https://lumina-craft.pages.dev/changelog/"
+      },
+      "version": "5.2.8",
+      "updated": "2026-12-25",
       "license": "免費",
       "platforms": [
         "Windows",
@@ -114,29 +119,29 @@
       ],
       "downloads": [
         {
-          "label": "下載 v5.2.5（Windows 安裝版）",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaCraft-Setup-5.2.5.exe",
-          "file": "LuminaCraft-Setup-5.2.5.exe",
-          "size": "100 MB",
-          "sha256": "b4a6926244ce19e29f22644bf7219b445a307805f4ab222263ad39b1eebf0560"
+          "label": "下載 v5.2.8（Windows 安裝版）",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.8/LuminaCraft-Setup-5.2.8.exe",
+          "file": "LuminaCraft-Setup-5.2.8.exe",
+          "size": "115 MB",
+          "sha256": "92adea79b366eee97986b7ef916c1094bb5bad5b511e7078e02b8fe03e198823"
         },
         {
           "label": "Windows 免安裝版",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaCraft-Portable-5.2.5.exe",
-          "file": "LuminaCraft-Portable-5.2.5.exe",
-          "size": "88 MB",
-          "sha256": "104509174c4be20b12f2a9db83bf0cb86290428f6aaa8c6cd2a68eced1e44024"
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.8/LuminaCraft-Portable-5.2.8.exe",
+          "file": "LuminaCraft-Portable-5.2.8.exe",
+          "size": "93 MB",
+          "sha256": "a474e51a7c726dc68ffa601fc8fdea044ac8ce026c1124cc0b945171154ee54c"
         },
         {
           "label": "Android APK",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaCraft-5.2.5.apk",
-          "file": "LuminaCraft-5.2.5.apk",
-          "size": "2.0 MB",
-          "sha256": "4016e857eb9ff20f0e4f3212d13600bbbefa07c497e41f02b46c3eda34c4d90f"
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.8/LuminaCraft-5.2.8.apk",
+          "file": "LuminaCraft-5.2.8.apk",
+          "size": "2.2 MB",
+          "sha256": "cca9fdf64761011923b7bd86853c8686ae8a65a0ce3e3b8cb44fedb5e4281e67"
         },
         {
           "label": "瀏覽器採集外掛 v4.0.1",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.5/LuminaClipper-Extension-4.0.1.zip",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.2.8/LuminaClipper-Extension-4.0.1.zip",
           "file": "LuminaClipper-Extension-4.0.1.zip",
           "size": "27 KB",
           "sha256": "1f0e154d703e21772249fc7555f876873fffaa6b02abfc6175938775c07c3760"
@@ -148,6 +153,27 @@
         }
       ],
       "changelog": [
+        {
+          "version": "5.2.8",
+          "date": "2026-12-25",
+          "notes": [
+            "排單追蹤、OC 設定集、預購通販"
+          ]
+        },
+        {
+          "version": "5.2.7",
+          "date": "2026-12-23",
+          "notes": [
+            "商品與場販、認親卡手繪燙金"
+          ]
+        },
+        {
+          "version": "5.2.6",
+          "date": "2026-12-23",
+          "notes": [
+            "英文介面與委託者帳改版"
+          ]
+        },
         {
           "version": "5.2.5",
           "date": "2026-12-20",

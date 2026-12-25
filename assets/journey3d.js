@@ -632,7 +632,7 @@ async function init() {
     screens.forEach((s, i) => {
       const n = screens.length;
       if (portrait) {
-        s.home = new THREE.Vector3((i % 2 ? 1 : -1) * 1.6 * fit, 0.75 - Math.floor(i / 2) * 2.5 * fit, DESK);
+        s.home = new THREE.Vector3((i % 2 ? 1 : -1) * 1.6 * fit, 0.95 - Math.floor(i / 2) * 2.85 * fit, DESK);
         s.ry = (i % 2 ? -1 : 1) * 0.16;
       } else {
         const o = i - (n - 1) / 2;
@@ -715,9 +715,10 @@ async function init() {
     const off = track(p, [[0, 1], [0.27, 0]]);
     // 一開始看全身，往下捲時湊近到臉，炸開時回到畫面中央
     const near = track(p, [[0.08, 0], [0.27, 1]]) * (1 - track(p, [[0.3, 0], [0.42, 1]]));
-    const size = lerp(portrait ? 0.86 : 0.93, 1.3, near);
+    const size = lerp(portrait ? 0.86 : 0.93, portrait ? 0.92 : 1.3, near); // 直式畫面窄，湊近時喙要整個留在畫面裡
     crow.scale.setScalar(size);
-    crow.position.set(portrait ? 0 : off * 2.5, (portrait ? off * 1.7 : 0) - 0.3 * off - near * 2.45, 0);
+    crow.position.set(portrait ? 0 : off * 2.5, (portrait ? off * 1.7 : 0) - 0.3 * off - near * (portrait ? 1.35 : 2.45), 0);
+    if (portrait) crow.position.x = near * 0.35;
     inner.forEach((g) => { g.position.set(crow.position.x, crow.position.y * (1 - boom), 0); g.visible = p > 0.26 && p < 0.64; });
     crow.rotation.set(mouse.cy * 0.14 * (1 - boom), track(p, [[0, -0.72], [0.27, Math.PI * 2 - 0.45], [0.4, Math.PI * 2]]) + mouse.cx * 0.28 * (1 - boom) + Math.sin(t * 0.5) * 0.06 * (1 - boom), 0);
     key.target.position.copy(crow.position);
@@ -754,7 +755,7 @@ async function init() {
     });
     floaters.forEach((o) => {
       const { base, speed, phase } = o.userData;
-      o.visible = p < 0.66;
+      o.visible = p < 0.66 && !(portrait && base.y < 0.2 && boom < 0.05); // 直式畫面下半部是標題
       o.position.set(base.x * (1 + boom * 0.5) + mouse.cx * 0.12 * base.z, base.y + Math.sin(t * speed + phase) * 0.22, base.z);
       o.rotation.x += dt * 0.25 * speed; o.rotation.y += dt * 0.35 * speed;
     });

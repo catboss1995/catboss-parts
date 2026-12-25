@@ -10,7 +10,7 @@ function page({ base, kicker, title, sub, icon, shot, chips }) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=block">
 <style>
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f3f1ed;color:#17130f;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif}
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f3f1ed;color:#17130f;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif}
 body:before{content:"";position:absolute;right:-180px;top:-220px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,#ff8a3d55,#ff3d6e22 45%,transparent 70%)}
 .l{position:absolute;left:70px;top:64px;width:${shot ? 600 : 1000}px}
 .k{display:flex;align-items:center;gap:12px;font-family:Unbounded;font-weight:700;font-size:18px;letter-spacing:.22em;color:#ff5b1f}
@@ -39,14 +39,16 @@ export async function makeOg(browser, base, root, data, kb, firstShot) {
   mkdirSync(out, { recursive: true });
   const p = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   const jobs = [
-    ['home', { kicker: 'PARTS LAB', title: '親手打造的<br><span style="background:linear-gradient(120deg,#ff8a3d,#ff5b1f 45%,#ff3d6e);-webkit-background-clip:text;color:transparent">軟體小零件</span>', sub: data.site.tagline, chips: ['全部免費', `${data.software.length} 個作品`, '獨立開發'] }],
+    ['home', { kicker: 'CATBOSS PARTS', title: '親手打造的<br><span style="background:linear-gradient(120deg,#ff8a3d,#ff5b1f 45%,#ff3d6e);-webkit-background-clip:text;color:transparent">軟體小零件</span>', sub: data.site.tagline, chips: ['全部免費', `${data.software.length} 個作品`, '獨立開發'] }],
     ['knowledge', { kicker: 'KNOWLEDGE', title: '知識專區', sub: kb.articles.slice(0, 3).map((a) => a.title).join('・'), chips: ['免費教學', `${kb.articles.length} 篇文章`] }],
     ...data.software.map((sw) => [`software-${sw.id}`, {
       kicker: data.site.name, title: esc(sw.name), sub: sw.summary, icon: sw.icon, shot: firstShot(sw),
       chips: ['免費', `v${sw.version}`, ...(sw.platforms || []).slice(0, 2)],
     }]),
   ];
+  const only = (process.env.OG_ONLY || '').split(',').filter(Boolean); // 自動同步時只重畫有更新的軟體
   for (const [name, opts] of jobs) {
+    if (only.length && !only.some((id) => name === `software-${id}`)) continue;
     await p.setContent(page({ base, ...opts }), { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 84 });

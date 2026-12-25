@@ -13,10 +13,10 @@ assets/screenshots/   軟體截圖（介紹頁以輪播＋全螢幕燈箱顯示�
 assets/gallery.js     截圖輪播與燈箱（可拖曳、觸控滑動、方向鍵、Esc）
 assets/journey3d.js   首頁捲動 3D 動畫「拆開貓大」（捲到附近才載入）
 assets/nomoney.js     會動的插畫「No Money, No Commission!」（骨架動畫；零件由 scripts/nomoney-layers.py 從原稿圖層切出）
-assets/hero3d.js      首頁 3D 主視覺（three.js，從 jsDelivr CDN 載入；字型來自 Google Fonts）
 screenshots-inbox/    放原始截圖的暫存區（不進 git）
 release-assets/       要上傳到 GitHub Releases 的檔案（不進 git）
 scripts/validate.mjs  檢查資料檔有沒有寫錯
+scripts/sync-releases.mjs 從 GitHub Releases 同步最新版本
 scripts/prerender.mjs 產生靜態頁、sitemap.xml、robots.txt、llms.txt（改完資料後要跑）
 software-*.html       每個軟體的靜態頁（自動產生，網址 /software-<id>）
 article-*.html        每篇知識文章的靜態頁（自動產生，網址 /article-<id>）
@@ -37,9 +37,16 @@ npx serve -l 8080
 
 然後打開 <http://127.0.0.1:8080/>。
 
+## 版本自動同步
+
+`.github/workflows/sync-releases.yml` 每 2 小時檢查一次 GitHub Releases，有新版就更新版本號、日期、下載連結、檔案大小、SHA-256 和更新紀錄，重新產生靜態頁後提交，Cloudflare 會接著部署。想立刻更新：GitHub → Actions → 同步最新版本 → Run workflow。
+
+- 預設找 `site.downloadRepo` 裡標籤為 `<軟體 id>-v版本號` 的發行版；放在別的倉庫就在軟體資料加 `release`（`repo`、`tagPrefix`、選填 `changelogUrl`），範例見靈光閣。
+- 新版的檔名要和舊版一樣（只有版本號不同），缺檔時會保留舊版並在執行紀錄顯示警告。
+
 ## 動態效果
 
-- 首頁主視覺是 three.js 3D 零件場景（`assets/hero3d.js`），版本在 `index.html` 的 importmap 指定。載入失敗或不支援 WebGL 時會自動退回漸層背景。
+- 首屏右邊的「最新上架」自動取最近更新的軟體和它的第一張截圖。three.js 版本在 `index.html` 的 importmap 指定。
 - 主視覺移出畫面或分頁切到背景時會暫停動畫；系統開啟「減少動態」時只顯示靜態畫面，淡入效果也會關閉。
 - 跑馬燈下面的「拆開貓大」是捲動控制的 3D 動畫（`assets/journey3d.js`）：長角烏鴉轉近 → 炸開 → 穿過齒輪隧道 → 工作台。螢幕自動取最近更新的 4 個軟體的第一張截圖。捲動長度改 `style.css` 的 `.has-journey .journey` 的 `height`，文字在 `index.html` 的 `#journey`。減少動態、省流量或不支援 WebGL2 時整區不顯示。
 - 首頁「OUR WORKS」區塊會從每個軟體取前兩張截圖，輪流排成環形輪播（推薦的軟體排前面），點中間那張進介紹頁。
