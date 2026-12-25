@@ -43,8 +43,7 @@ void main() {
   }
   vec3 col = texture2D(img, clamp(p / S, 0., 1.)).rgb;
   float band = exp(-pow((p.x + p.y * .6 - glint) / 26., 2.));
-  col += band * .75 * smoothstep(.75, .98, m(${VISA}, p)) * step(p.x, 1560.);
-  col += band * .3 * step(.6, col.r) * step(1010., p.y);
+  col += band * .32 * smoothstep(.75, .98, m(${VISA}, p)) * step(p.x, 1560.);
   col *= 1. + flash;
   gl_FragColor = vec4(col, 1.);
 }`;
@@ -95,13 +94,12 @@ async function init() {
     const mx = mouse.cx, my = mouse.cy, sin = Math.sin;
     const lift = sm(c, LIFT, LIFT + .4) * (1 - sm(c, SLAM - .09, SLAM));
     const since = c - SLAM, hit = since > 0 ? Math.exp(-since * 4.5) : 0, ring = hit * sin(since * 34);
-    // 嘴巴：碎念時一開一合，拍桌時張大
+    // 碎念時頭輕輕點
     const talk = (1 - sm(c, 1.9, 2.2)) * Math.max(0, sin(c * 13) * .6 + sin(c * 7.3) * .5);
-    const jaw = Math.max(talk, lift * .5, since > 0 ? sm(since, 0, .08) * (1 - sm(since, .9, 1.3)) * 1.25 : 0);
     const offer = sm(c, 3.9, 4.5) * (1 - sm(c, 5.7, 6.3));
 
     set(HEAD, mx * 9 + lift * -8 + hit * 16, my * 6 - lift * 14 + hit * 14 + sin(t * 1.7) * 3, sin(t * 1.3) * .008 - lift * .035 + hit * .04 + talk * .008);
-    set(JAW, -jaw * 2, jaw * 17, jaw * .035);
+    set(JAW); // 平面圖硬拉嘴巴會糊，等有分層圖檔再讓嘴巴開合
     set(HANDS, -lift * 6, -lift * 46 + hit * 6, -lift * .05);
     set(POM, 0, sin(t * 2.1) * 4 - ring * 10, sin(t * 2.1) * .05 + ring * .15);
     set(BRAID, 0, 0, sin(t * 2.1 + 1) * .09 + ring * .22);
@@ -117,12 +115,13 @@ async function init() {
       set(k, 0, -h * 20 + sin(t * 2 + i) * 1.5, h * (i % 2 ? .05 : -.05), h * .1);
     });
     const blink = (off, every) => { const k = (t + off) % every; return k < .16 ? sin(k / .16 * Math.PI) : 0; };
-    shut[0] = shut[1] = Math.max(blink(0, 3.7), lift * .35); shut[2] = shut[3] = blink(1.6, 4.9); shut[4] = Math.max(blink(2.9, 4.3), offer * .25);
+    shut[0] = shut[1] = 0; // 戴眼鏡，硬壓會連鏡框一起扁掉
+    shut[2] = shut[3] = blink(1.6, 4.9); shut[4] = Math.max(blink(2.9, 4.3), offer * .25);
 
     gl.uniform4fv(uPart, part); gl.uniform1fv(uShut, shut);
-    gl.uniform3f(uCam, ring * 5, hit * sin(since * 41) * 9, 1.006 + hit * .012);
+    gl.uniform3f(uCam, ring * 2, hit * sin(since * 30) * 3.5, 1.006 + hit * .006);
     gl.uniform1f(uGlint, 1300 + sm(c, 4.5, 5.3) * 1500 - (c < 4.5 ? 3000 : 0));
-    gl.uniform1f(uFlash, hit * .16 + sin(t * 9) * sin(t * 3.7) * .012);
+    gl.uniform1f(uFlash, hit * .03);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

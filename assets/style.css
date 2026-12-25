@@ -597,10 +597,10 @@ html[data-theme="dark"] .select-pill select option { background: #15172c; color:
 
 /* ---------- 捲動 3D 動畫：拆開貓大 ---------- */
 .journey { display: none; }
-.has-journey .journey { --jc: #fff; --jm: rgba(255,255,255,.72); display: block; position: relative; height: 560vh; margin-top: 40px; }
-.journey-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; border-radius: 40px 40px 0 0; background: #17101f; color: var(--jc); transition: color .5s, border-radius .4s; }
+.has-journey .journey { --jh: rgba(190,183,173,.94); --jc: #fff; --jm: rgba(255,255,255,.72); display: block; position: relative; height: 560vh; margin-top: 40px; }
+.journey-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; border-radius: 40px 40px 0 0; background: #aaa399; color: var(--jc); transition: color .5s, border-radius .4s; }
 .journey-stage.is-pinned { border-radius: 0; }
-.journey-stage.is-bright { --jc: #17130f; --jm: #5d544b; }
+.journey-stage.is-bright, html:not([data-theme="dark"]) .journey-stage { --jc: #1b1a26; --jm: #3f3a3a; }
 #journey-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
 .journey-stage.is-ready #journey-canvas { opacity: 1; }
 .journey-beat { position: absolute; z-index: 2; opacity: 0; transform: translateY(var(--y, 0)); pointer-events: none; visibility: hidden; }
@@ -608,13 +608,11 @@ html[data-theme="dark"] .select-pill select option { background: #15172c; color:
 .journey-beat.is-on { visibility: visible; }
 .journey-beat h2 { margin: 10px 0 14px; font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.16; font-weight: 900; letter-spacing: -.01em; }
 .journey-beat p { margin: 0; color: var(--jm); font-size: 1.05rem; transition: color .5s; }
-.journey-beat .journey-kicker { font-family: var(--display); font-size: .74rem; letter-spacing: .28em; color: #ff9a62; }
-.is-bright .journey-beat .journey-kicker { color: #c23f0c; }
+.journey-beat .journey-kicker { font-family: var(--display); font-size: .74rem; letter-spacing: .28em; color: #4b3a78; }
 .journey-beat.is-first { left: max(48px, calc((100% - var(--maxw)) / 2 + 24px)); top: 50%; margin-top: -120px; }
-.journey-beat.is-center { left: 0; right: 0; top: 50%; margin-top: -120px; text-align: center; text-shadow: 0 2px 26px rgba(10,5,2,.85), 0 0 6px rgba(10,5,2,.5); }
-.journey-beat.is-center p:last-child { color: #fff; font-weight: 700; }
-.journey-beat.is-center .journey-kicker { color: #ffb68c; font-weight: 700; }
-.journey-beat.is-center::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1100px, 130vw); height: 520px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(12,6,3,.86), rgba(12,6,3,.6) 50%, transparent); }
+.journey-beat.is-center { left: 0; right: 0; top: 50%; margin-top: -120px; text-align: center; }
+.journey-beat.is-center p:last-child { color: var(--jc); font-weight: 700; }
+.journey-beat.is-center::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1100px, 130vw); height: 520px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, var(--jh) 30%, color-mix(in srgb, var(--jh) 70%, transparent) 62%, transparent); }
 .journey-beat.is-desk { left: max(48px, calc((100% - var(--maxw)) / 2 + 24px)); right: max(48px, calc((100% - var(--maxw)) / 2 + 24px)); top: 108px; display: grid; grid-template-columns: 1fr minmax(280px, 380px); grid-template-rows: auto 1fr; column-gap: 40px; }
 .is-desk h2 { font-size: clamp(1.7rem, 3.2vw, 2.7rem); }
 .journey-list { grid-column: 2; grid-row: 1 / span 2; }
@@ -637,8 +635,9 @@ html[data-theme="dark"] .select-pill select option { background: #15172c; color:
 /* 下一區從底下滑上來蓋住釘住的畫面；一個畫面高度之後漸淡，讓星空背景透出來 */
 .has-journey .journey-after { position: relative; z-index: 3; margin-top: -100vh; min-height: calc(100vh + 160px); padding-top: 48px; border-radius: 40px 40px 0 0; background: linear-gradient(var(--bg) 100vh, transparent calc(100vh + 160px)); }
 .has-journey .journey-after .showcase { margin-top: 0; }
-html[data-theme="dark"] .journey-stage { background: #080816; }
-html[data-theme="dark"] .journey-beat .journey-kicker { color: #ff9ac0; }
+html[data-theme="dark"] .journey { --jh: rgba(18,18,31,.92); }
+html[data-theme="dark"] .journey-stage { background: #12121f; }
+html[data-theme="dark"] .journey-beat .journey-kicker { color: #b6a8e0; }
 @media (max-width: 760px) {
   .has-journey .journey { height: 480vh; }
   .journey-stage:not(.is-pinned), .has-journey .journey-after { border-radius: 28px 28px 0 0; }
@@ -652,7 +651,7 @@ html[data-theme="dark"] .journey-beat .journey-kicker { color: #ff9ac0; }
 }
 
 /* ---------- 會動的插畫：No Money, No Commission! ---------- */
-.nomoney { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; margin: 24px 0 72px; border-radius: var(--r-xl); background: #120c14; color: #fff; overflow: hidden; border: 1px solid rgba(255,255,255,.08); }
+.nomoney { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; margin: 24px 0 72px; border-radius: var(--r-xl); background: var(--surface); color: var(--ink); overflow: hidden; border: 1.5px solid var(--line-2); }
 .nomoney-art { position: relative; display: block; margin: 14px; width: calc(100% - 28px); border-radius: 10px; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; overflow: hidden; }
 .nomoney-art img { width: 100%; height: auto; }
 .nomoney-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
@@ -660,9 +659,10 @@ html[data-theme="dark"] .journey-beat .journey-kicker { color: #ff9ac0; }
 .nomoney-art:focus-visible { outline: 3px solid #c77dff; outline-offset: -3px; }
 .nomoney-text { padding: 32px 40px; }
 .nomoney-text h2 { margin: 10px 0 14px; font-size: clamp(1.4rem, 2.3vw, 2rem); line-height: 1.35; font-weight: 900; }
-.nomoney-text p { margin: 0; color: rgba(255,255,255,.72); font-size: .9rem; }
-.nomoney-text .nomoney-kicker { font-family: var(--display); font-size: .68rem; letter-spacing: .24em; color: #c99bff; }
-.nomoney-text .nomoney-tip { margin-top: 18px; font-size: .78rem; color: rgba(255,255,255,.6); }
+.nomoney-text p { margin: 0; color: var(--muted); font-size: .9rem; }
+.nomoney-text .nomoney-kicker { font-family: var(--display); font-size: .68rem; letter-spacing: .24em; color: #6d4fa3; }
+html[data-theme="dark"] .nomoney-text .nomoney-kicker { color: #b6a8e0; }
+.nomoney-text .nomoney-tip { margin-top: 18px; font-size: .78rem; }
 .nomoney-art:not(.is-ready) + .nomoney-text .nomoney-tip { display: none; }
 @media (max-width: 900px) {
   .nomoney { grid-template-columns: 1fr; border-radius: var(--r-lg); }
