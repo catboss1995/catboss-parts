@@ -40,7 +40,7 @@ async function init() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   let dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75);
   renderer.setPixelRatio(dpr);
-  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false; // 陰影每兩格更新一次，見 draw()
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -72,23 +72,63 @@ async function init() {
     dark: new THREE.MeshStandardMaterial({ color: 0x34313d, metalness: 0.4, roughness: 0.6 })
   };
 
-  /* ---------- 長角烏鴉頭（貓大的角色設定） ----------
-     身體是一片片羽毛（InstancedMesh），角與喙是平滑曲面；配色取自設定圖：灰褐底、墨藍、暗紫。 */
+  /* ---------- 長角烏鴉（貓大的角色設定） ----------
+     身體輪廓由幾個橢球平滑融合（body），羽毛一片片貼在表面、順著身體往後長；
+     羽毛的羽枝與分岔畫在貼圖上。角、喙、腳是平滑曲面。 */
   const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-  const NAVY = 0x23264a, INK = 0x1a1c38, INDIGO = 0x37325f, SLATE = 0x454a68, VIOLET = 0x6a3fb0, PALE = 0xb3aec8;
-  const EX = 2.02, EY = 1.95, EZ = 1.95; // 頭的橢球半徑
   const uExplode = { value: 0 }, uTime = { value: 0 };
-  const colorOf = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k);
+  const JET = 0x0d0f17, COAL = 0x141722, BLUE = 0x1a2338, WING = 0x1b2740, VIOLET = 0x4a2f86, PALE = 0xa9a6b8;
+  const HEAD = v(0, 2.1, 0.35);
 
-  /* 一片羽毛：根部在原點、往 +y 長，中間微微拱起 */
-  const featherGeo = (() => {
-    const rows = small ? 6 : 8, half = 2, pos = [], ft = [], idx = [], n = half * 2 + 1;
-    for (let j = 0; j <= rows; j++) for (let i = -half; i <= half; i++) {
-      const t = j / rows, u = i / half, w = 0.5 * Math.pow(Math.sin(Math.PI * Math.pow(0.04 + t * 0.96, 0.72)), 0.8) || 0;
-      pos.push(u * w, t - Math.abs(u) * 0.07 * (1 - t * 0.6), (1 - u * u) * w * 0.3);
-      ft.push(t, u);
+  const blobs = [
+    [HEAD, v(0.8, 0.78, 0.98)], [v(0, 1.45, 0.12), v(0.74, 0.95, 0.76)], [v(0, 0.95, 0.42), v(0.8, 0.8, 0.66)],
+    [v(0, 0.05, 0.08), v(1.22, 1.4, 1.2)], [v(0, -1.0, -0.35), v(1.02, 1.1, 1.08)],
+    ...[-1, 1].flatMap((s) => [[v(s * 0.98, -0.2, -0.35), v(0.42, 1.35, 0.92)], [v(s * 0.52, -1.75, -0.12), v(0.4, 0.75, 0.44)]])
+  ];
+  const tmpV = v();
+  function body(p) {
+    let d = 9;
+    for (const [c, r] of blobs) {
+      const e = (tmpV.set((p.x - c.x) / r.x, (p.y - c.y) / r.y, (p.z - c.z) / r.z).length() - 1) * Math.min(r.x, r.y, r.z);
+      const h = Math.max(0.32 - Math.abs(d - e), 0) / 0.32;
+      d = Math.min(d, e) - h * h * 0.08;
     }
-    for (let j = 0; j < rows; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + n; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    return d;
+  }
+  const bodyN = (p) => { const e = 0.03; return v(body(v(p.x + e, p.y, p.z)) - body(v(p.x - e, p.y, p.z)), body(v(p.x, p.y + e, p.z)) - body(v(p.x, p.y - e, p.z)), body(v(p.x, p.y, p.z + e)) - body(v(p.x, p.y, p.z - e))).normalize(); };
+  /* 從 o 往 dir 走到身體表面 */
+  function hitBody(o, dir) {
+    let a = 0, b = 3.2;
+    for (let i = 0; i < 16; i++) { const m = (a + b) / 2; if (body(v().copy(o).addScaledVector(dir, m)) < 0) a = m; else b = m; }
+    return v().copy(o).addScaledVector(dir, a);
+  }
+  const axisZ = (y) => (y > 1.3 ? lerp(0.12, 0.33, clamp((y - 1.3) / 0.7)) : y > -0.2 ? lerp(0.02, 0.12, clamp((y + 0.2) / 1.5)) : lerp(-0.4, 0.02, clamp((y + 1.8) / 1.6)));
+
+  /* 羽毛貼圖：R = 明暗（羽枝、羽軸），A = 外形（圓尖端、邊緣幾道分岔） */
+  const featherTex = (() => {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+    const x = c.getContext('2d');
+    x.beginPath(); x.moveTo(60, 256);
+    x.bezierCurveTo(14, 236, 2, 150, 8, 84); x.bezierCurveTo(14, 30, 44, 4, 64, 2); x.bezierCurveTo(84, 4, 114, 30, 120, 84); x.bezierCurveTo(126, 150, 114, 236, 68, 256);
+    x.closePath(); x.fillStyle = '#9a9a9a'; x.fill(); x.save(); x.clip();
+    for (let i = 0; i < 230; i++) for (const s of [-1, 1]) { // 羽枝
+      const y = 300 - i * 1.35, k = 90 + ((i * 73) % 97) + (i % 9 === 0 ? 50 : 0);
+      x.strokeStyle = `rgba(${k},${k},${k},.55)`; x.lineWidth = 1.1;
+      x.beginPath(); x.moveTo(64, y); x.quadraticCurveTo(64 + s * 34, y - 20, 64 + s * 66, y - 62); x.stroke();
+    }
+    const g = x.createLinearGradient(64, 0, 128, 0); g.addColorStop(0, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
+    x.fillStyle = g; x.fillRect(64, 0, 64, 256);
+    x.fillStyle = '#d8d8d8'; x.beginPath(); x.moveTo(61.5, 256); x.lineTo(63.4, 12); x.lineTo(64.6, 12); x.lineTo(66.5, 256); x.fill();
+    x.restore(); x.globalCompositeOperation = 'destination-out';
+    for (const [px, py, s, w] of [[8, 96, -1, 5], [120, 60, 1, 6], [118, 128, 1, 4], [22, 36, -1, 4], [98, 20, 1, 4]]) { // 分岔
+      x.beginPath(); x.moveTo(px + s * 14, py - w * 2.2); x.lineTo(px - s * 24, py + 30); x.lineTo(px + s * 14, py + w); x.fill();
+    }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+  })();
+  const featherGeo = (() => {
+    const rows = 5, pos = [], ft = [], idx = [];
+    for (let j = 0; j <= rows; j++) for (let i = -1; i <= 1; i++) { const t = j / rows; pos.push(i * 0.5, t, i ? 0 : 0.07); ft.push(t, i); }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < 2; i++) { const a = j * 3 + i, b = a + 3; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('aFt', new THREE.Float32BufferAttribute(ft, 2));
@@ -96,62 +136,71 @@ async function init() {
     return g;
   })();
   const feats = [];
-  function feather(at, flow, normal, len, wid, bend, col, tip = null, sway = 0.01) {
+  function feather(at, flow, normal, len, wid, bend, col, tip = null, sway = 0.006) {
     const y = flow.clone().normalize(), z = normal.clone().addScaledVector(y, -normal.dot(y)).normalize(), x = v().crossVectors(y, z);
     const m = new THREE.Matrix4().makeBasis(x.multiplyScalar(wid), y.multiplyScalar(len), z.multiplyScalar(len)).setPosition(at);
-    const k = 0.86 + rnd() * 0.28;
-    feats.push({ m, col: colorOf(col, k), tip: tip === null ? colorOf(col, k * 1.25) : colorOf(tip, k), bend, sway, r: [rnd(), rnd(), rnd()] });
+    const k = 0.85 + rnd() * 0.3, c = new THREE.Color(col).multiplyScalar(k);
+    feats.push({ m, col: c, tip: tip === null ? c : new THREE.Color(tip), bend, sway, r: [rnd(), rnd(), rnd()] });
   }
-  const EYE = [0.47, 0.2]; // 眼睛在單位球上的位置
+  /* 羽毛生長方向：頭部從喙往後，身體往下往後 */
+  const beakAt = v(0, 2.02, 1.35);
+  function flowAt(p, n) {
+    const k = smooth(clamp((p.y - 1.1) / 0.7)), f = v(p.x * 0.12, -1, -0.3).multiplyScalar(1 - k).addScaledVector(v().subVectors(p, beakAt).normalize().add(v(0, -0.25, -0.2)), k);
+    return f.addScaledVector(n, -f.dot(n)).normalize();
+  }
+  const headDir = (x, y) => v(x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y)));
+  const EYE = headDir(0.6, 0.13);
+  const eyeAt = [-1, 1].map((s) => hitBody(HEAD, v(s * EYE.x, EYE.y, EYE.z)));
   {
-    // 頭部：從喙根往後順著長，越往後越長
-    const N = small ? 520 : 900, front = v(0, -0.05, 1).normalize();
-    for (let i = 0; i < N; i++) {
-      const y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996;
-      const n = v(Math.cos(a) * r, y, Math.sin(a) * r);
-      if (n.z > 0 && Math.hypot(n.x / 0.27, (n.y + 0.03) / 0.27) < 1) continue; // 喙的位置
-      const back = Math.acos(THREE.MathUtils.clamp(n.dot(front), -1, 1)) / Math.PI;
-      const flow = n.clone().sub(front).addScaledVector(v(0, -1, 0), 0.25 + back * 0.6);
-      flow.addScaledVector(n, -flow.dot(n)).normalize();
-      const len = 0.3 + back * 0.75 + rnd() * 0.08, end = n.clone().addScaledVector(flow, len * 0.42);
-      const eyeD = (q) => Math.hypot(Math.abs(q.x) - EYE[0], q.y - EYE[1]);
-      if (n.z > 0 && (eyeD(n) < 0.15 || eyeD(end) < 0.15)) continue;
-      let col = [NAVY, INDIGO, NAVY, INK][Math.floor(rnd() * 4)];
-      if (n.y < 0.05 && n.z > 0.15) col = rnd() < 0.55 ? SLATE : INDIGO; // 臉頰偏灰藍
-      if (n.y > 0.45) col = rnd() < 0.6 ? INK : NAVY; // 頭頂髮色最深
-      feather(v(n.x * EX, n.y * EY, n.z * EZ), flow.clone().addScaledVector(n, 0.2), n, len, len * 0.55, -0.16, col, rnd() < 0.07 ? VIOLET : null);
-    }
-    const X = v(1, 0, 0);
-    for (const s of [-1, 1]) {
-      // 兩根招牌長羽，加上臉側垂下的髮羽
-      const plume = (p, f, n, l, w, b, c, t) => feather(v(s * p[0], p[1], p[2]), v(s * f[0], f[1], f[2]), v(s * n[0], n[1], n[2]), l, w, b, c, t, 0.05);
-      plume([1.3, 1.35, 0.1], [1, 0.62, -0.3], [-0.3, 1, 0.6], 2.5, 0.46, -0.28, NAVY, VIOLET);
-      plume([1.5, 1.1, -0.1], [1, 0.3, -0.35], [-0.1, 1, 0.6], 2.2, 0.5, -0.32, INK, INDIGO);
-      plume([1.6, 0.95, 0.25], [0.72, -0.5, -0.05], [0.7, 0.6, 0.6], 2.1, 0.55, -0.3, INDIGO, VIOLET);
-      plume([1.75, 0.6, 0.05], [0.5, -0.85, -0.1], [0.9, 0.3, 0.5], 2.0, 0.6, -0.26, NAVY, null);
-      plume([1.8, 0.4, -0.35], [0.55, -0.9, -0.3], [0.9, 0.3, 0.2], 2.2, 0.62, -0.24, INK, VIOLET);
-      plume([1.6, 0.5, -0.9], [0.5, -0.9, -0.5], [0.8, 0.3, -0.4], 2.3, 0.7, -0.2, NAVY, null);
-      // 瀏海：從頭頂中間往兩側撥
-      for (let i = 0; i < 5; i++) {
-        const k = i / 4;
-        plume([0.12 + k * 0.32, 1.95 - k * 0.12, 0.75 - k * 0.45], [0.75 + k * 0.35, -0.02 - k * 0.12, 0.62 - k * 0.6], [0.25, 1, 0.55], 1.45 + k * 0.35, 0.5, -0.5, i % 2 ? INK : NAVY, s > 0 && i === 1 ? VIOLET : null);
+    const dense = small ? 1.3 : 1;
+    // 頭、頸、身體：一圈一圈往下鋪
+    for (let y = 2.84; y > -2.35;) {
+      const head = clamp((y - 0.9) / 1.0), gap = lerp(0.2, 0.095, smooth(head)) * dense, o = v(0, y, axisZ(y));
+      const ref = hitBody(o, v(1, 0, 0)).x + 0.15, n = Math.max(6, Math.round((Math.PI * 2 * ref) / gap)), off = rnd() * 6;
+      for (let i = 0; i < n; i++) {
+        const a = off + ((i + rnd() * 0.35) / n) * Math.PI * 2, p = hitBody(o, v(Math.sin(a), 0, Math.cos(a))), nn = bodyN(p), f = flowAt(p, nn);
+        if (p.distanceTo(v(0, 2.02, 1.3)) < 0.36) continue; // 喙根
+        const end = p.clone().addScaledVector(f, 0.2);
+        if (eyeAt.some((e) => e.distanceTo(p) < 0.24 || e.distanceTo(end) < 0.2)) continue;
+        const throat = clamp(1 - Math.abs(y - 1.05) / 0.75) * clamp(nn.z * 1.6); // 喉嚨的長鬚羽
+        const len = lerp(0.62, 0.27, smooth(head)) + throat * 0.34 + rnd() * 0.06;
+        const col = rnd() < 0.3 ? BLUE : rnd() < 0.5 ? COAL : JET;
+        feather(p, f.clone().addScaledVector(nn, 0.1 + throat * 0.16), nn, len, len * lerp(0.62, 0.36, throat), -0.1, col, y < 1.6 && rnd() < 0.05 ? 0x261c48 : null);
       }
-      // 白眉點
-      for (let i = 0; i < 3; i++) plume([0.8 + i * 0.09, 1.28 + i * 0.03, 1.33 - i * 0.07], [1, 0.3 - i * 0.12, -0.35], [0.35, 0.5, 0.8], 0.36, 0.13, -0.1, PALE, 0xd8d4e6);
+      y -= gap * 0.82;
     }
-    // 喙根往上散開的白羽紋、蓋住喙根的短鬚羽
-    for (let i = -3; i <= 3; i++) feather(v(i * 0.1, 0.72 - Math.abs(i) * 0.03, 1.86), v(i * 0.3, 1, -0.22), v(0, 0.3, 1), 0.62 - Math.abs(i) * 0.08, 0.12, -0.12, PALE, 0xdad6e8);
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 25) * Math.PI * 1.3 - Math.PI * 0.15, k = i % 2;
-      feather(v(Math.cos(a) * 0.56, Math.sin(a) * 0.52 - 0.04, 1.72 + k * 0.05), v(Math.cos(a) * 0.12, Math.sin(a) * 0.08, 1), v(Math.cos(a), Math.sin(a), 0.1), 0.5 + k * 0.22, 0.2, -0.05, k ? INK : NAVY);
+    for (const s of [-1, 1]) {
+      const D = v(-s * 0.2, -1, -0.62).normalize(), C = v(0, 0.55, -0.85).normalize(); // 翅膀：往下後方收，C 是翅寬方向
+      const wing = (l, c, len, wid, lift, col, fan = 0, tip = null) => {
+        const q = v(s * 0.4, 0.95, 0.42).addScaledVector(D, l).addScaledVector(C, c), p = hitBody(q, v(s, 0.05, -0.05).normalize()), n = bodyN(p).lerp(v(s, 0.15, -0.1), 0.25).normalize();
+        feather(p.addScaledVector(n, lift * 0.42 - 0.02), D.clone().addScaledVector(C, fan).addScaledVector(n, 0.02), n, len, wid, -0.09, col, tip, 0.004);
+      };
+      for (let i = 0; i < 8; i++) wing(1.35 + i * 0.09, 0.62 - i * 0.15, 2.3 - i * 0.07, 0.42, 0.05 + i * 0.012, JET, -0.05 + i * 0.035); // 初級飛羽
+      for (let i = 0; i < 9; i++) wing(0.95 + i * 0.05, 0.72 - i * 0.16, 1.6, 0.42, 0.14 + i * 0.012, i % 3 ? COAL : WING, -0.02 + i * 0.02, i === 2 ? VIOLET : null); // 次級飛羽
+      for (let r = 0; r < 6; r++) for (let i = 0, n = 8 - (r === 0 ? 2 : 0); i < n; i++) { // 覆羽，越上面越小
+        const len = 0.42 + r * 0.09;
+        wing(0.02 + r * 0.19, (i / (n - 1) - 0.5) * (0.62 + r * 0.13) + 0.02, len, len * 0.72, 0.3 - r * 0.022, r > 3 ? WING : BLUE);
+      }
+      // 頭側兩根招牌長羽，紫色羽尖
+      feather(v(s * 0.55, 2.5, -0.1), v(s * 1, 0.35, -0.75), v(-s * 0.3, 1, 0.2), 1.7, 0.3, -0.24, JET, VIOLET, 0.05);
+      feather(v(s * 0.62, 2.32, -0.2), v(s * 0.9, -0.05, -0.85), v(0, 1, 0.1), 1.45, 0.3, -0.24, JET, VIOLET, 0.05);
+      for (let i = 0; i < 4; i++) { // 白眉點
+        const p = hitBody(HEAD, headDir(s * (0.36 + i * 0.05), 0.55 - i * 0.02)), n = bodyN(p);
+        feather(p.addScaledVector(n, 0.04), v(s * 1, 0.1, -0.5), n, 0.2, 0.09, -0.08, PALE);
+      }
     }
-    // 冠羽
-    for (let i = 0; i < 7; i++) { const x = (i - 3) / 3; feather(v(x * 0.7, 1.85, -0.3), v(x * 0.35, 0.28, -1), v(0, 1, 0.3), 2.2 - Math.abs(x) * 0.4, 0.55, -0.22, i % 2 ? NAVY : INK, i === 3 ? VIOLET : null, 0.03); }
-    // 脖子蓬毛：三層，越下面越長
-    const M = small ? 22 : 30;
-    for (let r = 0; r < 3; r++) for (let i = 0; i < M; i++) {
-      const a = ((i + r * 0.33 + (rnd() - 0.5) * 0.5) / M) * Math.PI * 2, x = Math.sin(a), z = Math.cos(a), w = 1.32 + r * 0.14, out = 0.85 - r * 0.2 + rnd() * 0.25;
-      feather(v(x * w, -0.95 - r * 0.38, z * w), v(x * out, -1, z * out), v(x, 0.5, z), 0.95 + r * 0.22 + rnd() * 0.45, 0.4 + rnd() * 0.12, -0.18, [SLATE, INDIGO, NAVY][(r + (rnd() < 0.3 ? 1 : 0)) % 3], r > 0 && rnd() < 0.16 ? VIOLET : null, 0.025);
+    for (let i = -3; i <= 3; i++) { // 喙根往上散開的白羽紋
+      const p = hitBody(HEAD, headDir(i * 0.055, 0.36 - Math.abs(i) * 0.02)), n = bodyN(p);
+      feather(p.addScaledVector(n, 0.05), v(i * 0.26, 1, -0.45), n, 0.36 - Math.abs(i) * 0.04, 0.085, -0.1, PALE);
+    }
+    for (let i = 0; i < 46; i++) { // 蓋住喙根的短鬚羽
+      const a = (i / 45) * Math.PI * 1.5 - Math.PI * 0.25, k = (i % 3) / 2, c = Math.cos(a), q = Math.sin(a);
+      feather(v(c * (0.3 - k * 0.03), 2.03 + q * (0.33 - k * 0.03), 1.12 + k * 0.12), v(c * 0.05, q * 0.02 - 0.04, 1), v(c, q, 0.15), 0.34 + rnd() * 0.14, 0.09, -0.05, JET);
+    }
+    for (let i = 0; i < 9; i++) { const k = (i - 4) / 4; feather(v(k * 0.4, -1.55 - Math.abs(k) * 0.05, -1.15 + Math.abs(k) * 0.12), v(k * 0.3, -0.85, -0.75), v(k * 0.4, 0.75, -0.85), 2.2 - Math.abs(k) * 0.3, 0.5, 0.06, i % 2 ? JET : COAL, i === 4 ? VIOLET : null, 0.012); }
+    for (let i = 0; i < 40; i++) { // 尾巴根部的覆羽
+      const k = (i % 8) / 3.5 - 1, r = Math.floor(i / 8);
+      feather(v(k * 0.55, -1.0 - r * 0.16, -1.36 + Math.abs(k) * 0.2 - r * 0.03), v(k * 0.25, -1, -0.5), v(k * 0.4, 0.5, -1), 0.8, 0.42, -0.04, i % 2 ? JET : COAL);
     }
   }
   const FEATHER_VERT = `
@@ -164,11 +213,12 @@ async function init() {
     vec3 fpos(vec3 p) {
       p.z += aBend.x * aFt.x * aFt.x + sin(uTime * 1.5 + aRnd.x * 6.28 + aFt.x * 2.0) * aBend.y * aFt.x;
       vec3 c = instanceMatrix[3].xyz, q = mat3(instanceMatrix) * p;
-      vec3 dir = normalize(c * vec3(1.0, 1.0, 0.35) + (aRnd - 0.5) * 1.4);
-      return spin(q, fk(), fa()) + c + dir * fe() * (4.5 + aRnd.y * 8.0);
+      vec3 dir = normalize(c * vec3(1.0, 1.0, 0.35) + (aRnd - 0.5) * 2.0);
+      return spin(q, fk(), fa()) + c + dir * fe() * (4.0 + aRnd.y * 7.0);
     }`;
+  const uFeather = { value: featherTex };
   const featherPatch = (sh) => {
-    sh.uniforms.uExplode = uExplode; sh.uniforms.uTime = uTime;
+    sh.uniforms.uExplode = uExplode; sh.uniforms.uTime = uTime; sh.uniforms.uFeather = uFeather;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + FEATHER_VERT)
       .replace('#include <defaultnormal_vertex>', `vec3 fs = vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz));
@@ -178,19 +228,25 @@ async function init() {
         vec4 mvPosition = modelViewMatrix * vec4(fq, 1.0);
         gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = modelMatrix * vec4(fq, 1.0);');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uFeather; varying vec2 vFt; varying vec3 vCol, vTip;')
+      .replace('#include <alphatest_fragment>', 'if (texture2D(uFeather, vec2(vFt.y * 0.5 + 0.5, vFt.x)).a < 0.5) discard;');
   };
-  const featherMat = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.05, side: THREE.DoubleSide });
+  const featherMat = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, side: THREE.DoubleSide });
   featherMat.onBeforeCompile = (sh) => {
     featherPatch(sh);
-    // 根部壓暗（像被上一片蓋住的陰影），尖端帶色，加上羽軸與細細的羽枝
+    // 根部壓暗（被上一片蓋住的陰影）；斜看時泛藍紫光澤，像真的烏鴉羽
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFt; varying vec3 vCol, vTip;')
       .replace('#include <color_fragment>', `
-        vec3 fc = mix(vCol, vTip, smoothstep(0.45, 0.95, vFt.x));
-        fc *= mix(0.35, 1.0, smoothstep(0.05, 0.6, vFt.x));
-        fc *= 1.0 - 0.28 * smoothstep(0.1, 0.0, abs(vFt.y)) * (1.0 - vFt.x);
-        fc *= 0.95 + 0.05 * sin((vFt.x + abs(vFt.y) * 0.16) * 90.0);
-        diffuseColor.rgb = fc;`);
+        float fl = texture2D(uFeather, vec2(vFt.y * 0.5 + 0.5, vFt.x)).r;
+        vec3 fc = mix(vCol, vTip, smoothstep(0.5, 0.95, vFt.x)) * (0.45 + fl * 0.95);
+        diffuseColor.rgb = fc * mix(0.25, 1.0, smoothstep(0.1, 0.7, vFt.x));`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness + (0.6 - fl) * 0.35;')
+      .replace('#include <opaque_fragment>', `
+        float fr = pow(1.0 - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 2.2);
+        outgoingLight *= vec3(0.64, 0.70, 0.80); // 反光偏冷，不要灰褐
+        outgoingLight += mix(vec3(0.10, 0.17, 0.34), vec3(0.17, 0.13, 0.33), vFt.x) * fr * fl * 0.36 * smoothstep(0.1, 0.7, vFt.x);
+        #include <opaque_fragment>`);
   };
   const plumage = new THREE.InstancedMesh(featherGeo, featherMat, feats.length);
   feats.forEach((f, i) => plumage.setMatrixAt(i, f.m));
@@ -200,11 +256,12 @@ async function init() {
   plumage.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   plumage.customDepthMaterial.onBeforeCompile = featherPatch;
 
-  /* 平滑曲面：沿曲線掃出角與喙。rad(t) = [寬, 高]，prof 改變截面形狀 */
+  /* 平滑曲面：沿曲線掃出角、喙、腳。rad(t) = [寬, 高]，prof 改變截面形狀 */
   function sweep(pts, rad, prof = (c, s) => [c, s], seg = 48, sides = 28) {
     const curve = new THREE.CatmullRomCurve3(pts), pos = [], idx = [], c = v(), d = v(), X = v(1, 0, 0);
     for (let i = 0; i <= seg; i++) {
       const t = i / seg; curve.getPoint(t, c); curve.getTangent(t, d);
+      if (Math.abs(d.x) > 0.9) X.set(0, 0, 1);
       const sx = X.clone().addScaledVector(d, -X.dot(d)).normalize(), up = v().crossVectors(d, sx), [rx, ry] = rad(t);
       for (let k = 0; k <= sides; k++) {
         const a = (k / sides) * Math.PI * 2, [x, y] = prof(Math.cos(a), Math.sin(a));
@@ -217,30 +274,50 @@ async function init() {
     return g;
   }
   const shadowed = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; return o; };
-  const beakMat = new THREE.MeshPhysicalMaterial({ color: 0x1b1d33, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45, side: THREE.DoubleSide });
-  const taper = (t) => Math.pow(Math.max(0, 1 - Math.pow(t, 1.7)), 0.75);
-  const beak = shadowed(sweep([v(0, 0, 1.2), v(0, 0.12, 2.1), v(0, 0.05, 3.0), v(0, -0.18, 3.7), v(0, -0.62, 4.2)],
-    (t) => [0.56 * taper(t), 0.56 * taper(t)], (c, s) => (s > 0 ? [c * (1 - s * 0.12), Math.pow(s, 0.92)] : [c, s * 0.12])), beakMat);
+  const beakMat = new THREE.MeshPhysicalMaterial({ color: 0x141822, roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  const taper = (t) => Math.pow(Math.max(0, 1 - Math.pow(t, 2.1)), 0.7);
+  const beak = shadowed(sweep([v(0, 2.02, 0.9), v(0, 2.1, 1.4), v(0, 2.09, 1.95), v(0, 1.99, 2.4), v(0, 1.76, 2.68)],
+    (t) => [0.255 * taper(t), 0.3 * taper(t)], (c, s) => (s > 0 ? [c * (1 - s * 0.25), Math.pow(s, 0.9)] : [c, s * 0.12])), beakMat);
   const jaw = new THREE.Group();
-  jaw.position.set(0, -0.12, 1.45);
-  jaw.add(shadowed(sweep([v(0, 0, -0.2), v(0, -0.05, 0.8), v(0, -0.06, 1.6), v(0, -0.04, 2.25)], (t) => [0.49 * taper(t), 0.36 * taper(t)], (c, s) => (s < 0 ? [c, s] : [c, s * 0.1])),
-    new THREE.MeshPhysicalMaterial({ color: 0x2b2f5c, roughness: 0.45, clearcoat: 0.3, clearcoatRoughness: 0.5, side: THREE.DoubleSide })));
-  const hornMat = new THREE.MeshStandardMaterial({ color: 0x7d4f48, roughness: 0.66 });
-  const horns = [-1, 1].map((s) => {
-    const h = shadowed(sweep([v(s * 0.72, 1.35, 0.3), v(s * 0.92, 1.95, 0.32), v(s * 1.1, 2.5, 0.22), v(s * 1.12, 3.05, 0.02), v(s * 0.98, 3.55, -0.12)], (t) => {
-      const ring = t * 8, saw = 1 + 0.13 * Math.pow(1 - (ring % 1), 1.5) * (1 - t);
-      const r = 0.37 * Math.pow(1 - t, 0.72) * saw; return [r, r];
-    }, undefined, 96, 26), hornMat);
-    return h;
+  jaw.position.set(0, 1.99, 1.1);
+  jaw.add(shadowed(sweep([v(0, 0, -0.2), v(0, 0.02, 0.4), v(0, 0.0, 0.85), v(0, -0.04, 1.3)], (t) => [0.23 * taper(t), 0.17 * taper(t)], (c, s) => (s < 0 ? [c, s] : [c, s * 0.1])), beakMat));
+  const hornMat = new THREE.MeshStandardMaterial({ color: 0x5d3c3a, roughness: 0.6 });
+  const horns = [-1, 1].map((s) => shadowed(sweep([v(s * 0.36, 2.6, 0.4), v(s * 0.5, 2.98, 0.4), v(s * 0.62, 3.34, 0.3), v(s * 0.63, 3.7, 0.14), v(s * 0.53, 4.05, 0.02)], (t) => {
+    const saw = 1 + 0.14 * Math.pow(1 - ((t * 8) % 1), 1.5) * (1 - t), r = 0.19 * Math.pow(1 - t, 0.72) * saw; return [r, r];
+  }, undefined, 96, 24), hornMat));
+  // 腳：跗骨有橫紋，三趾向前一趾向後，彎爪；站在一顆大齒輪上
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1c1e27, roughness: 0.55 });
+  const FLOOR = -3.42;
+  const legs = [-1, 1].map((s) => {
+    const g = new THREE.Group(), ax = s * 0.62, az = 0.05;
+    const scale = (r, n) => (t) => { const k = r * (1 + 0.1 * (1 - ((t * n) % 1))); return [k, k]; };
+    g.add(shadowed(sweep([v(s * 0.54, -2.1, -0.2), v(s * 0.58, -2.7, -0.12), v(ax, FLOOR + 0.16, az)], scale(0.085, 12), undefined, 60, 14), legMat));
+    for (const [ang, len] of [[-0.45, 0.72], [0.02, 0.86], [0.5, 0.72], [Math.PI, 0.6]]) {
+      const dx = Math.sin(ang + s * 0.12), dz = Math.cos(ang), at = (k, y) => v(ax + dx * len * k, FLOOR + y, az + dz * len * k);
+      g.add(shadowed(sweep([at(-0.05, 0.14), at(0.3, 0.15), at(0.6, 0.09), at(0.82, 0.13), at(1.05, 0.0)], (t) => {
+        const r = t < 0.72 ? 0.072 * (1 + 0.16 * Math.abs(Math.sin(t * 15))) : 0.072 * Math.pow(Math.max(0, (1 - t) / 0.28), 0.8); return [r, r];
+      }, undefined, 48, 12), legMat));
+    }
+    return g;
   });
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshStandardMaterial({ color: 0x14152b, roughness: 0.9 }));
-  skull.scale.set(EX * 0.97, EY * 0.97, EZ * 0.97);
+  /* 羽毛底下的身體，避免縫隙透光 */
+  const skull = (() => {
+    const pos = [], idx = [], ry = 44, ra = 36;
+    for (let j = 0; j <= ry; j++) for (let i = 0; i <= ra; i++) {
+      const y = lerp(2.86, -2.3, j / ry), a = (i / ra) * Math.PI * 2, o = v(0, y, axisZ(y)), p = body(o) < 0 ? hitBody(o, v(Math.sin(a), 0, Math.cos(a))) : o;
+      p.lerp(o, 0.05); pos.push(p.x, p.y, p.z);
+      if (j < ry && i < ra) { const q = j * (ra + 1) + i, w = q + ra + 1; idx.push(q, w, q + 1, q + 1, w, w + 1); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x07080d, roughness: 0.95, side: THREE.DoubleSide }));
+  })();
 
   const crow = new THREE.Group();
-  crow.add(plumage, beak, jaw, ...horns, skull);
+  crow.add(plumage, beak, jaw, ...horns, ...legs, skull);
   scene.add(crow);
 
-  /* 臉：琥珀色豎瞳（跟著滑鼠）、半垂的眼皮、臉頰的 X 疤、舌頭 */
+  /* 臉：琥珀色豎瞳（跟著滑鼠）、壓低的眉骨、臉頰的 X 疤、舌頭 */
   const face = new THREE.Group();
   crow.add(face);
   const ball = new THREE.SphereGeometry(1, 36, 24), dome = new THREE.SphereGeometry(1, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -250,8 +327,8 @@ async function init() {
     return o;
   };
   const onHead = (x, y, lift) => {
-    const g = new THREE.Group(), n = v(x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y)));
-    g.position.set(n.x * EX, n.y * EY, n.z * EZ).addScaledVector(n, lift);
+    const g = new THREE.Group(), p = hitBody(HEAD, headDir(x, y)), n = bodyN(p);
+    g.position.copy(p).addScaledVector(n, lift);
     g.lookAt(g.position.clone().add(n));
     face.add(g);
     return g;
@@ -259,7 +336,7 @@ async function init() {
   const irisTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 12, 128, 128, 128);
-    [[0, '#8a5a1c'], [0.35, '#c48a34'], [0.68, '#d9a94e'], [0.88, '#7a4c1c'], [1, '#1c1420']].forEach(([o, k]) => g.addColorStop(o, k));
+    [[0, '#8a5a1c'], [0.35, '#c48a34'], [0.68, '#dca94a'], [0.88, '#7a4c1c'], [1, '#120c10']].forEach(([o, k]) => g.addColorStop(o, k));
     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     x.strokeStyle = 'rgba(70,38,12,.22)';
     for (let i = 0; i < 90; i++) { const a = (i / 90) * Math.PI * 2; x.beginPath(); x.moveTo(128 + Math.cos(a) * 34, 128 + Math.sin(a) * 34); x.lineTo(128 + Math.cos(a) * (78 + (i * 37) % 26), 128 + Math.sin(a) * (78 + (i * 37) % 26)); x.stroke(); }
@@ -267,23 +344,22 @@ async function init() {
   })();
   const irisGeo = ball.clone();
   for (let i = 0, q = irisGeo.attributes.position, uv = irisGeo.attributes.uv; i < q.count; i++) uv.setXY(i, q.getX(i) * 0.5 + 0.5, q.getY(i) * 0.5 + 0.5);
-  const eyeMat = new THREE.MeshPhysicalMaterial({ map: irisTex, emissive: 0xffffff, emissiveMap: irisTex, emissiveIntensity: 0.35, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x07060b, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const lidMat = new THREE.MeshStandardMaterial({ color: 0x1d1e3a, roughness: 0.75 });
-  const scarMat = new THREE.MeshStandardMaterial({ color: 0x9a5a86, roughness: 0.7 });
+  const eyeMat = new THREE.MeshPhysicalMaterial({ map: irisTex, emissive: 0xffffff, emissiveMap: irisTex, emissiveIntensity: 0.3, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const black = new THREE.MeshPhysicalMaterial({ color: 0x050508, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const lidMat = new THREE.MeshStandardMaterial({ color: 0x0c0d14, roughness: 0.7 });
+  const scarMat = new THREE.MeshStandardMaterial({ color: 0x7a4470, roughness: 0.7 });
   const eyes = [-1, 1].map((s) => {
-    const g = onHead(s * EYE[0], EYE[1], 0.0);
-    add(g, ball, lidMat, [0, 0, -0.04], [0.43, 0.4, 0.2]);
-    add(g, irisGeo, eyeMat, [0, 0, 0.05], [0.35, 0.35, 0.2]);
-    const pupil = add(g, ball, black, [0, 0, 0.2], [0.07, 0.2, 0.06]);
-    add(g, dome, lidMat, [0, 0.13, 0.03], [0.41, 0.3, 0.27], [-0.12, 0, s * 0.2]);
-    add(g, dome, lidMat, [0, -0.27, 0.0], [0.38, 0.14, 0.24], [Math.PI - 0.1, 0, 0]);
+    const g = onHead(s * EYE.x, EYE.y, -0.03);
+    add(g, ball, lidMat, [0, 0, 0], [0.255, 0.235, 0.12]);
+    add(g, irisGeo, eyeMat, [0, 0, 0.03], [0.19, 0.19, 0.13]);
+    const pupil = add(g, ball, black, [0, 0, 0.13], [0.052, 0.125, 0.035]);
+    add(g, dome, lidMat, [0, 0.085, 0.02], [0.27, 0.17, 0.19], [-0.05, 0, s * 0.3]); // 眉骨往中間壓，有點兇
     g.userData = { pupil, home: g.position.clone() };
     return g;
   });
-  const cheek = onHead(0.72, -0.2, 0.2); // X 疤在角色的左臉
-  for (const r of [0.7, -0.7]) add(cheek, ball, scarMat, [0, 0, 0], [0.035, 0.3, 0.03], [0, 0, r]);
-  const tongue = add(jaw, ball, new THREE.MeshStandardMaterial({ color: 0x7d4a7e, roughness: 0.6 }), [0, 0.0, 0.85], [0.24, 0.06, 0.9]);
+  const cheek = onHead(0.72, -0.3, 0.1); // X 疤在角色的左臉
+  for (const r of [0.7, -0.7]) add(cheek, ball, scarMat, [0, 0, 0], [0.018, 0.17, 0.018], [0, 0, r]);
+  const tongue = add(jaw, ball, new THREE.MeshStandardMaterial({ color: 0x6d4470, roughness: 0.6 }), [0, 0.02, 0.45], [0.11, 0.03, 0.5]);
 
   /* ---------- 齒輪環：頭部內部與隧道 ---------- */
   function ringGear(rIn, teeth, depth, material) {
@@ -304,7 +380,13 @@ async function init() {
     ringGear(1.12, 26, 0.26, mat.brass),
     ringGear(0.72, 16, 0.24, mat.steel)
   ];
-  inner.forEach((g) => crow.add(g));
+  inner.forEach((g) => scene.add(g));
+  // 烏鴉站的大齒輪
+  const perch = ringGear(0.62, 22, 0.3, mat.brass);
+  perch.scale.set(1.35, 1.35, 1); perch.rotation.x = Math.PI / 2; perch.position.set(0, FLOOR - 0.17, 0.05);
+  perch.receiveShadow = true;
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.2, 40), mat.dark); hub.position.copy(perch.position); hub.receiveShadow = true;
+  crow.add(perch, hub);
   inner[1].scale.setScalar(0.72);
 
   const tunnel = [];
@@ -454,8 +536,8 @@ async function init() {
 
   /* ---------- 亮色／星空兩套配色 ---------- */
   const PAL = {
-    light: { a: 0xaaa399, b: 0xe9e2d8, hex: 0xd9d1c6, hot: 0xb88a6c, rim: 0xb9aee6, glow: 0xd8d1c6, exp: [0.92, 1.25] },
-    dark: { a: 0x12121f, b: 0x1b1a2e, hex: 0x3b3a5a, hot: 0x6f5a94, rim: 0x9a8cff, glow: 0x5a5680, exp: [1.1, 1.2] }
+    light: { a: 0xaaa399, b: 0xe9e2d8, hex: 0xd9d1c6, hot: 0xb88a6c, rim: 0xb9aee6, glow: 0xd8d1c6, exp: [1.15, 1.0] },
+    dark: { a: 0x12121f, b: 0x1b1a2e, hex: 0x3b3a5a, hot: 0x6f5a94, rim: 0x9a8cff, glow: 0x5a5680, exp: [1.35, 1.05] }
   };
   let pal, colA = new THREE.Color(), colB = new THREE.Color();
   const tmpC = new THREE.Color(), hot = new THREE.Color();
@@ -511,16 +593,23 @@ async function init() {
     const boom = track(p, [[0.27, 0], [0.56, 1]]);
     uExplode.value = boom; uTime.value = t;
     // 角、喙不碎開，整個往旁邊飄走，像零件拆解圖
-    beak.position.set(-4.6 * boom, 3.0 * boom, -1.5 * boom); beak.rotation.set(-1.1 * boom, 0.9 * boom, 0.5 * boom);
-    jaw.position.set(4.2 * boom, -0.12 - 3.2 * boom, 1.45 - 2 * boom); jaw.rotation.y = -1.2 * boom;
+    beak.position.set(-4.6 * boom, 0.8 * boom, -1.5 * boom); beak.rotation.set(-1.1 * boom, 0.9 * boom, 0.5 * boom);
+    jaw.position.set(4.2 * boom, 1.99 - 4.2 * boom, 1.1 - 2 * boom); jaw.rotation.y = -1.2 * boom;
     horns.forEach((h, i) => { const q = i ? 1 : -1; h.position.set(q * 4.4 * boom, (i ? 1.0 : -3.4) * boom, -boom); h.rotation.z = -q * 1.1 * boom; });
     const core = Math.max(0.001, 1 - smooth(clamp(boom * 3)));
-    skull.scale.set(EX * 0.97 * core, EY * 0.97 * core, EZ * 0.97 * core);
+    skull.scale.setScalar(core);
+    legs.forEach((g, i) => { const q = i ? 1 : -1; g.position.set(q * 3.4 * boom, -2.6 * boom, -boom); g.rotation.z = q * 0.7 * boom; });
+    perch.position.y = FLOOR - 0.17 - boom * 7; hub.position.y = perch.position.y;
     key.shadow.intensity = 1 - boom;
     crow.visible = p < 0.64;
     const off = track(p, [[0, 1], [0.27, 0]]);
-    crow.position.set(portrait ? 0 : off * 2.5, (portrait ? off * 1.35 : 0) - 0.55 * (1 - boom) + Math.sin(t * 0.9) * 0.1 * (1 - boom), 0);
-    crow.rotation.set(mouse.cy * 0.14 * (1 - boom), track(p, [[0, -0.62], [0.29, Math.PI * 2 - 0.2], [0.4, Math.PI * 2]]) + mouse.cx * 0.28 * (1 - boom) + Math.sin(t * 0.5) * 0.06 * (1 - boom), Math.sin(t * 0.7) * 0.03 * (1 - boom));
+    // 一開始看全身，往下捲時湊近到臉，炸開時回到畫面中央
+    const near = track(p, [[0.08, 0], [0.27, 1]]) * (1 - track(p, [[0.3, 0], [0.42, 1]]));
+    const size = lerp(portrait ? 0.86 : 0.93, 1.3, near);
+    crow.scale.setScalar(size);
+    crow.position.set(portrait ? 0 : off * 2.5, (portrait ? off * 1.7 : 0) - 0.3 * off - near * 2.45, 0);
+    inner.forEach((g) => { g.position.set(crow.position.x, crow.position.y * (1 - boom), 0); g.visible = p > 0.26 && p < 0.64; });
+    crow.rotation.set(mouse.cy * 0.14 * (1 - boom), track(p, [[0, -0.72], [0.27, Math.PI * 2 - 0.45], [0.4, Math.PI * 2]]) + mouse.cx * 0.28 * (1 - boom) + Math.sin(t * 0.5) * 0.06 * (1 - boom), 0);
     key.target.position.copy(crow.position);
     key.position.set(crow.position.x - 4.5, crow.position.y + 8, 10);
     eyes.forEach((g, i) => {
@@ -528,18 +617,18 @@ async function init() {
       g.position.copy(g.userData.home).multiplyScalar(1 + boom * 1.6);
       g.position.x += s * boom * 3.5;
       g.scale.y = blink;
-      g.userData.pupil.position.x = mouse.cx * 0.1;
-      g.userData.pupil.position.y = -mouse.cy * 0.07;
+      g.userData.pupil.position.x = mouse.cx * 0.05;
+      g.userData.pupil.position.y = -mouse.cy * 0.03;
     });
     // 嘎嘎：每隔幾秒叫兩聲，轉到正面時也會叫
     const caw = t % 5.2, open = caw < 0.9 ? Math.abs(Math.sin(caw / 0.9 * Math.PI * 2)) : 0;
-    jaw.rotation.x = 0.07 + Math.max(open, track(p, [[0.2, 0], [0.27, 1]])) * 0.32;
+    jaw.rotation.x = 0.07 + Math.max(open, track(p, [[0.2, 0], [0.27, 1]])) * 0.25;
     tongue.visible = boom < 0.05;
     face.scale.setScalar(Math.max(0.001, 1 - track(p, [[0.4, 0], [0.5, 1]])));
     inner[0].rotation.set(lerp(0.9, 0, boom), lerp(0.7, 0, boom), t * 0.5 + p * 9);
     inner[1].rotation.set(lerp(-0.8, 0, boom), lerp(1.2, 0, boom), -t * 0.8 - p * 12);
-    inner[0].scale.setScalar(lerp(0.85, 1.7, boom));
-    inner[1].scale.setScalar(lerp(0.7, 1.9, boom));
+    inner[0].scale.setScalar(lerp(0.4, 1.7, boom));
+    inner[1].scale.setScalar(lerp(0.4, 1.9, boom));
 
     const sky = 1 - track(p, [[0.24, 0], [0.33, 1]]);
     disc.visible = sky > 0.01;
