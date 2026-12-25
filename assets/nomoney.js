@@ -8,7 +8,7 @@ const W = 1600, H = 977;
 
 /* 骨架：[父零件, 關節位置]；沒列的固定在畫面上 */
 const RIG = {
-  whiteHead: ['whiteBody', [1500, 240]], paw: ['whiteBody', [1345, 470]], card: ['paw', [1262, 500]], fur: ['paw', [1345, 470]],
+  whiteHead: ['whiteBody', [1500, 240]], paw: ['whiteBody', [1345, 470]], card: ['paw', [1262, 500]],
   blueHead: [null, [1570, 710]], blueEar: ['blueHead', [1432, 402]], blueBangs: ['blueHead', [1388, 398]],
   whiteBody: [null, [1400, 660]], bearBody: [null, [980, 600]],
   scarf: ['bearBody', [905, 72]], bearHand: ['bearBody', [985, 420]], card1: ['bearHand', [1080, 420]], card2: ['bearHand', [1085, 420]], card3: ['bearHand', [1090, 420]],
@@ -97,7 +97,7 @@ async function init() {
     const m = p.m;
     data.set([m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5], (u - p.x0 + p.ax) / info.size[0], (v - p.y0 + p.ay) / info.size[1], t[0], t[1], t[2], t[3], o], n); n += 9;
   }
-  const NONE = [0, 0, 0, 0], SHADE = [.01, .03, .02, 1];
+  const NONE = [0, 0, 0, 0];
   function quad(p, q, tint, o) { q.slice(0, 3).concat([q[2], q[1], q[3]]).forEach((c) => vert(p, c[0], c[1], c[2] ?? c[0], c[3] ?? c[1], c[5] || tint, c[4] ?? o)); }
   function sprite(p, tint = NONE, o = 1) {
     const N = BEND[p.name] ? 12 : 1, M = p.name === 'hairBack' ? 12 : 1, w = (p.x1 - p.x0) / M, h = (p.y1 - p.y0) / N;
@@ -146,14 +146,14 @@ async function init() {
     pose('crowBody', 0, 0, -lift * .008 + lean * .012, 1, 1 + breath * .003);
     pose('head', mx * 4 - lift * 5 + lean * 9, my * 3 - lift * 7 + lean * 5 + breath * 1.2, sin(t * .9) * .012 - lift * .055 + lean * .045 + shake * .012 - open * .018 + mx * .01);
     const shut = 1 - sm(jawNow, 0, .3), wide = jawNow * .27; // 閉嘴時下喙往上收進上喙後面
-    pose('jaw', 0, -shut * 11, wide - shut * .085); pose('mouth', 0, 0, 0); pose('tongue', 0, -shut * 20, wide * .62 - shut * .07);
+    pose('jaw', 0, -shut * 11, wide - shut * .085); pose('mouth', 0, 0, 0); pose('tongue', 0, -shut * 20, wide * .84 - shut * .07);
     pose('armNear', 0, 0, -lift * .15 + shake * .006); pose('armFar', 0, -lift * 3, -lift * .165 + shake * .006);
     pose('bearBody', 0, breath * .6 - shake * 1.5, 0, 1, 1 + sin(t * 1.3 + 1) * .0025);
     pose('bearHand', 0, 0, sin(t * 1.1) * .012 - shake * .01);
     pose('giveHand', -offer * 20, offer * 5 - shake * 2, offer * .035 + sin(t * 1.2) * .006);
     pose('whiteBody', 0, -shake * 1.5, 0, 1, 1 + sin(t * 1.2 + 2) * .003);
     pose('whiteHead', mx * 1.5, sin(t * 1.2 + 2) * .8, sin(t * .7) * .008 + pay * .012);
-    pose('paw', -pay * 20, -pay * 5, -pay * .05 + sin(t * 1.4) * .01); pose('fur', 0, 0, 0);
+    pose('paw', -pay * 20, -pay * 5, -pay * .05 + sin(t * 1.4) * .01);
     pose('blueHead', mx * 2, 0, sin(t * .8 + 1) * .008 - pulse(c, 3.5, 3.8, 6.8, 7.4) * .018 + shake * .004);
     const tw = (t + 1) % 5.2; pose('blueEar', 0, 0, tw < .5 ? sin(tw / .5 * Math.PI * 3) * .07 * (1 - tw / .5) : 0);
     ['word1', 'word2', 'word3', 'word4'].forEach((k, i) => { // 拍桌時字一個一個跳起來
@@ -177,7 +177,7 @@ async function init() {
     n = 0;
     const lift = -by.armNear.r / .15;
     for (const p of parts) {
-      if (p.name === 'armFar' && lift > .02) for (const k of ['armFar', 'armNear']) { const q = by[k], m = q.m; q.m = by.crowBody.m; sprite(q, SHADE, .22 * Math.min(1, lift)); q.m = m; } // 手離開桌面時留下影子
+      if (p.name === 'shade') { const k = Math.min(1, Math.max(0, lift)); pose('shade', -k * 6, k * 5); place(p); sprite(p, NONE, .6 - k * .26); continue; } // 手離桌面越高，影子越淡
       sprite(p);
       if (p.name === 'head') { const b = Math.max(blinkAt(t, 1.2, 3.7), .0); lid(LIDS[0], b); lid(LIDS[1], b); }
       if (p.name === 'blueHead') lid(LIDS[2], blinkAt(t, 2.9, 4.3));
