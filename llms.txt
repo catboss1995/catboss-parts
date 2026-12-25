@@ -56,3 +56,6 @@
 - [免費申請 Google Gemini API 金鑰](https://catboss-parts.pages.dev/article-gemini-api-key)：LumiTranslate AI 和 HF Lens 的 AI 功能都可以用免費的 Gemini 金鑰。不用綁信用卡，三分鐘就能拿到。
 - [AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪](https://catboss-parts.pages.dev/article-ai-coding-tools)：Claude Code、Grok Build、Antigravity、OpenCode、Orca、Herdr……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。
 - [程式語言改朝換代：從 Fortran 到 Rust，R 又是怎麼來的](https://catboss-parts.pages.dev/article-programming-language-history)：三十年前的第一名是 C，Python 排在第 27；現在 Python 是第一。語言為什麼會輪流當紅？順便說說 R 這個只有一個字母的名字從哪裡來。
+- [亂碼為什麼變少了？餐墊紙上誕生的 UTF-8](https://catboss-parts.pages.dev/article-utf-8-history)：以前開個檔案常常滿螢幕怪字，「許功蓋」三個字還會讓程式出錯。後來全世界的網頁幾乎都改用同一套編碼，它的雛形是 1992 年某天晚餐時寫在餐墊紙上的。
+- [Ruby 4.1 在聖誕節登場：省記憶體、多核心更快，也開始防量子電腦](https://catboss-parts.pages.dev/article-ruby-4-1-release)：程式語言 Ruby 又在 12 月 25 日準時推出新版。這次少用 16% 記憶體，多核心同時工作快了好幾倍，連 Windows 也有官方編譯好的版本了。
+- [AI 幫駭客找側門：被忘記的測試網站成了目標](https://catboss-parts.pages.dev/article-ai-attacks-test-sites)：Cloudflare 說 12 月以來的資安求救電話暴增，攻擊者開始用 AI 自動試探網站。最容易出事的往往是沒人在顧的測試版網址。有網站的人可以先檢查這五件事。

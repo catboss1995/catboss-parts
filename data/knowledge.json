@@ -688,6 +688,349 @@
           ]
         }
       ]
+    },
+    {
+      "id": "utf-8-history",
+      "title": "亂碼為什麼變少了？餐墊紙上誕生的 UTF-8",
+      "category": "history",
+      "summary": "以前開個檔案常常滿螢幕怪字，「許功蓋」三個字還會讓程式出錯。後來全世界的網頁幾乎都改用同一套編碼，它的雛形是 1992 年某天晚餐時寫在餐墊紙上的。",
+      "updated": "2026-12-26",
+      "tags": [
+        "程式史",
+        "UTF-8",
+        "亂碼"
+      ],
+      "related": [],
+      "cover": {
+        "word": "UTF-8",
+        "sub": "BIG5 · UNICODE · MOJIBAKE"
+      },
+      "blocks": [
+        {
+          "p": "現在很少看到亂碼，是因為大家終於講好用同一本密碼本：**UTF-8**。W3Techs 在 2026 年 12 月的統計裡，能判斷編碼的網站有 99.1% 使用它。"
+        },
+        {
+          "p": "電腦只會存數字。要存文字，就得先約定「哪個數字代表哪個字」，這份約定叫**字元編碼**。寫檔的人和開檔的人用了不同的約定，畫面上就會變成亂碼，檔案本身通常沒有壞。"
+        },
+        {
+          "img": "assets/kb/utf8-mojibake.webp",
+          "dark": "assets/kb/utf8-mojibake-dark.webp",
+          "w": 1280,
+          "h": 810,
+          "caption": "同樣三個位元組，用不同的編碼去讀，結果完全不同"
+        },
+        {
+          "h": "各說各話的年代"
+        },
+        {
+          "p": "早期的 ASCII 只顧到英文字母、數字和常用符號。各地只好自己想辦法，結果出現幾百種編碼，同一個數字在不同電腦上可能是完全不同的字。"
+        },
+        {
+          "p": "台灣用的是**大五碼（Big5）**，1983 年由資策會為「五大中文套裝軟體」設計，用兩個位元組存一個中文字。它收了一萬三千多個漢字，後來靠倚天中文系統和 Windows 普及開來。"
+        },
+        {
+          "p": "大五碼有個出名的麻煩：「許」「功」「蓋」這幾個字的第二個位元組，剛好和反斜線 `\\` 一樣。很多程式把反斜線當成特殊指令，遇到這些字就會出錯，工程師乾脆把這個問題叫做「**許功蓋**」。"
+        },
+        {
+          "h": "一頓晚餐想出來的辦法"
+        },
+        {
+          "p": "1987 年底，Apple 和 Xerox 的工程師開始規劃 **Unicode**，想給全世界的文字各一個編號，1991 年推出 1.0 版。編號有了，還要決定怎麼存進檔案，而且不能弄壞原本只認得 ASCII 的舊程式。"
+        },
+        {
+          "p": "1992 年 9 月，貝爾實驗室的 Ken Thompson 和 Rob Pike 接到電話，對方請他們看一份編碼草案。兩人覺得可以做得更好，就去吃晚餐，Thompson 在餐廳的**餐墊紙**上排出了位元的放法。依照 Pike 的回憶，那天大約是星期三，到了星期五，他們的 Plan 9 作業系統已經全部改用新編碼。"
+        },
+        {
+          "img": "assets/kb/utf8-timeline.webp",
+          "dark": "assets/kb/utf8-timeline-dark.webp",
+          "w": 1280,
+          "h": 1398,
+          "caption": "從各用各的，到幾乎統一"
+        },
+        {
+          "h": "UTF-8 聰明在哪"
+        },
+        {
+          "ul": [
+            "**舊檔案直接能用**：英文和數字的存法跟 ASCII 一模一樣，純英文的舊檔案本來就是合法的 UTF-8。",
+            "**長度會變**：常用的英文只占 1 個位元組，多數中文字占 3 個，表情符號多半占 4 個。",
+            "**不會撞到反斜線**：中文字的每個位元組都避開 ASCII 的範圍，「許功蓋」的問題就消失了。",
+            "**從中間讀也找得到開頭**：資料少了一小段，只會壞掉附近的字，後面照樣讀得出來。"
+          ]
+        },
+        {
+          "img": "assets/kb/utf8-bytes.webp",
+          "dark": "assets/kb/utf8-bytes-dark.webp",
+          "w": 1280,
+          "h": 605,
+          "caption": "依 RFC 3629 的規則計算，一個字要用幾個位元組"
+        },
+        {
+          "p": "代價是中文檔案會變大一些，同一個字從大五碼的 2 個位元組變成 3 個。換到的好處是中文、日文、阿拉伯文可以放在同一頁。2012 年 Google 統計時，Unicode 網頁已經超過六成；現在的網頁編碼標準也要求新的格式一律使用 UTF-8。"
+        },
+        {
+          "h": "現在遇到亂碼怎麼辦"
+        },
+        {
+          "ol": [
+            "先別存檔。用錯的編碼存回去，原本的內容才可能真的壞掉。",
+            "在文字編輯器找「以其他編碼重新開啟」之類的選項，台灣的舊檔案先試 Big5。",
+            "看到正常的字之後，再另存成 UTF-8。"
+          ]
+        },
+        {
+          "tip": "自己做網頁的話，在 `<head>` 最前面加上 `<meta charset=\"utf-8\">`，檔案也要真的存成 UTF-8，兩邊一致才有效。"
+        },
+        {
+          "sources": [
+            {
+              "label": "Rob Pike：UTF-8 的誕生經過（2003 年信件）",
+              "url": "https://www.cl.cam.ac.uk/~mgk25/ucs/utf-8-history.txt"
+            },
+            {
+              "label": "RFC 3629：UTF-8 標準",
+              "url": "https://www.rfc-editor.org/rfc/rfc3629.txt"
+            },
+            {
+              "label": "Unicode 官方：Unicode 的歷史",
+              "url": "https://www.unicode.org/history/summary.html"
+            },
+            {
+              "label": "Unicode 官方：各版本發布日期",
+              "url": "https://www.unicode.org/history/publicationdates.html"
+            },
+            {
+              "label": "維基百科：大五碼",
+              "url": "https://zh.wikipedia.org/zh-tw/%E5%A4%A7%E4%BA%94%E7%A2%BC"
+            },
+            {
+              "label": "Google：Unicode 超過六成網頁（2012）",
+              "url": "https://googleblog.blogspot.com/2012/02/unicode-over-60-percent-of-web.html"
+            },
+            {
+              "label": "W3Techs：UTF-8 使用率",
+              "url": "https://w3techs.com/technologies/details/en-utf8"
+            },
+            {
+              "label": "WHATWG：Encoding 標準",
+              "url": "https://encoding.spec.whatwg.org/"
+            },
+            {
+              "label": "W3C：在 HTML 宣告編碼",
+              "url": "https://www.w3.org/International/questions/qa-html-encoding-declarations"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruby-4-1-release",
+      "title": "Ruby 4.1 在聖誕節登場：省記憶體、多核心更快，也開始防量子電腦",
+      "category": "news",
+      "summary": "程式語言 Ruby 又在 12 月 25 日準時推出新版。這次少用 16% 記憶體，多核心同時工作快了好幾倍，連 Windows 也有官方編譯好的版本了。",
+      "updated": "2026-12-26",
+      "tags": [
+        "時事",
+        "Ruby",
+        "程式語言"
+      ],
+      "related": [],
+      "cover": {
+        "word": "RUBY 4.1",
+        "sub": "CHRISTMAS RELEASE · 2026"
+      },
+      "blocks": [
+        {
+          "p": "Ruby 4.1.0 在 2026 年 12 月 25 日發布。對一般人來說不用做任何事；對用 Ruby 做網站的人，重點是**更省記憶體、更會用多核心**，但有幾個舊寫法會失效，升級前要先測試。"
+        },
+        {
+          "p": "**Ruby** 是日本工程師松本行弘（大家叫他 Matz）在 1993 年開始做的程式語言，1995 年公開。它的語法讀起來接近英文，做網站的框架 Ruby on Rails 讓它廣為人知。"
+        },
+        {
+          "h": "為什麼總是在聖誕節？"
+        },
+        {
+          "p": "翻官方的發布紀錄，從 2013 年的 2.1 開始，每年的主要新版都選在 12 月 25 日，到今年已經連續 14 年。官方公告的結尾也照例祝大家聖誕快樂。"
+        },
+        {
+          "img": "assets/kb/ruby-xmas.webp",
+          "dark": "assets/kb/ruby-xmas-dark.webp",
+          "w": 1280,
+          "h": 1059,
+          "caption": "日期取自 Ruby 官方的發布列表"
+        },
+        {
+          "h": "這次改了什麼"
+        },
+        {
+          "ul": [
+            "**記憶體少 16%**：官方用模擬網站的 railsbench 測試，4.1 只用 96 MB，是 3.2 版以來最省的一版。",
+            "**多核心不再互相等**：Ruby 有個叫 Ractor 的功能，可以讓幾件工作同時跑。以前清理記憶體時大家要一起停下來，現在各清各的。",
+            "**新的加速引擎 ZJIT 可以正式使用**：它會在執行時把常用的程式碼翻成機器碼。不過官方也說，在最接近真實應用的 16 項測試裡，它平均仍比舊引擎 YJIT 慢約 3%，建議兩種都試。",
+            "**Windows 有官方編譯好的版本**：提供 x64 和 arm64 兩種，YJIT 也能在 Windows 上用了。"
+          ]
+        },
+        {
+          "img": "assets/kb/ruby-ractor.webp",
+          "dark": "assets/kb/ruby-ractor-dark.webp",
+          "w": 1280,
+          "h": 605,
+          "caption": "16 個工作同時處理 JSON 的耗時，數字來自官方公告"
+        },
+        {
+          "p": "8.27 秒縮短到 0.96 秒，大約快了 8.6 倍。這是官方挑選的單一測試，自己的程式不一定有這麼大的差距。Ractor 目前也還掛著「實驗性」的標籤。"
+        },
+        {
+          "h": "防量子電腦是怎麼回事"
+        },
+        {
+          "p": "現在常用的 RSA 等加密方法，未來可能被夠強的量子電腦破解。**後量子密碼**就是為了擋住這種攻擊而設計的新方法。Ruby 4.1 把支援擴大到更多內建工具，例如替套件簽章時，預設會改用新的 ML-DSA；電腦上的 OpenSSL 太舊時，會自動退回 RSA。"
+        },
+        {
+          "h": "要不要馬上升級"
+        },
+        {
+          "table": {
+            "head": [
+              "你的情況",
+              "建議"
+            ],
+            "rows": [
+              [
+                "正在學 Ruby",
+                "可以直接用 4.1"
+              ],
+              [
+                "網站已經上線",
+                "先在測試環境跑過，再安排升級"
+              ],
+              [
+                "靠很多外部套件",
+                "等套件宣布支援再動"
+              ],
+              [
+                "沒在用 Ruby",
+                "不用做任何事"
+              ]
+            ]
+          }
+        },
+        {
+          "warn": "升級會踩到的地方：`Symbol#to_s` 回傳的字串變成不能修改，`ObjectSpace._id2ref` 被移除，`net-ftp` 和 `net-pop` 不再內附，需要的話要另外安裝。"
+        },
+        {
+          "sources": [
+            {
+              "label": "Ruby 官方：Ruby 4.1.0 發布公告",
+              "url": "https://www.ruby-lang.org/en/news/2026/12/25/ruby-4-1-0-released/"
+            },
+            {
+              "label": "Ruby 官方：歷年發布列表",
+              "url": "https://www.ruby-lang.org/en/downloads/releases/"
+            },
+            {
+              "label": "Ruby 官方：Ruby 4.0.0 發布公告",
+              "url": "https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/"
+            },
+            {
+              "label": "Ruby 官方：關於 Ruby",
+              "url": "https://www.ruby-lang.org/en/about/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-attacks-test-sites",
+      "title": "AI 幫駭客找側門：被忘記的測試網站成了目標",
+      "category": "news",
+      "summary": "Cloudflare 說 12 月以來的資安求救電話暴增，攻擊者開始用 AI 自動試探網站。最容易出事的往往是沒人在顧的測試版網址。有網站的人可以先檢查這五件事。",
+      "updated": "2026-12-26",
+      "tags": [
+        "時事",
+        "資安",
+        "網站"
+      ],
+      "related": [],
+      "cover": {
+        "word": "SIDEDOOR",
+        "sub": "AI AGENTS · TEST SITES"
+      },
+      "blocks": [
+        {
+          "p": "如果你有自己的網站，先去找出**以前開過、後來忘記的測試網址**，把它關掉或加上登入。Cloudflare 在 12 月 22 日的文章指出，攻擊者正用 AI 大量尋找這種地方。"
+        },
+        {
+          "p": "Cloudflare 是替網站擋攻擊、加快連線的公司。它說自家的資安應變小組從 12 月 1 日以來，接到的求助增加了 3,000%。這是單一公司的數字，它也同時在賣防護服務，所以看趨勢就好，別當成全球統計。"
+        },
+        {
+          "h": "正門鎖好了，側門沒關"
+        },
+        {
+          "p": "文章公開了一個去除名稱的真實案例。攻擊者先試正式網站常見的漏洞，都被擋下，接著轉去找側門："
+        },
+        {
+          "img": "assets/kb/ai-sidedoor.webp",
+          "dark": "assets/kb/ai-sidedoor-dark.webp",
+          "w": 1280,
+          "h": 1069,
+          "caption": "依 Cloudflare 公開的案例整理"
+        },
+        {
+          "p": "問題出在兩個地方。第一，工程師每次修改都會產生一個**預覽網址**，方便同事先看成果，可是網址照順序編號，誰都猜得到。第二，網站除了自己的網域，還能從平台給的預設網址進去，而防護只裝在自己的網域上。"
+        },
+        {
+          "h": "AI 改變了什麼"
+        },
+        {
+          "ul": [
+            "**會看錯誤訊息修正**：網站回一句「少了某個欄位」，AI 就補上再試一次，一路試到成功。",
+            "**換身分很快**：同一個請求被擋，五秒後就換成假裝 Chrome 瀏覽器再來。",
+            "**偷來的鑰匙馬上用**：另一個案例裡，一組只能讀取的金鑰，大約 10 小時就被用來搬走超過 28 GB 資料。"
+          ]
+        },
+        {
+          "p": "這些手法以前就有，差別在於現在可以自動、快速、不停地試。「反正沒人知道這個網址」已經不能算是保護。"
+        },
+        {
+          "h": "有網站的人，先檢查這五件事"
+        },
+        {
+          "img": "assets/kb/ai-site-check.webp",
+          "dark": "assets/kb/ai-site-check-dark.webp",
+          "w": 1280,
+          "h": 758,
+          "caption": "不需要買新工具，先把沒在用的關掉"
+        },
+        {
+          "ol": [
+            "**列出所有網址**：正式站、測試站、舊活動頁、平台送的預設網址都算。",
+            "**測試站要登入才能看**：例如 Cloudflare Pages 的預覽網址預設是公開的，要自己到專案設定裡開啟存取限制。",
+            "**錯誤訊息別講太多**：給訪客看「發生錯誤」就好，細節留在自己的紀錄裡。",
+            "**檢查編號**：把網址裡的 `id=100` 改成 `101`，如果看得到別人的資料，就要補上權限檢查。只在自己的網站上試。",
+            "**撤銷舊金鑰**：不用的刪掉，還在用的只給必要的權限。"
+          ]
+        },
+        {
+          "tip": "只是上網的人也用得到一點：同一組密碼別用在兩個網站。外洩的帳號密碼會被拿去別的網站自動測試，開啟兩步驟驗證會更安全。"
+        },
+        {
+          "sources": [
+            {
+              "label": "Cloudflare：對抗 AI 攻擊的第一線觀察（2026-12-22）",
+              "url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/"
+            },
+            {
+              "label": "Cloudflare Pages 文件：預覽網址",
+              "url": "https://developers.cloudflare.com/pages/configuration/preview-deployments/"
+            },
+            {
+              "label": "OWASP：物件層級授權失效（API1:2023）",
+              "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

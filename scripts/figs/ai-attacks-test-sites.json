@@ -1,0 +1,4 @@
+{
+  "ai-sidedoor": "<h1>正門進不去，就找側門</h1><div class=\"q \">{{icon:shield}}試正式網站的常見漏洞：被擋下</div><p class=\"dn\">↓ 改找沒人顧的網址</p><div class=\"q \">{{icon:globe}}猜到預覽網址 pr-1、pr-2…</div><p class=\"dn\">↓ 翻出 4,200 多份測試報告</p><div class=\"q \">{{icon:dir}}改走平台預設網址，繞過防護</div><p class=\"dn\">↓ 不用登入就讀到 141 筆使用者連線資料</p><div class=\"q fin\" style=\"background:var(--rs);border-color:var(--ac);color:var(--ac)\">{{icon:key}}不到 5 小時，帶著有效金鑰回來</div><p class=\"note\">金鑰一直沒被撤銷，對方在帳號裡待了 10 小時</p>",
+  "ai-site-check": "<h1>哪裡像沒關的側門？</h1><div class=\"two\"><div class=\"card bad\"><p class=\"cap\">{{icon:no}}容易出事</p><ul><li>測試站誰都能看</li><li>網址照順序編號</li><li>錯誤訊息寫滿細節</li><li>舊金鑰一直有效</li><li>忘了還有哪些網址</li></ul></div><div class=\"card good\"><p class=\"cap\">{{icon:ok}}改成這樣</p><ul><li>測試站要先登入</li><li>每筆資料都查權限</li><li>只顯示「發生錯誤」</li><li>不用的金鑰就撤銷</li><li>留一份網址清單</li></ul></div></div>"
+}
