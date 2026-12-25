@@ -206,7 +206,7 @@ async function init() {
       };
       for (let i = 0; i < 8; i++) wing(1.35 + i * 0.09, 0.62 - i * 0.15, 2.3 - i * 0.07, 0.42, 0.05 + i * 0.012, JET, -0.05 + i * 0.035); // 初級飛羽
       for (let i = 0; i < 9; i++) wing(0.95 + i * 0.05, 0.72 - i * 0.16, 1.6, 0.42, 0.14 + i * 0.012, i % 3 ? COAL : WING, -0.02 + i * 0.02); // 次級飛羽
-      for (let r = 0; r < 6; r++) for (let i = 0, n = 8 - (r === 0 ? 2 : 0); i < n; i++) { // 覆羽，越上面越小
+      for (let r = 2; r < 6; r++) for (let i = 0, n = 8; i < n; i++) { // 覆羽，越上面越小
         const len = 0.42 + r * 0.09;
         wing(0.02 + r * 0.19, (i / (n - 1) - 0.5) * (0.62 + r * 0.13) + 0.02, len, len * 0.72, 0.3 - r * 0.022, r > 3 ? WING : BLUE);
       }
@@ -242,10 +242,8 @@ async function init() {
     const x = c.getContext('2d'), at = (a, y) => [(a / Math.PI) * 512, (1 - (y + 2.6) / 5.6) * 512];
     x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#fff'; x.filter = 'blur(1.2px)';
     for (const pts of [
-      [[1.35, 1.2], [0.98, 1.02], [0.66, 0.56], [0.5, -0.05], [0.76, 0.42], [1.04, 0.82], [1.38, 1.02]], // 胸口兩側
-      [[0.42, -0.2], [0.62, -0.6], [1.2, -0.64], [1.24, -0.92], [0.84, -0.84], [0.48, -0.88]], // 腰側閃電
-      [[0.36, -1.72], [0.56, -1.4], [0.94, -1.28], [1.3, -1.42], [0.98, -1.5], [0.68, -1.56]], // 大腿彎月
-      [[0.5, 2.8], [0.95, 2.62], [1.5, 2.3], [2.0, 1.85], [1.5, 2.1], [1.0, 2.42]] // 頭側挑染
+      [[0.545, 0.42], [0.7, -0.01], [1.03, -0.15], [1.45, -0.48], [1.3, -0.77], [0.77, -0.25], [0.53, -0.1]], // 腰側：往上的尖角，再往外側斜下
+      [[0.98, -1.8], [1.04, -1.42], [1.18, -1.31], [1.62, -1.39], [1.32, -1.48], [1.17, -1.62]] // 大腿：短彎勾
     ]) { x.beginPath(); pts.forEach(([a, y], i) => x[i ? 'lineTo' : 'moveTo'](...at(a, y))); x.closePath(); x.fill(); }
     return new THREE.CanvasTexture(c);
   })();
@@ -440,11 +438,11 @@ async function init() {
   const cheek = onHead(0.86, -0.27, 0); // 疤在角色的左臉：往內刻的 V 形凹槽
   {
     cheek.updateMatrix(); uScar.value.copy(cheek.matrix).invert();
-    const g = new THREE.PlaneGeometry(0.7, 0.7, 84, 84), q = g.attributes.position, col = [], deep = new THREE.Color(0x2c1028), edge = new THREE.Color(0xb07aa8), k = new THREE.Color();
+    const g = new THREE.PlaneGeometry(0.7, 0.7, 84, 84), q = g.attributes.position, col = [], deep = new THREE.Color(0x74426f), edge = new THREE.Color(0xb07aa8), k = new THREE.Color();
     for (let i = 0; i < q.count; i++) {
       const x = q.getX(i), y = q.getY(i), f = (u, w, L, D) => Math.max(0, 1 - Math.abs(u) / L - Math.abs(w) / D);
       const d = Math.max(f(x * 0.77 + y * 0.64, y * 0.77 - x * 0.64, 0.33, 0.09), f(x * 0.72 - y * 0.69, y * 0.72 + x * 0.69, 0.29, 0.086));
-      q.setZ(i, 0.03 - (x * x + y * y) * 0.62 - d * 0.19); k.lerpColors(edge, deep, smooth(clamp(d * 2.8))); if (d < 0.03) k.set(0x0c0d15); col.push(k.r, k.g, k.b);
+      q.setZ(i, 0.03 - (x * x + y * y) * 0.62 - d * 0.075); k.lerpColors(edge, deep, smooth(clamp(d * 1.8))); if (d < 0.03) k.set(0x0c0d15); col.push(k.r, k.g, k.b);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
     cheek.add(shadowed(g, carve(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), 0.05, 0.25)));
