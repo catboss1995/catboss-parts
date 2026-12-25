@@ -65,11 +65,38 @@ async function init() {
   rim.position.set(-7, -2, -5);
   scene.add(rim);
 
+  /* 手刻質感：表面切成一刀一刀的小平面，每刀深淺、角度略有不同，邊緣有磨亮的痕跡。
+     size = 刀痕大小，deep = 刀痕深淺 */
+  const CARVE = `
+    varying vec3 vCarve;
+    vec3 h3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+    vec4 chisel(vec3 p) { // xyz = 這一刀的亂數，w = 到刀痕交界的距離
+      vec3 b = floor(p - .5), id = vec3(0.); float d1 = 9., d2 = 9.;
+      for (int i = 0; i < 8; i++) {
+        vec3 g = b + vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1)), h = h3(g), q = g + .25 + h * .5 - p;
+        float d = dot(q, q); if (d < d1) { d2 = d1; d1 = d; id = h; } else if (d < d2) d2 = d;
+      }
+      return vec4(id, sqrt(d2) - sqrt(d1));
+    }`;
+  function carve(m, size, deep) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCarve;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvCarve = (position + position.yzx * .35) * vec3(1., .42, .75) * ${(1 / size).toFixed(3)};`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + CARVE)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec4 cut = chisel(vCarve); float seam = smoothstep(0., .1, cut.w), fine = chisel(vCarve * 5.3).x;
+          diffuseColor.rgb *= (.9 + cut.x * .18) * (.96 + fine * .08) * mix(1.12, 1., seam);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness + (cut.y - .5) * .22, .2, 1.);')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          normal = normalize(normal + (cut.xyz - .5) * ${deep.toFixed(2)} + (h3(floor(vCarve * 9.)) - .5) * .05);`);
+    };
+    m.customProgramCacheKey = () => 'carve' + size + '/' + deep;
+    return m;
+  }
   const mat = {
-    orange: new THREE.MeshStandardMaterial({ color: 0xa9623f, metalness: 0.25, roughness: 0.6 }),
-    brass: new THREE.MeshStandardMaterial({ color: 0xa58a60, metalness: 0.7, roughness: 0.5 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0x8d8a90, metalness: 0.7, roughness: 0.5 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x34313d, metalness: 0.4, roughness: 0.6 })
+    orange: carve(new THREE.MeshStandardMaterial({ color: 0xa5603f, metalness: 0.05, roughness: 0.75 }), 0.2, 0.42),
+    brass: carve(new THREE.MeshStandardMaterial({ color: 0xa08154, metalness: 0.35, roughness: 0.62 }), 0.2, 0.42),
+    steel: carve(new THREE.MeshStandardMaterial({ color: 0x89868d, metalness: 0.35, roughness: 0.62 }), 0.2, 0.42),
+    dark: carve(new THREE.MeshStandardMaterial({ color: 0x34313d, metalness: 0.2, roughness: 0.7 }), 0.2, 0.42)
   };
 
   /* ---------- 長角烏鴉（貓大的角色設定） ----------
@@ -78,7 +105,9 @@ async function init() {
   const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
   const uExplode = { value: 0 }, uTime = { value: 0 };
   const JET = 0x0d0f17, COAL = 0x141722, BLUE = 0x1a2338, WING = 0x1b2740, VIOLET = 0x4a2f86, PALE = 0xa9a6b8;
+  const MARK = 0x4d3590; // 身上花紋的紫
   const HEAD = v(0, 2.1, 0.35);
+  const TAIL = { at: v(0, -1.42, -1.12), d: v(0, -0.6, -0.8).normalize(), n: v(0, 0.8, -0.6).normalize() }; // 尾巴根部、方向、正面
 
   const blobs = [
     [HEAD, v(0.8, 0.78, 0.98)], [v(0, 1.45, 0.12), v(0.74, 0.95, 0.76)], [v(0, 0.95, 0.42), v(0.8, 0.8, 0.66)],
@@ -104,12 +133,12 @@ async function init() {
   }
   const axisZ = (y) => (y > 1.3 ? lerp(0.12, 0.33, clamp((y - 1.3) / 0.7)) : y > -0.2 ? lerp(0.02, 0.12, clamp((y + 0.2) / 1.5)) : lerp(-0.4, 0.02, clamp((y + 1.8) / 1.6)));
 
-  /* 羽毛貼圖：R = 明暗（羽枝、羽軸），A = 外形（圓尖端、邊緣幾道分岔） */
+  /* 羽毛貼圖：R = 明暗（羽枝、羽軸），A = 外形（尖端、邊緣幾道分岔） */
   const featherTex = (() => {
     const c = document.createElement('canvas'); c.width = 128; c.height = 256;
     const x = c.getContext('2d');
     x.beginPath(); x.moveTo(60, 256);
-    x.bezierCurveTo(14, 236, 2, 150, 8, 84); x.bezierCurveTo(14, 30, 44, 4, 64, 2); x.bezierCurveTo(84, 4, 114, 30, 120, 84); x.bezierCurveTo(126, 150, 114, 236, 68, 256);
+    x.bezierCurveTo(14, 236, 0, 160, 8, 104); x.bezierCurveTo(16, 56, 46, 24, 66, 0); x.bezierCurveTo(82, 26, 112, 58, 120, 108); x.bezierCurveTo(128, 162, 114, 236, 68, 256);
     x.closePath(); x.fillStyle = '#9a9a9a'; x.fill(); x.save(); x.clip();
     for (let i = 0; i < 230; i++) for (const s of [-1, 1]) { // 羽枝
       const y = 300 - i * 1.35, k = 90 + ((i * 73) % 97) + (i % 9 === 0 ? 50 : 0);
@@ -120,7 +149,7 @@ async function init() {
     x.fillStyle = g; x.fillRect(64, 0, 64, 256);
     x.fillStyle = '#d8d8d8'; x.beginPath(); x.moveTo(61.5, 256); x.lineTo(63.4, 12); x.lineTo(64.6, 12); x.lineTo(66.5, 256); x.fill();
     x.restore(); x.globalCompositeOperation = 'destination-out';
-    for (const [px, py, s, w] of [[8, 96, -1, 5], [120, 60, 1, 6], [118, 128, 1, 4], [22, 36, -1, 4], [98, 20, 1, 4]]) { // 分岔
+    for (const [px, py, s, w] of [[6, 118, -1, 4], [118, 92, 1, 4], [30, 54, -1, 3]]) { // 分岔
       x.beginPath(); x.moveTo(px + s * 14, py - w * 2.2); x.lineTo(px - s * 24, py + 30); x.lineTo(px + s * 14, py + w); x.fill();
     }
     const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
@@ -136,11 +165,11 @@ async function init() {
     return g;
   })();
   const feats = [];
-  function feather(at, flow, normal, len, wid, bend, col, tip = null, sway = 0.006) {
+  function feather(at, flow, normal, len, wid, bend, col, tip = null, sway = 0.006, mark = 0) {
     const y = flow.clone().normalize(), z = normal.clone().addScaledVector(y, -normal.dot(y)).normalize(), x = v().crossVectors(y, z);
     const m = new THREE.Matrix4().makeBasis(x.multiplyScalar(wid), y.multiplyScalar(len), z.multiplyScalar(len)).setPosition(at);
     const k = 0.85 + rnd() * 0.3, c = new THREE.Color(col).multiplyScalar(k);
-    feats.push({ m, col: c, tip: tip === null ? c : new THREE.Color(tip), bend, sway, r: [rnd(), rnd(), rnd()] });
+    feats.push({ m, col: c, tip: tip === null ? c : new THREE.Color(tip), bend, sway, mark, r: [rnd(), rnd(), rnd()] });
   }
   /* 羽毛生長方向：頭部從喙往後，身體往下往後 */
   const beakAt = v(0, 2.02, 1.35);
@@ -165,7 +194,7 @@ async function init() {
         const throat = clamp(1 - Math.abs(y - 1.05) / 0.75) * clamp(nn.z * 1.6); // 喉嚨的長鬚羽
         const len = lerp(0.62, 0.27, smooth(head)) + throat * 0.34 + rnd() * 0.06;
         const col = rnd() < 0.3 ? BLUE : rnd() < 0.5 ? COAL : JET;
-        feather(p, f.clone().addScaledVector(nn, 0.1 + throat * 0.16), nn, len, len * lerp(0.62, 0.36, throat), -0.1, col, y < 1.6 && rnd() < 0.05 ? 0x261c48 : null);
+        feather(p, f.clone().addScaledVector(nn, 0.1 + throat * 0.16), nn, len, len * lerp(0.62, 0.36, throat), -0.1, col, null, 0.006, 1);
       }
       y -= gap * 0.82;
     }
@@ -176,14 +205,13 @@ async function init() {
         feather(p.addScaledVector(n, lift * 0.42 - 0.02), D.clone().addScaledVector(C, fan).addScaledVector(n, 0.02), n, len, wid, -0.09, col, tip, 0.004);
       };
       for (let i = 0; i < 8; i++) wing(1.35 + i * 0.09, 0.62 - i * 0.15, 2.3 - i * 0.07, 0.42, 0.05 + i * 0.012, JET, -0.05 + i * 0.035); // 初級飛羽
-      for (let i = 0; i < 9; i++) wing(0.95 + i * 0.05, 0.72 - i * 0.16, 1.6, 0.42, 0.14 + i * 0.012, i % 3 ? COAL : WING, -0.02 + i * 0.02, i === 2 ? VIOLET : null); // 次級飛羽
+      for (let i = 0; i < 9; i++) wing(0.95 + i * 0.05, 0.72 - i * 0.16, 1.6, 0.42, 0.14 + i * 0.012, i % 3 ? COAL : WING, -0.02 + i * 0.02); // 次級飛羽
       for (let r = 0; r < 6; r++) for (let i = 0, n = 8 - (r === 0 ? 2 : 0); i < n; i++) { // 覆羽，越上面越小
         const len = 0.42 + r * 0.09;
         wing(0.02 + r * 0.19, (i / (n - 1) - 0.5) * (0.62 + r * 0.13) + 0.02, len, len * 0.72, 0.3 - r * 0.022, r > 3 ? WING : BLUE);
       }
-      // 頭側兩根招牌長羽，紫色羽尖
+      // 頭側一根招牌長羽，紫色羽尖
       feather(v(s * 0.55, 2.5, -0.1), v(s * 1, 0.35, -0.75), v(-s * 0.3, 1, 0.2), 1.7, 0.3, -0.24, JET, VIOLET, 0.05);
-      feather(v(s * 0.62, 2.32, -0.2), v(s * 0.9, -0.05, -0.85), v(0, 1, 0.1), 1.45, 0.3, -0.24, JET, VIOLET, 0.05);
       for (let i = 0; i < 4; i++) { // 白眉點
         const p = hitBody(HEAD, headDir(s * (0.36 + i * 0.05), 0.55 - i * 0.02)), n = bodyN(p);
         feather(p.addScaledVector(n, 0.04), v(s * 1, 0.1, -0.5), n, 0.2, 0.09, -0.08, PALE);
@@ -197,15 +225,42 @@ async function init() {
       const a = (i / 45) * Math.PI * 1.5 - Math.PI * 0.25, k = (i % 3) / 2, c = Math.cos(a), q = Math.sin(a);
       feather(v(c * (0.3 - k * 0.03), 2.03 + q * (0.33 - k * 0.03), 1.12 + k * 0.12), v(c * 0.05, q * 0.02 - 0.04, 1), v(c, q, 0.15), 0.34 + rnd() * 0.14, 0.09, -0.05, JET);
     }
-    for (let i = 0; i < 9; i++) { const k = (i - 4) / 4; feather(v(k * 0.4, -1.55 - Math.abs(k) * 0.05, -1.15 + Math.abs(k) * 0.12), v(k * 0.3, -0.85, -0.75), v(k * 0.4, 0.75, -0.85), 2.2 - Math.abs(k) * 0.3, 0.5, 0.06, i % 2 ? JET : COAL, i === 4 ? VIOLET : null, 0.012); }
+    // 尾巴：一片片尖羽排成扇形，中間最長
+    for (const [n, base, len, wid, lift] of [[9, 0.0, 2.75, 0.44, 0], [6, 0.05, 1.75, 0.42, 0.05]]) for (let i = -n; i <= n; i++) {
+      const k = i / n, a = k * 0.66, d = v().copy(TAIL.d).multiplyScalar(Math.cos(a)).add(v(Math.sin(a), 0, 0)), l = len - Math.pow(Math.abs(k), 1.4) * len * 0.42 + rnd() * 0.12;
+      feather(v(k * 0.34, 0, 0).add(TAIL.at).addScaledVector(TAIL.d, base).addScaledVector(TAIL.n, lift - Math.abs(k) * 0.09 + (i & 1) * 0.012), d, v().copy(TAIL.n).add(v(k * 0.35, 0, 0)), l, wid, -0.03, i % 3 ? JET : BLUE, i % 3 ? null : 0x241d48, 0.01);
+    }
+    feather(v().copy(TAIL.at).addScaledVector(TAIL.d, 1.6).addScaledVector(TAIL.n, 0.2), TAIL.d, TAIL.n, 1.3, 0.17, -0.03, MARK, MARK, 0.01); // 紫色羽板尾端的細羽
     for (let i = 0; i < 40; i++) { // 尾巴根部的覆羽
       const k = (i % 8) / 3.5 - 1, r = Math.floor(i / 8);
       feather(v(k * 0.55, -1.0 - r * 0.16, -1.36 + Math.abs(k) * 0.2 - r * 0.03), v(k * 0.25, -1, -0.5), v(k * 0.4, 0.5, -1), 0.8, 0.42, -0.04, i % 2 ? JET : COAL);
     }
   }
+  /* 身體花紋（依設定圖）：橫軸 = 離胸口正中的角度，縱軸 = 高度，左右對稱 */
+  const markTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const x = c.getContext('2d'), at = (a, y) => [(a / Math.PI) * 512, (1 - (y + 2.6) / 5.6) * 512];
+    x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#fff'; x.filter = 'blur(1.2px)';
+    for (const pts of [
+      [[1.35, 1.2], [0.98, 1.02], [0.66, 0.56], [0.5, -0.05], [0.76, 0.42], [1.04, 0.82], [1.38, 1.02]], // 胸口兩側
+      [[0.42, -0.2], [0.62, -0.6], [1.2, -0.64], [1.24, -0.92], [0.84, -0.84], [0.48, -0.88]], // 腰側閃電
+      [[0.36, -1.72], [0.56, -1.4], [0.94, -1.28], [1.3, -1.42], [0.98, -1.5], [0.68, -1.56]], // 大腿彎月
+      [[0.5, 2.8], [0.95, 2.62], [1.5, 2.3], [2.0, 1.85], [1.5, 2.1], [1.0, 2.42]] // 頭側挑染
+    ]) { x.beginPath(); pts.forEach(([a, y], i) => x[i ? 'lineTo' : 'moveTo'](...at(a, y))); x.closePath(); x.fill(); }
+    return new THREE.CanvasTexture(c);
+  })();
+  const uScar = { value: new THREE.Matrix4() }, uMarkTex = { value: markTex }, uMark = { value: new THREE.Color(MARK) };
+  /* 臉頰的疤：兩道交叉的刀口，刀口裡的羽毛挖掉，露出底下的凹槽 */
+  const SCAR = `
+    uniform mat4 uScar; varying vec3 vRest;
+    bool inScar(vec3 p) {
+      vec3 q = (uScar * vec4(p, 1.)).xyz; if (abs(q.z) > .35) return false;
+      vec2 a = vec2(q.x * .77 + q.y * .64, q.y * .77 - q.x * .64), b = vec2(q.x * .72 - q.y * .69, q.y * .72 + q.x * .69);
+      return abs(a.x) / .32 + abs(a.y) / .078 < 1. || abs(b.x) / .28 + abs(b.y) / .074 < 1.;
+    }`;
   const FEATHER_VERT = `
-    attribute vec2 aFt; attribute vec3 aCol, aTip, aRnd; attribute vec2 aBend;
-    uniform float uExplode, uTime; varying vec2 vFt; varying vec3 vCol, vTip;
+    attribute vec2 aFt; attribute vec3 aCol, aTip, aRnd, aBend;
+    uniform float uExplode, uTime; varying vec2 vFt; varying vec3 vCol, vTip, vRest, vRoot; varying float vMark;
     vec3 spin(vec3 q, vec3 k, float t) { return q * cos(t) + cross(k, q) * sin(t) + k * dot(k, q) * (1.0 - cos(t)); }
     float fe() { float e = clamp(uExplode * 1.5 - aRnd.z * 0.5, 0.0, 1.0); return e * e * (3.0 - 2.0 * e); }
     vec3 fk() { return normalize(aRnd - 0.5 + vec3(0.001)); }
@@ -219,29 +274,45 @@ async function init() {
   const uFeather = { value: featherTex };
   const featherPatch = (sh) => {
     sh.uniforms.uExplode = uExplode; sh.uniforms.uTime = uTime; sh.uniforms.uFeather = uFeather;
+    sh.uniforms.uScar = uScar; sh.uniforms.uMarkTex = uMarkTex; sh.uniforms.uMark = uMark;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + FEATHER_VERT)
       .replace('#include <defaultnormal_vertex>', `vec3 fs = vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz));
         vec3 transformedNormal = normalMatrix * spin(normalize(mat3(instanceMatrix) * (objectNormal / fs)), fk(), fa());`)
-      .replace('#include <project_vertex>', `vFt = aFt; vCol = aCol; vTip = aTip;
+      .replace('#include <project_vertex>', `vFt = aFt; vCol = aCol; vTip = aTip; vMark = aBend.z;
+        vRoot = instanceMatrix[3].xyz; vRest = mat3(instanceMatrix) * transformed + vRoot;
         vec3 fq = fpos(transformed);
         vec4 mvPosition = modelViewMatrix * vec4(fq, 1.0);
         gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = modelMatrix * vec4(fq, 1.0);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uFeather; varying vec2 vFt; varying vec3 vCol, vTip;')
-      .replace('#include <alphatest_fragment>', 'if (texture2D(uFeather, vec2(vFt.y * 0.5 + 0.5, vFt.x)).a < 0.5) discard;');
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uFeather, uMarkTex; uniform vec3 uMark; varying vec2 vFt; varying vec3 vCol, vTip, vRoot; varying float vMark;' + SCAR)
+      .replace('#include <alphatest_fragment>', 'if (texture2D(uFeather, vec2(vFt.y * 0.5 + 0.5, vFt.x)).a < 0.5 || (vMark > 0.5 && inScar(vRest))) discard;');
   };
-  const featherMat = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, side: THREE.DoubleSide });
+  const featherMat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide });
   featherMat.onBeforeCompile = (sh) => {
     featherPatch(sh);
     // 根部壓暗（被上一片蓋住的陰影）；斜看時泛藍紫光澤，像真的烏鴉羽
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <color_fragment>', `
         float fl = texture2D(uFeather, vec2(vFt.y * 0.5 + 0.5, vFt.x)).r;
-        vec3 fc = mix(vCol, vTip, smoothstep(0.5, 0.95, vFt.x)) * (0.45 + fl * 0.95);
+        vec3 fc = mix(vCol, vTip, smoothstep(0.5, 0.95, vFt.x)) * (0.4 + fl * 1.05);
+        // 花紋：取羽根和目前位置的中間，邊緣會順著羽毛參差
+        vec3 mp = mix(vRoot, vRest, 0.86);
+        float mk = texture2D(uMarkTex, vec2(atan(abs(mp.x), mp.z) / 3.14159, (mp.y + 2.6) / 5.6)).r * vMark;
+        fc = mix(fc, uMark * (0.35 + fl * 0.9), smoothstep(0.35, 0.65, mk));
+        float worn = smoothstep(0.5, 0.95, abs(vFt.y)) * smoothstep(0.35, 0.8, vFt.x) + smoothstep(0.82, 1.0, vFt.x); // 刀口邊緣磨白
+        fc = mix(fc, fc * 1.9 + 0.012, min(worn, 1.0) * 0.6);
         diffuseColor.rgb = fc * mix(0.25, 1.0, smoothstep(0.1, 0.7, vFt.x));`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness + (0.6 - fl) * 0.35;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness + (0.6 - fl) * 0.3, 0.3, 1.0);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { // 羽枝刻痕
+          vec2 fu = vec2(vFt.y * 0.5 + 0.5, vFt.x); float h0 = fl * 0.03;
+          float hx = texture2D(uFeather, fu + dFdx(fu)).r * 0.03 - h0, hy = texture2D(uFeather, fu + dFdy(fu)).r * 0.03 - h0;
+          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1); vec3 g = sign(det) * (hx * r1 + hy * r2);
+          normal = normalize(abs(det) * normal - g);
+        }`)
       .replace('#include <opaque_fragment>', `
         float fr = pow(1.0 - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 2.2);
         outgoingLight *= vec3(0.64, 0.70, 0.80); // 反光偏冷，不要灰褐
@@ -251,7 +322,7 @@ async function init() {
   const plumage = new THREE.InstancedMesh(featherGeo, featherMat, feats.length);
   feats.forEach((f, i) => plumage.setMatrixAt(i, f.m));
   const inst = (name, size, get) => featherGeo.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(feats.flatMap(get)), size));
-  inst('aCol', 3, (f) => f.col.toArray()); inst('aTip', 3, (f) => f.tip.toArray()); inst('aRnd', 3, (f) => f.r); inst('aBend', 2, (f) => [f.bend, f.sway]);
+  inst('aCol', 3, (f) => f.col.toArray()); inst('aTip', 3, (f) => f.tip.toArray()); inst('aRnd', 3, (f) => f.r); inst('aBend', 3, (f) => [f.bend, f.sway, f.mark]);
   plumage.frustumCulled = false; plumage.castShadow = plumage.receiveShadow = true;
   plumage.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   plumage.customDepthMaterial.onBeforeCompile = featherPatch;
@@ -264,7 +335,7 @@ async function init() {
       if (Math.abs(d.x) > 0.9) X.set(0, 0, 1);
       const sx = X.clone().addScaledVector(d, -X.dot(d)).normalize(), up = v().crossVectors(d, sx), [rx, ry] = rad(t);
       for (let k = 0; k <= sides; k++) {
-        const a = (k / sides) * Math.PI * 2, [x, y] = prof(Math.cos(a), Math.sin(a));
+        const a = (k / sides) * Math.PI * 2, [x, y] = prof(Math.cos(a), Math.sin(a), t);
         pos.push(c.x + sx.x * x * rx + up.x * y * ry, c.y + sx.y * x * rx + up.y * y * ry, c.z + sx.z * x * rx + up.z * y * ry);
         if (i < seg && k < sides) { const q = i * (sides + 1) + k, w = q + sides + 1; idx.push(q, q + 1, w, q + 1, w + 1, w); }
       }
@@ -274,19 +345,21 @@ async function init() {
     return g;
   }
   const shadowed = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; return o; };
-  const beakMat = new THREE.MeshPhysicalMaterial({ color: 0x141822, roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  const beakMat = carve(new THREE.MeshStandardMaterial({ color: 0x1b1d29, roughness: 0.55, side: THREE.DoubleSide }), 0.17, 0.3);
+  /* 上喙邊緣的勾牙：前緣斜、後緣陡 */
+  const fang = (t) => (t < 0.42 || t > 0.62 ? 0 : t < 0.49 ? (t - 0.42) / 0.07 : (0.62 - t) / 0.13);
   const taper = (t) => Math.pow(Math.max(0, 1 - Math.pow(t, 2.1)), 0.7);
   const beak = shadowed(sweep([v(0, 2.02, 0.9), v(0, 2.1, 1.4), v(0, 2.09, 1.95), v(0, 1.99, 2.4), v(0, 1.76, 2.68)],
-    (t) => [0.255 * taper(t), 0.3 * taper(t)], (c, s) => (s > 0 ? [c * (1 - s * 0.25), Math.pow(s, 0.9)] : [c, s * 0.12])), beakMat);
+    (t) => [0.255 * taper(t), 0.3 * taper(t)], (c, s, t) => (s > 0 ? [c * (1 - s * 0.25), Math.pow(s, 0.9)] : [c, s * 0.12 - fang(t) * 0.62 * smooth(clamp((Math.abs(c) - 0.72) / 0.24))]), 130, 72), beakMat);
   const jaw = new THREE.Group();
   jaw.position.set(0, 1.99, 1.1);
   jaw.add(shadowed(sweep([v(0, 0, -0.2), v(0, 0.02, 0.4), v(0, 0.0, 0.85), v(0, -0.04, 1.3)], (t) => [0.23 * taper(t), 0.17 * taper(t)], (c, s) => (s < 0 ? [c, s] : [c, s * 0.1])), beakMat));
-  const hornMat = new THREE.MeshStandardMaterial({ color: 0x5d3c3a, roughness: 0.6 });
+  const hornMat = carve(new THREE.MeshStandardMaterial({ color: 0x553632, roughness: 0.8 }), 0.15, 0.4);
   const horns = [-1, 1].map((s) => shadowed(sweep([v(s * 0.36, 2.6, 0.4), v(s * 0.5, 2.98, 0.4), v(s * 0.62, 3.34, 0.3), v(s * 0.63, 3.7, 0.14), v(s * 0.53, 4.05, 0.02)], (t) => {
-    const saw = 1 + 0.14 * Math.pow(1 - ((t * 8) % 1), 1.5) * (1 - t), r = 0.19 * Math.pow(1 - t, 0.72) * saw; return [r, r];
+    const saw = 1 + 0.24 * Math.pow(1 - ((t * 6) % 1), 1.3) * (1 - t), r = 0.19 * Math.pow(1 - t, 0.72) * saw; return [r, r];
   }, undefined, 96, 24), hornMat));
   // 腳：跗骨有橫紋，三趾向前一趾向後，彎爪；站在一顆大齒輪上
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x1c1e27, roughness: 0.55 });
+  const legMat = carve(new THREE.MeshStandardMaterial({ color: 0x22242e, roughness: 0.7 }), 0.09, 0.4);
   const FLOOR = -3.42;
   const legs = [-1, 1].map((s) => {
     const g = new THREE.Group(), ax = s * 0.62, az = 0.05;
@@ -310,7 +383,13 @@ async function init() {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x07080d, roughness: 0.95, side: THREE.DoubleSide }));
+    const m = new THREE.MeshStandardMaterial({ color: 0x07080d, roughness: 0.95, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => { // 疤的位置同樣挖空
+      sh.uniforms.uScar = uScar;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + SCAR).replace('#include <alphatest_fragment>', 'if (inScar(vRest)) discard;');
+    };
+    return new THREE.Mesh(g, m);
   })();
 
   const crow = new THREE.Group();
@@ -347,19 +426,52 @@ async function init() {
   const eyeMat = new THREE.MeshPhysicalMaterial({ map: irisTex, emissive: 0xffffff, emissiveMap: irisTex, emissiveIntensity: 0.3, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
   const black = new THREE.MeshPhysicalMaterial({ color: 0x050508, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
   const lidMat = new THREE.MeshStandardMaterial({ color: 0x0c0d14, roughness: 0.7 });
-  const scarMat = new THREE.MeshStandardMaterial({ color: 0x7a4470, roughness: 0.7 });
   const eyes = [-1, 1].map((s) => {
     const g = onHead(s * EYE.x, EYE.y, -0.03);
     add(g, ball, lidMat, [0, 0, 0], [0.255, 0.235, 0.12]);
     add(g, irisGeo, eyeMat, [0, 0, 0.03], [0.19, 0.19, 0.13]);
     const pupil = add(g, ball, black, [0, 0, 0.13], [0.052, 0.125, 0.035]);
     add(g, dome, lidMat, [0, 0.085, 0.02], [0.27, 0.17, 0.19], [-0.05, 0, s * 0.3]); // 眉骨往中間壓，有點兇
-    g.userData = { pupil, home: g.position.clone() };
+    const socket = new THREE.Group(), lid = new THREE.Mesh(dome, lidMat); // 眼皮：半球往前轉下來蓋住眼睛
+    socket.position.z = 0.03; socket.scale.set(0.205, 0.205, 0.155); socket.add(lid); g.add(socket);
+    g.userData = { pupil, lid, home: g.position.clone() };
     return g;
   });
-  const cheek = onHead(0.72, -0.3, 0.1); // X 疤在角色的左臉
-  for (const r of [0.7, -0.7]) add(cheek, ball, scarMat, [0, 0, 0], [0.018, 0.17, 0.018], [0, 0, r]);
-  const tongue = add(jaw, ball, new THREE.MeshStandardMaterial({ color: 0x6d4470, roughness: 0.6 }), [0, 0.02, 0.45], [0.11, 0.03, 0.5]);
+  const cheek = onHead(0.86, -0.27, 0); // 疤在角色的左臉：往內刻的 V 形凹槽
+  {
+    cheek.updateMatrix(); uScar.value.copy(cheek.matrix).invert();
+    const g = new THREE.PlaneGeometry(0.7, 0.7, 84, 84), q = g.attributes.position, col = [], deep = new THREE.Color(0x2c1028), edge = new THREE.Color(0xb07aa8), k = new THREE.Color();
+    for (let i = 0; i < q.count; i++) {
+      const x = q.getX(i), y = q.getY(i), f = (u, w, L, D) => Math.max(0, 1 - Math.abs(u) / L - Math.abs(w) / D);
+      const d = Math.max(f(x * 0.77 + y * 0.64, y * 0.77 - x * 0.64, 0.33, 0.09), f(x * 0.72 - y * 0.69, y * 0.72 + x * 0.69, 0.29, 0.086));
+      q.setZ(i, 0.03 - (x * x + y * y) * 0.62 - d * 0.19); k.lerpColors(edge, deep, smooth(clamp(d * 2.8))); if (d < 0.03) k.set(0x0c0d15); col.push(k.r, k.g, k.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    cheek.add(shadowed(g, carve(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), 0.05, 0.25)));
+  }
+  // 尾巴中間一節一節的紫色羽板，越往尾端越小
+  const plateMat = carve(new THREE.MeshStandardMaterial({ color: 0x4c3190, roughness: 0.75 }), 0.11, 0.35);
+  for (let i = 0; i < 9; i++) {
+    const w = 0.6 * (1 - i * 0.088), l = 0.34 * (1 - i * 0.04), sh = new THREE.Shape();
+    [[-w / 2, 0], [w / 2, 0], [w * 0.44, l * 0.7], [w * 0.2, l * 0.86], [0, l], [-w * 0.2, l * 0.86], [-w * 0.44, l * 0.7]].forEach(([a, b], j) => sh[j ? 'lineTo' : 'moveTo'](a, b));
+    sh.closePath();
+    const o = shadowed(new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.02, bevelSegments: 1 }), plateMat);
+    o.matrixAutoUpdate = false;
+    const y = v().copy(TAIL.d).addScaledVector(TAIL.n, 0.13).normalize(), x = v(-1, 0, 0), z = v().crossVectors(x, y);
+    o.matrix.makeBasis(x, y, z).setPosition(v().copy(TAIL.at).addScaledVector(TAIL.d, 0.02 + i * 0.205).addScaledVector(TAIL.n, 0.25 - i * 0.006));
+    face.add(o);
+  }
+  const tongue = (() => { // 分岔的長舌頭
+    const sh = new THREE.Shape();
+    [[-0.09, -0.3], [0.09, -0.3], [0.1, 0.3], [0.08, 0.62], [0.065, 0.86], [0.022, 0.72], [0, 0.66], [-0.022, 0.72], [-0.065, 0.86], [-0.08, 0.62], [-0.1, 0.3]].forEach(([a, b], j) => sh[j ? 'lineTo' : 'moveTo'](a, b));
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2 });
+    g.rotateX(Math.PI / 2); // 平放，朝喙尖
+    const q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) { const z = q.getZ(i), x = q.getX(i); q.setY(i, q.getY(i) + 0.06 + 0.07 * Math.sin(clamp(z / 0.9) * Math.PI) + Math.abs(x) * 0.25 * clamp(1 - z)); }
+    g.computeVertexNormals();
+    const o = shadowed(g, new THREE.MeshStandardMaterial({ color: 0x9a5f9c, roughness: 0.6, side: THREE.DoubleSide })); jaw.add(o); return o;
+  })();
 
   /* ---------- 齒輪環：頭部內部與隧道 ---------- */
   function ringGear(rIn, teeth, depth, material) {
@@ -613,10 +725,10 @@ async function init() {
     key.target.position.copy(crow.position);
     key.position.set(crow.position.x - 4.5, crow.position.y + 8, 10);
     eyes.forEach((g, i) => {
-      const s = i ? 1 : -1, blink = (t % 4.6) < 0.14 ? 0.08 : 1;
+      const s = i ? 1 : -1, bt = t % 4.6, blink = bt < 0.08 ? bt / 0.08 : bt < 0.12 ? 1 : clamp(1 - (bt - 0.12) / 0.16);
       g.position.copy(g.userData.home).multiplyScalar(1 + boom * 1.6);
       g.position.x += s * boom * 3.5;
-      g.scale.y = blink;
+      g.userData.lid.rotation.x = lerp(-1.1, 1.25, smooth(blink));
       g.userData.pupil.position.x = mouse.cx * 0.05;
       g.userData.pupil.position.y = -mouse.cy * 0.03;
     });

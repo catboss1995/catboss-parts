@@ -1,73 +1,141 @@
-"""把「No Money, No Commission!」的分層圖轉成網頁動畫用的檔案（需要 Pillow）。
+"""把「No Money, No Commission!」的分層圖切成動畫零件（需要 Pillow）。
+做法和 Live2D 的素材準備一樣：每個會動的部位各自一張圖，被前面零件蓋住的地方先往內補畫。
 用法：python scripts/nomoney-layers.py 圖層資料夾 舊版原圖.jpg
-圖層資料夾放整張畫布大小（5245×3202）的透明 PNG，檔名是 .clip 裡的圖層編號，見 LAYERS。"""
-import sys
+圖層資料夾放整張畫布大小（5245×3202）的透明 PNG，檔名是 .clip 裡的圖層編號。座標都是 1600×977。"""
+import json, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 src, old = sys.argv[1], sys.argv[2]
-CW, CH, W, H, TW, TH = 5245, 3202, 1600, 977, 400, 244
-K = CW / W
+W, H = 1600, 977
 OUT = 'assets/art/nomoney-'
-load = lambda i: Image.open(f'{src}/{i}.png').convert('RGBA')
 small = lambda im: im.convert('RGBa').resize((W, H), Image.LANCZOS).convert('RGBA')
-def poly(size, pts, blur, k=1):
-    m = Image.new('L', size); ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in pts], fill=255)
-    return m.filter(ImageFilter.GaussianBlur(blur))
+load = lambda i: small(Image.open(f'{src}/{i}.png').convert('RGBA'))
 
-# 背景被人物擋住的洞：由粗到細往內補色
-bg = Image.new('RGBA', (W, H))
-bg.paste((40, 86, 48, 255), mask=poly((W, H), [(520, 560), (840, 588), (1020, 612), (1010, 700), (900, 790), (440, 690)], 3))  # 手底下的桌面
-bg.alpha_composite(small(load(82))); bg = bg.convert('RGBa')
-levels = [bg]
-while min(levels[-1].size) > 2:
-    levels.append(levels[-1].resize((max(1, levels[-1].width // 2), max(1, levels[-1].height // 2)), Image.BOX))
-acc = levels[-1].convert('RGBA')
-for lv in reversed(levels[:-1]):
-    base = acc.resize(lv.size, Image.BICUBIC); base.putalpha(255); base.alpha_composite(lv.convert('RGBA')); acc = base
-acc.convert('RGB').save(OUT + 'bg.webp', quality=82, method=6)
-done = [acc]
+def poly(pts, soft=0):
+    m = Image.new('L', (W * 2, H * 2)); ImageDraw.Draw(m).polygon([(x * 2, y * 2) for x, y in pts], fill=255)
+    m = m.resize((W, H), Image.BOX)
+    return m.filter(ImageFilter.GaussianBlur(soft)) if soft else m
 
-LAYERS = {'blue': 91, 'white': 95, 'bear': 93, 'crow': 84, 'front': 81}
-for name, i in LAYERS.items():
-    im = small(load(i)); im.save(OUT + name + '.webp', quality=84, method=6); done.append(im)
+def spread(im):
+    """把顏色補進透明的地方，越靠近邊界越像旁邊的顏色；回傳不透明圖"""
+    pre = im.convert('RGBa'); mean = im.convert('RGBa').resize((1, 1), Image.BOX).convert('RGBA'); mean.putalpha(255)
+    acc = mean.resize((W, H))
+    for r in (120, 60, 30, 15, 7, 3):
+        lv = pre.filter(ImageFilter.GaussianBlur(r)).convert('RGBA')
+        lv.putalpha(lv.getchannel('A').point(lambda v: min(255, max(0, v - 4) * 9))); acc.alpha_composite(lv)
+    acc.alpha_composite(im); return acc
 
-# 下喙：沿嘴線切下來，左邊漸淡接回臉頰（座標是 5245×3202 畫布）
-jaw = load(84)
-pts = [(1430, 1100), (1520, 1130), (1600, 1155), (1700, 1182), (1800, 1208), (1900, 1248), (1916, 1254), (1840, 1256), (1740, 1250), (1665, 1240), (1640, 1214), (1600, 1196), (1500, 1190), (1420, 1194), (1360, 1186), (1320, 1160), (1355, 1112)]
-m = poly((CW, CH), pts, 2)
-fade = Image.new('L', (CW, 1)); fade.putdata([max(0, min(255, int((x - 1335) / 110 * 255))) for x in range(CW)])
-jaw.putalpha(ImageChops.multiply(ImageChops.multiply(jaw.getchannel('A'), m), fade.resize((CW, CH))))
-small(jaw).save(OUT + 'jaw.webp', quality=90, method=6)
+def under(im, front, n):
+    """零件往前方零件底下延伸 n 像素"""
+    a = im.getchannel('A')
+    grow = a.filter(ImageFilter.GaussianBlur(n / 2)).point(lambda v: min(255, max(0, v - 6) * 14))
+    out = spread(im); out.putalpha(ImageChops.lighter(a, ImageChops.multiply(grow, front))); return out
 
-# 手寫字 + 簽名（簽名在 .clip 裡是向量圖層，從舊版原圖取亮度當透明度）
-text = load(36); text.alpha_composite(load(35)); text = small(text)
-sg = Image.open(old).convert('L').crop((0, 1150, 141, 1221))  # 只取 CatBoss，不含年份
+L = {'white': load(95), 'blue': load(91), 'bear': load(93), 'crow': load(84), 'front': load(81)}
+text = small(Image.alpha_composite(Image.open(f'{src}/36.png').convert('RGBA'), Image.open(f'{src}/35.png').convert('RGBA')))
+sg = Image.open(old).convert('L').crop((0, 1150, 141, 1221))  # 簽名在 .clip 裡是向量圖層，從舊版原圖取；只取 CatBoss
 a = ImageChops.subtract(sg, sg.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(6))).point(lambda v: min(200, max(0, v - 10) * 4))
 sign = Image.new('RGBA', sg.size, (222, 214, 220, 255)); sign.putalpha(a)
-sign = sign.resize((round(141 * .8), round(71 * .8)), Image.LANCZOS)
-text.alpha_composite(sign, (0, H - sign.height))
-text.save(OUT + 'text.webp', quality=88, method=6); done.append(text)
+sign = sign.resize((round(141 * .8), round(71 * .8)), Image.LANCZOS); text.alpha_composite(sign, (0, H - sign.height)); L['text'] = text
 
-flat = Image.new('RGBA', (W, H))
-for im in done: flat.alpha_composite(im)
-flat.convert('RGB').save('assets/art/no-money.webp', quality=84, method=6)  # 靜態備用圖
-
-PARTS = [  # (多邊形, 柔邊)，1600×977 座標，順序要和 assets/nomoney.js 的 PARTS 相同
-    ([(40, -40), (700, -40), (700, 160), (660, 200), (660, 405), (560, 405), (450, 372), (400, 338), (335, 345), (270, 318), (110, 330), (40, 180)], 11),  # 0 頭
-    ([(650, 480), (790, 460), (870, 560), (990, 690), (990, 800), (700, 770), (620, 740), (600, 620)], 30),  # 1 雙手
-    ([(55, 15), (235, 15), (240, 100), (215, 185), (55, 185)], 9),  # 2 左邊銅錢毛球
-    ([(562, 40), (690, 40), (690, 145), (575, 115)], 7),  # 3 右邊銅錢毛球
-    ([(278, 338), (326, 338), (326, 425), (268, 425)], 6),  # 4 辮子
-    ([(975, 185), (1225, 195), (1235, 335), (1165, 385), (1115, 480), (980, 455), (980, 330)], 10),  # 5 手牌
-    ([(930, 540), (1255, 540), (1255, 790), (1010, 790), (930, 640)], 12),  # 6 紅包
-    ([(1150, 410), (1345, 410), (1345, 545), (1290, 575), (1150, 545)], 12),  # 7 信用卡
-    ([(1270, 200), (1640, 200), (1640, 690), (1480, 700), (1270, 670)], 24),  # 8 藍狼的頭
-    ([(120, 780), (343, 780), (343, 990), (120, 990)], 3),  # 9 No
-    ([(343, 780), (838, 780), (838, 990), (343, 990)], 3),  # 10 Money,
-    ([(838, 780), (1036, 780), (1036, 990), (838, 990)], 3),  # 11 No
-    ([(1036, 780), (1540, 780), (1540, 990), (1036, 990)], 3),  # 12 Commission!
+ALL = [(-5, -5), (W + 5, -5), (W + 5, H + 5), (-5, H + 5)]
+rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+PARTS = [  # 由後往前：名稱、圖層、輪廓、柔邊、往前方零件底下延伸多少
+    ('whiteBody', 'white', ALL, 0, 34),
+    ('whiteHead', 'white', [(1345, -5), (1605, -5), (1605, 206), (1560, 216), (1500, 227), (1440, 242), (1420, 249), (1375, 249), (1355, 237), (1342, 224), (1326, 217), (1316, 190), (1340, 152), (1338, 118), (1312, 128), (1312, 108), (1341, 70)], 0, 20),
+    ('blueHead', 'blue', [(1260, 200), (1605, 200), (1605, 700), (1580, 705), (1540, 718), (1512, 736), (1500, 725), (1470, 662), (1260, 660)], 0, 40),
+    ('blueEar', 'blue', [(1378, 262), (1396, 262), (1414, 290), (1434, 345), (1446, 365), (1462, 392), (1455, 415), (1425, 420), (1402, 410), (1398, 380), (1386, 350), (1379, 300)], 5, 14),
+    ('blueBangs', 'blue', [(1312, 414), (1340, 388), (1372, 372), (1391, 366), (1393, 400), (1396, 430), (1380, 440), (1370, 456), (1350, 487), (1340, 490), (1344, 456), (1322, 466), (1320, 420)], 0, 14),
+    ('blueBody', 'blue', [(1160, 690), (1420, 690), (1460, 770), (1512, 735), (1540, 718), (1580, 705), (1605, 699), (1605, 985), (1000, 985), (1000, 690)], 0, 20),
+    ('bearBody', 'bear', ALL, 0, 60),
+    ('scarf', 'bear', [(862, 62), (885, 52), (912, 50), (938, 85), (944, 102), (935, 140), (922, 180), (915, 215), (912, 250), (909, 280), (893, 276), (868, 260), (848, 246), (830, 230), (811, 210), (822, 190), (835, 150), (850, 105), (856, 80)], 1.5, 10),
+    ('card1', 'bear', [(972, 192), (1010, 193), (1050, 203), (1086, 211), (1078, 240), (1068, 280), (1058, 312), (1030, 318), (1003, 332), (1000, 290), (995, 240)], 0, 34),
+    ('card2', 'bear', [(1086, 211), (1130, 221), (1173, 248), (1150, 280), (1125, 310), (1118, 331), (1090, 325), (1058, 312), (1068, 280), (1078, 240)], 0, 34),
+    ('card3', 'bear', [(1174, 250), (1195, 284), (1215, 318), (1208, 337), (1165, 362), (1140, 352), (1118, 331), (1125, 310), (1150, 280)], 0, 34),
+    ('bearHand', 'bear', [(997, 335), (1010, 325), (1030, 317), (1050, 315), (1085, 322), (1118, 334), (1150, 352), (1172, 357), (1174, 368), (1152, 379), (1120, 373), (1112, 376), (1123, 400), (1123, 425), (1108, 450), (1085, 474), (1065, 469), (1050, 451), (1020, 453), (979, 465), (979, 440), (985, 400), (990, 365)], 0, 20),
+    ('giveHand', 'bear', [(1072, 570), (1095, 553), (1130, 542), (1165, 539), (1201, 552), (1216, 584), (1262, 640), (1262, 652), (1235, 647), (1180, 702), (1192, 722), (1165, 742), (1118, 758), (1095, 750), (1075, 720), (1060, 710), (1033, 706), (1028, 692), (1008, 676), (1003, 648), (1040, 600)], 0, 70),
+    ('envelope', 'bear', [(959, 624), (975, 600), (1005, 580), (1040, 559), (1049, 557), (1110, 575), (1170, 591), (1215, 606), (1234, 618), (1222, 645), (1207, 680), (1184, 706), (1140, 695), (1100, 682), (1050, 662), (1005, 646), (960, 629)], 0, 10),
+    ('card', 'white', [(1194, 425), (1218, 433), (1245, 452), (1275, 473), (1290, 478), (1285, 520), (1262, 538), (1250, 537), (1205, 513), (1190, 499), (1170, 489), (1172, 478), (1180, 452)], 0, 26),
+    ('paw', 'white', [(1240, 455), (1272, 436), (1285, 425), (1300, 417), (1318, 420), (1326, 440), (1325, 465), (1340, 470), (1376, 458), (1368, 504), (1310, 514), (1290, 520), (1286, 535), (1275, 546), (1258, 536), (1254, 524), (1265, 510), (1250, 509), (1236, 499), (1245, 488), (1274, 474), (1262, 462)], 0, 14),
+    ('fur', 'blue', [(1270, 503), (1298, 503), (1291, 520), (1286, 532), (1282, 548), (1270, 545)], 0, 0),
+    ('halo', 'crow', rect(100, -5, 720, 447), 0, 60),
+    ('hairBack', 'crow', [(163, 244), (200, 237), (230, 224), (244, 212), (260, 211), (310, 207), (355, 198), (367, 205), (367, 215), (350, 232), (320, 252), (305, 270), (300, 300), (305, 340), (130, 342), (132, 330), (150, 300), (119, 307), (120, 300), (160, 270), (200, 259), (200, 254), (163, 250)], 0, 30),
+    ('coinTop', 'crow', [(175, 45), (184, 32), (200, 28), (220, 32), (234, 44), (233, 68), (222, 75), (232, 90), (250, 104), (262, 106), (292, 97), (292, 112), (245, 113), (220, 94), (208, 75), (190, 69), (177, 60)], 0, 14),
+    ('pomLeft', 'crow', [(66, 105), (100, 95), (133, 95), (150, 120), (190, 136), (206, 134), (213, 147), (190, 159), (176, 163), (158, 180), (130, 170), (88, 160), (76, 135)], 0, 50),
+    ('coinLeft', 'crow', [(130, 96), (145, 82), (165, 77), (190, 81), (203, 92), (207, 105), (206, 114), (242, 113), (270, 109), (302, 97), (302, 124), (240, 135), (206, 139), (185, 138), (160, 134), (140, 123), (130, 110)], 0, 14),
+    ('pomRight', 'crow', [(620, 60), (640, 65), (660, 77), (676, 89), (680, 98), (662, 109), (646, 121), (631, 140), (618, 126), (595, 119), (572, 105), (600, 94)], 0, 40),
+    ('coinRight', 'crow', [(566, 64), (580, 53), (600, 50), (620, 55), (630, 68), (629, 84), (615, 96), (602, 99), (596, 107), (555, 109), (545, 98), (575, 92), (567, 80)], 0, 14),
+    ('old', 'crow', [(446, 322), (470, 318), (500, 336), (560, 368), (552, 372), (500, 357.5), (455, 341.5), (446, 336)], 0, 0),  # 原本畫好的嘴裡，改用下面分開的口腔和舌頭
+    ('jaw', 'crow', [(405, 330), (440, 338), (455, 343), (480, 352), (500, 358), (520, 362), (540, 366), (553, 370), (568, 375), (586, 379), (565, 383), (530, 382), (487, 380), (462, 370), (440, 365), (405, 362)], 0, 34),
+    ('head', 'crow', [(316, -5), (527, -5), (546, 60), (556, 90), (585, 118), (613, 134), (629, 165), (650, 200), (655, 300), (648, 330), (630, 360), (627, 401), (612, 397), (598, 384), (585, 379), (568, 374), (548, 367), (530, 360), (518, 353), (505, 345), (494, 338), (487, 336), (480, 338), (474, 341), (468, 331), (465, 325), (456, 325), (450, 332), (448, 339), (438, 341), (430, 350), (424, 364), (405, 364), (405, 395), (330, 395), (326, 345), (303, 337), (297, 300), (304, 270), (318, 250), (340, 238), (352, 228), (364, 212), (355, 200), (310, 207), (257, 212), (242, 206), (243, 190), (261, 180), (260, 138), (285, 125), (287, 105), (299, 75), (317, 45)], 0, 40),
+    ('armFar', 'crow', [(560, 440), (600, 440), (668, 461), (700, 465), (725, 469), (750, 476), (768, 486), (782, 500), (801, 517), (821, 540), (843, 572), (848, 600), (853, 620), (857, 639), (885, 639), (905, 647), (920, 657), (937, 674), (920, 671), (905, 672), (893, 680), (880, 689), (858, 692), (848, 700), (800, 675), (785, 660), (783, 655), (755, 645), (738, 626), (726, 612), (722, 601), (712, 603), (690, 598), (656, 585), (640, 576), (560, 560)], 0, 40),
+    ('armNear', 'crow', [(470, 600), (600, 597), (660, 607), (690, 613), (700, 609), (716, 612), (731, 616), (736, 628), (746, 641), (770, 647), (784, 656), (800, 670), (850, 700), (870, 690), (890, 692), (915, 705), (950, 714), (970, 730), (958, 742), (925, 746), (912, 763), (895, 769), (850, 769), (800, 758), (770, 746), (738, 731), (730, 735), (700, 734), (660, 729), (620, 713), (600, 704), (560, 691), (490, 676), (470, 650)], 0, 40),
+    ('crowBody', 'crow', [(-5, 470), (55, 395), (85, 368), (100, 358), (138, 337), (170, 325), (200, 316), (240, 310), (280, 310), (303, 321), (303, 338), (326, 345), (332, 325), (360, 329), (402, 342), (408, 350), (407, 376), (404, 381), (440, 388), (460, 364), (489, 375), (501, 388), (529, 420), (560, 433), (585, 435), (600, 444), (630, 443), (660, 456), (664, 462), (655, 480), (640, 505), (620, 528), (600, 550), (588, 565), (602, 567), (616, 572), (630, 585), (632, 597), (600, 598), (560, 606), (520, 628), (497, 650), (494, 673), (470, 664), (440, 680), (405, 700), (370, 716), (330, 723), (290, 716), (270, 724), (212, 752), (210, 790), (240, 800), (300, 805), (400, 815), (700, 985), (-5, 985)], 0, 30),
+    ('braid', 'crow', [(300, 337), (314, 337), (323, 345), (322, 356), (314, 375), (309, 414), (279, 406), (280, 380), (292, 352)], 0, 0),
+    ('table', 'front', [(150, 690), (1035, 690), (1035, 985), (150, 985)], 0, 0),
+    ('sign', 'text', ALL, 0, 0),
+    ('word1', 'text', rect(120, 780, 343, 985), 0, 0),
+    ('word2', 'text', rect(343, 780, 838, 985), 0, 0),
+    ('word3', 'text', rect(838, 780, 1036, 985), 0, 0),
+    ('word4', 'text', rect(1036, 780, 1540, 985), 0, 0),
 ]
-atlas = Image.new('L', (TW * 4, TH * 4))
-for i, (p, blur) in enumerate(PARTS):
-    atlas.paste(poly((W, H), p, blur).resize((TW, TH), Image.LANCZOS), ((i % 4) * TW, (i // 4) * TH))
-atlas.save(OUT + 'mask.webp', quality=85, method=6)
+
+ONLY = {'armFar': 'crowBody', 'armNear': 'crowBody'}  # 手臂只往衣服底下多延伸，兩隻手之間少一點
+
+# 1. 切件：前面的零件先拿，剩下的筆觸併回背景
+taken = {k: Image.new('L', (W, H)) for k in L}
+cut = {}
+for name, layer, pts, soft, _ in reversed(PARTS):
+    shape = poly(pts, soft)
+    if name.startswith('pom'): shape = shape.filter(ImageFilter.MaxFilter(17))  # 毛球邊緣的碎毛一起帶走
+    m = ImageChops.multiply(shape, ImageChops.invert(taken[layer]))
+    taken[layer] = ImageChops.lighter(taken[layer], shape)
+    im = L[layer].copy(); im.putalpha(ImageChops.multiply(im.getchannel('A'), m)); cut[name] = im
+dark = cut['halo'].convert('RGB').convert('L').point(lambda v: 255 if v < 46 else 0).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1))
+cut['halo'].putalpha(ImageChops.multiply(cut['halo'].getchannel('A'), dark))  # 頭後面只留黑色陰影，去掉飾品邊緣的碎筆觸
+bg = load(82)
+for k in ('blue', 'crow', 'front'):
+    im = L[k].copy(); im.putalpha(ImageChops.multiply(im.getchannel('A'), ImageChops.invert(taken[k]))); bg.alpha_composite(im)
+base = Image.new('RGBA', (W, H)); base.paste((40, 86, 48, 255), mask=poly([(520, 560), (840, 588), (1020, 612), (1010, 700), (900, 790), (440, 690)], 3))  # 手底下的桌面
+base.alpha_composite(bg); spread(base).convert('RGB').save(OUT + 'bg.webp', quality=82, method=6)
+
+# 2. 嘴裡：口腔與舌頭（跟著下喙動，上半部藏在上喙後面）
+def paint(pts, top, bottom, y0, y1, soft):
+    g = Image.new('RGBA', (1, H)); mix = lambda t: tuple(round(p + (q - p) * t) for p, q in zip(top, bottom)) + (255,)
+    g.putdata([mix(min(1, max(0, (y - y0) / (y1 - y0)))) for y in range(H)]); g = g.resize((W, H))
+    grain = Image.effect_noise((W, H), 26).convert('L'); g = Image.blend(g, Image.merge('RGBA', [grain, grain, grain, Image.new('L', (W, H), 255)]), .07)
+    g.putalpha(poly(pts, soft)); return g
+mouth = paint([(425, 330), (440, 298), (478, 294), (515, 316), (540, 346), (552, 371), (520, 366), (480, 356)], (38, 16, 62), (104, 44, 158), 300, 350, 1.2)
+cut['mouth'] = mouth
+cut['tongue'] = paint([(458, 345), (470, 334), (486, 332), (505, 339), (528, 351), (549, 366), (528, 364), (500, 359), (475, 353)], (201, 152, 230), (150, 92, 190), 334, 362, .6)
+
+# 3. 補畫被蓋住的地方
+front = Image.new('L', (W, H)); final = {}
+for name, *_, n in reversed(PARTS):
+    im = cut[name]; final[name] = under(im, front, 10 if name in ONLY else n) if n else im
+    if name in ONLY: final[name] = under(final[name], cut[ONLY[name]].getchannel('A'), n)
+    front = ImageChops.lighter(front, im.getchannel('A'))
+# 下喙的補色只留在嘴角後面和下方，不要蓋住嘴裡
+final['jaw'].putalpha(ImageChops.multiply(final['jaw'].getchannel('A'), ImageChops.lighter(cut['jaw'].getchannel('A').point(lambda v: 255 if v > 20 else 0), poly([(380, 300), (430, 326), (446, 340), (500, 360), (553, 373), (590, 382), (590, 420), (380, 420)], .6))))
+order = [p[0] for p in PARTS]; i = order.index('jaw')
+order[i - 1:i + 1] = ['mouth', 'tongue', 'jaw']; final['mouth'], final['tongue'] = cut['mouth'], cut['tongue']
+
+# 4. 裝進一張貼圖
+crops = {}
+for name in order:
+    x0, y0, x1, y1 = final[name].getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
+    crops[name] = (max(0, x0 - 1), max(0, y0 - 1), min(W, x1 + 1), min(H, y1 + 1))
+AW, PAD, pos, x, y, row = 2048, 6, {}, 0, 0, 0
+for name in sorted(order, key=lambda n: crops[n][1] - crops[n][3]):
+    x0, y0, x1, y1 = crops[name]; w, h = x1 - x0 + PAD, y1 - y0 + PAD
+    if x + w > AW: x, y, row = 0, y + row, 0
+    pos[name] = (x, y); x += w; row = max(row, h)
+AH = y + row
+atlas = Image.new('RGBA', (AW, AH))
+for name in order: atlas.paste(final[name].crop(crops[name]), pos[name])
+atlas.save(OUT + 'parts.webp', quality=86, method=6)
+json.dump({'size': [AW, AH], 'parts': [[n, *crops[n], *pos[n]] for n in order]}, open(OUT + 'parts.json', 'w'), separators=(',', ':'))
+print('atlas', AW, AH, len(order))
+flat = Image.open(OUT + 'bg.webp').convert('RGBA')
+for n in order: flat.alpha_composite(final[n])
+flat.convert('RGB').save('assets/art/no-money.webp', quality=84, method=6)  # 靜態備用圖

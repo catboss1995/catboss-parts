@@ -12,7 +12,7 @@ assets/icons/         軟體圖示
 assets/screenshots/   軟體截圖（介紹頁以輪播＋全螢幕燈箱顯示）
 assets/gallery.js     截圖輪播與燈箱（可拖曳、觸控滑動、方向鍵、Esc）
 assets/journey3d.js   首頁捲動 3D 動畫「拆開貓大」（捲到附近才載入）
-assets/nomoney.js     會動的插畫「No Money, No Commission!」（各圖層由 scripts/nomoney-layers.py 從原稿圖層產生）
+assets/nomoney.js     會動的插畫「No Money, No Commission!」（骨架動畫；零件由 scripts/nomoney-layers.py 從原稿圖層切出）
 assets/hero3d.js      首頁 3D 主視覺（three.js，從 jsDelivr CDN 載入；字型來自 Google Fonts）
 screenshots-inbox/    放原始截圖的暫存區（不進 git）
 release-assets/       要上傳到 GitHub Releases 的檔案（不進 git）
