@@ -167,7 +167,7 @@ for (const sw of data.software) {
 
 // ---- 文章頁 ----
 const kbTemplate = read('knowledge.html');
-const blockText = (b) => [b.text, b.title, ...(b.items || []), ...(b.steps || [])].filter((x) => typeof x === 'string').join(' ');
+const blockText = (b) => [b.h, b.p, b.tip, b.warn, ...(b.ol || []), ...(b.ul || []), ...(b.table?.rows || []).flat()].filter((x) => typeof x === 'string').join(' ');
 for (const a of kb.articles) {
   await grab(`/knowledge.html?a=${encodeURIComponent(a.id)}`, '#kb');
   const { body, footer } = await page.evaluate(() => ({ body: document.querySelector('#kb').innerHTML, footer: document.querySelector('#footer').innerHTML }));

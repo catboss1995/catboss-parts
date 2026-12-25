@@ -215,6 +215,9 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
 - `category` 要對到 `categories` 裡的 `id`；想加新分類，就在 `categories` 多加一筆。
 - `related` 填軟體的 `id`，文章右側會出現「相關軟體」。
 - `cover` 是封面海報上的大字：`{ "word": "SHA-256", "sub": "CHECKSUM · VERIFY" }`。封面由程式自動畫，風格跟著分類的 `style` 走：`label`（黑白標籤）、`red`（紅灰海報）、`blue`（藍色網點）。
+- 比較表用 `{ "table": { "head": ["欄"], "rows": [["值"]] } }`，資料來源用 `{ "sources": [{ "label": "名稱", "url": "https://..." }] }`。
+- 新文章加在 `articles` 的**最後面**（編號才不會變），列表會自動依日期由新到舊排。
+- 配圖用 `node scripts/kb-figs.mjs scripts/figs/<文章 id>.json` 產生。每日自動寫文章的規則在 `docs/daily-articles.md`。
 - 內文不接受 HTML，只支援上面這些區塊；連結只能是 https 或站內網址。
 
 ## 改完資料之後：重新產生靜態頁（搜尋引擎、AI 助理才看得到）

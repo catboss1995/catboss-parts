@@ -45,11 +45,29 @@ for (const [i, sw] of (data.software || []).entries()) {
   }
 }
 
-for (const a of JSON.parse(readFileSync(join(root, 'data/knowledge.json'), 'utf8')).articles || [])
+const kb = JSON.parse(readFileSync(join(root, 'data/knowledge.json'), 'utf8'));
+const kbCats = new Set((kb.categories || []).map(c => c.id)), kbIds = new Set();
+for (const a of kb.articles || []) {
+  const where = `文章 ${a.id || a.title}`, bl = a.blocks || [];
+  for (const k of ['id', 'title', 'category', 'summary', 'updated']) if (!a[k]) errors.push(`${where}: 缺少 ${k}`);
+  if (!/^[a-z0-9-]+$/.test(a.id || '')) errors.push(`${where}: id 只能用小寫英數與 -`);
+  if (kbIds.has(a.id)) errors.push(`${where}: id 重複`);
+  kbIds.add(a.id);
+  if (!kbCats.has(a.category)) errors.push(`${where}: 分類 ${a.category} 不存在`);
+  if (!date.test(a.updated || '')) errors.push(`${where}: updated 要寫成 YYYY-MM-DD`);
+  for (const r of a.related || []) if (!ids.has(r)) errors.push(`${where}: related 的 ${r} 不是現有軟體`);
+  const known = ['h', 'p', 'ol', 'ul', 'code', 'tip', 'warn', 'links', 'img', 'imgs', 'table', 'sources'];
+  for (const b of bl) if (!known.some(k => b[k])) errors.push(`${where}: 有不認得的區塊 ${JSON.stringify(b).slice(0, 60)}`);
+  const src = bl.flatMap(b => b.sources || []);
+  for (const l of src) if (!l.label || !/^https:\/\//.test(l.url || '')) errors.push(`${where}: 資料來源要有 label 和 https 網址`);
+  if (['news', 'history'].includes(a.category) && src.length < 2) errors.push(`${where}: 時事與歷史文章至少要有 2 個資料來源`);
+  if (['news', 'history'].includes(a.category) && !bl.some(b => b.img || b.imgs)) errors.push(`${where}: 至少要有 1 張配圖`);
+}
+for (const a of kb.articles || [])
   for (const f of (a.blocks || []).flatMap(b => b.imgs || (b.img ? [b] : [])))
     for (const src of [f.img, f.dark].filter(Boolean)) if (!existsSync(join(root, src))) errors.push(`文章 ${a.id}: 找不到圖片 ${src}`);
 
 warns.forEach(w => console.warn('⚠ ' + w));
 errors.forEach(e => console.error('✗ ' + e));
 if (errors.length) process.exit(1);
-console.log(`✓ 資料檔正確：${data.software.length} 個軟體、${cats.size} 個分類`);
+console.log(`✓ 資料檔正確：${data.software.length} 個軟體、${cats.size} 個分類、${kbIds.size} 篇文章`);

@@ -750,6 +750,17 @@ html[data-theme="dark"] .kb-fig .on-dark { display: block; }
 .kb-figs.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .kb-figs .kb-fig { margin: 0; width: 100%; }
 @media (max-width: 640px) { .kb-figs.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kb-figs.n3 .kb-fig:first-child { grid-column: 1 / -1; } }
+.kb-table { overflow-x: auto; margin: 4px 0 20px; border: 1px solid var(--line-2); border-radius: 16px; }
+.kb-table table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .86rem; line-height: 1.6; }
+.kb-table th, .kb-table td { padding: 11px 16px; text-align: left; vertical-align: top; }
+.kb-table th { background: var(--surface-2); font-weight: 800; color: var(--ink); white-space: nowrap; }
+.kb-table td { border-top: 1px solid var(--line); }
+.kb-table td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.kb-src { margin-top: 30px; padding-top: 6px; border-top: 1px solid var(--line-2); }
+.kb-src ol { margin: 0 0 18px; padding-left: 1.4em; display: grid; gap: 4px; font-size: .84rem; }
+.kb-src a { color: var(--muted); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.kb-src a:hover { color: var(--accent); }
+.kb-morebar { text-align: center; margin: 26px 0 0; }
 .kb-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .kb-rel { display: grid; gap: 8px; margin-top: 12px; }
 .kb-rel-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; text-decoration: none; color: var(--text); transition: background-color .2s; }

@@ -14,6 +14,16 @@
       "id": "ai",
       "name": "AI 工具",
       "style": "blue"
+    },
+    {
+      "id": "news",
+      "name": "時事",
+      "style": "red"
+    },
+    {
+      "id": "history",
+      "name": "程式史",
+      "style": "label"
     }
   ],
   "articles": [
@@ -477,6 +487,207 @@
         "word": "AGENT",
         "sub": "CLI · IDE · ADE"
       }
+    },
+    {
+      "id": "programming-language-history",
+      "title": "程式語言改朝換代：從 Fortran 到 Rust，R 又是怎麼來的",
+      "category": "history",
+      "summary": "三十年前的第一名是 C，Python 排在第 27；現在 Python 是第一。語言為什麼會輪流當紅？順便說說 R 這個只有一個字母的名字從哪裡來。",
+      "updated": "2026-12-25",
+      "tags": [
+        "程式史",
+        "R 語言",
+        "Python"
+      ],
+      "related": [],
+      "cover": {
+        "word": "LANG.",
+        "sub": "FORTRAN · C · R · RUST"
+      },
+      "blocks": [
+        {
+          "p": "程式語言很少真的「死掉」，比較像輪流站到舞台中間。每一次換人，幾乎都是因為**電腦的用途變了**：算科學、管公司帳、寫作業系統、做網頁、跑 AI，每個時代需要的工具不一樣。"
+        },
+        {
+          "img": "assets/kb/lang-timeline.webp",
+          "dark": "assets/kb/lang-timeline-dark.webp",
+          "w": 1280,
+          "h": 1568,
+          "caption": "幾個代表性的年份。C 是 1969 到 1973 年間慢慢成形的，作者說 1972 年最有創造力"
+        },
+        {
+          "h": "四次換人當主角"
+        },
+        {
+          "ul": [
+            "**1950 年代，讓人看得懂**：在那之前，寫程式要用很接近機器的指令。IBM 的 Fortran 讓科學家可以寫出像數學式的程式；COBOL 則是替商業資料處理設計的。",
+            "**1970 年代，寫作業系統**：C 在貝爾實驗室跟 Unix 一起長大，夠快又夠靠近硬體。後來很多語言的寫法都看得到它的影子。",
+            "**1990 年代，網路來了**：Java 和 JavaScript 都在 1995 年登場。名字很像，其實是兩種不同的語言。",
+            "**2010 年代以後，要安全也要好維護**：程式越寫越大，TypeScript 替 JavaScript 加上型別檢查，Rust 則想在保持速度的同時避開記憶體錯誤。"
+          ]
+        },
+        {
+          "h": "R：兩個 R 開頭的人"
+        },
+        {
+          "p": "R 的前身叫 **S**，是貝爾實驗室從 1976 年開始做的統計語言，想讓人用互動的方式分析資料，不用每次都寫一大段 Fortran。"
+        },
+        {
+          "p": "後來紐西蘭奧克蘭大學的 **R**oss Ihaka 和 **R**obert Gentleman 做了一個語法很像 S 的新語言，1993 年 8 月放上網路讓大家試用。官方說法是，R 這個名字一半來自兩人名字的字首，一半是在玩 S 這個單字母名字的哏。"
+        },
+        {
+          "img": "assets/kb/r-origin.webp",
+          "dark": "assets/kb/r-origin-dark.webp",
+          "w": 1280,
+          "h": 984,
+          "caption": "R 的成長過程"
+        },
+        {
+          "p": "真正的轉捩點是**開放原始碼**。Martin Mächler 試用後，一直勸他們公開原始碼。兩人原本有點猶豫，最後在 1995 年 6 月以 GPL 授權釋出。大家能自由修改、寫套件，R 才一路長成統計和資料分析的常用工具。2026 年 12 月，它在 TIOBE 排第 7。"
+        },
+        {
+          "h": "三十年排名大風吹"
+        },
+        {
+          "img": "assets/kb/lang-rank.webp",
+          "dark": "assets/kb/lang-rank-dark.webp",
+          "w": 1280,
+          "h": 1010,
+          "caption": "資料：TIOBE。2001 年以前的名次是用 Usenet 討論量回推的，看趨勢就好"
+        },
+        {
+          "p": "Python 在 1991 年就公開了，1996 年的平均名次卻只有第 27。它語法簡單、套件多，等到資料分析和 AI 變成主流，就一路升到第一。**語言紅不紅，常常要等對的時代。**"
+        },
+        {
+          "h": "現在是誰當紅？看你問誰"
+        },
+        {
+          "p": "TIOBE 主要看搜尋引擎上的熱度，2026 年 12 月第一名是 Python（22.49%）。GitHub 看的是實際有多少人在上面參與開發，2026 年第一名是 **TypeScript**，接著是 Python 和 JavaScript。兩邊都沒錯，只是量的東西不同。"
+        },
+        {
+          "img": "assets/kb/lang-growth.webp",
+          "dark": "assets/kb/lang-growth-dark.webp",
+          "w": 1280,
+          "h": 528,
+          "caption": "GitHub Octoverse 2026：TypeScript 增加的人最多"
+        },
+        {
+          "h": "差在哪？一張表看懂"
+        },
+        {
+          "table": {
+            "head": [
+              "語言",
+              "最擅長",
+              "特色",
+              "適合誰"
+            ],
+            "rows": [
+              [
+                "Python",
+                "AI、資料、自動化",
+                "好讀好寫，套件多，執行速度較慢",
+                "第一次學程式的人"
+              ],
+              [
+                "R",
+                "統計、畫圖表",
+                "為資料分析而生，不太適合拿來做網站",
+                "研究、統計、生物醫學"
+              ],
+              [
+                "JavaScript",
+                "網頁互動",
+                "瀏覽器直接支援",
+                "想做網頁的人"
+              ],
+              [
+                "TypeScript",
+                "大型網頁專案",
+                "JavaScript 加上型別，先抓出錯誤",
+                "多人一起維護的專案"
+              ],
+              [
+                "Java",
+                "企業系統",
+                "穩定，老牌資源多",
+                "想進大公司後端"
+              ],
+              [
+                "C",
+                "作業系統、嵌入式",
+                "快又貼近硬體，記憶體要自己管",
+                "想懂電腦底層"
+              ],
+              [
+                "Rust",
+                "系統程式、效能工具",
+                "速度接近 C，編譯時幫你擋記憶體錯誤",
+                "願意花時間學的人"
+              ]
+            ]
+          }
+        },
+        {
+          "tip": "不用追排名。先想「我要做什麼」：做網頁學 JavaScript，處理資料學 Python，寫論文跑統計就學 R。學會一種之後，第二種會快很多。"
+        },
+        {
+          "sources": [
+            {
+              "label": "IBM：Fortran 的歷史",
+              "url": "https://www.ibm.com/history/fortran"
+            },
+            {
+              "label": "維基百科：COBOL",
+              "url": "https://en.wikipedia.org/wiki/COBOL"
+            },
+            {
+              "label": "Dennis Ritchie：The Development of the C Language",
+              "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+            },
+            {
+              "label": "維基百科：Java",
+              "url": "https://en.wikipedia.org/wiki/Java_(programming_language)"
+            },
+            {
+              "label": "維基百科：JavaScript",
+              "url": "https://en.wikipedia.org/wiki/JavaScript"
+            },
+            {
+              "label": "John Chambers：S, R, and Data Science（The R Journal）",
+              "url": "https://journal.r-project.org/articles/RJ-2020-028/"
+            },
+            {
+              "label": "Ross Ihaka：R 的早期歷史",
+              "url": "https://cran.r-project.org/doc/html/interface98-paper/paper_2.html"
+            },
+            {
+              "label": "R FAQ：為什麼叫 R",
+              "url": "https://cran.r-project.org/doc/FAQ/R-FAQ.html"
+            },
+            {
+              "label": "Python 官方 FAQ：Python 的由來",
+              "url": "https://docs.python.org/3/faq/general.html"
+            },
+            {
+              "label": "Microsoft：TypeScript 十週年",
+              "url": "https://devblogs.microsoft.com/typescript/ten-years-of-typescript/"
+            },
+            {
+              "label": "Rust 1.0 發布公告",
+              "url": "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
+            },
+            {
+              "label": "TIOBE Index（2026 年 12 月）",
+              "url": "https://www.tiobe.com/tiobe-index/"
+            },
+            {
+              "label": "GitHub Octoverse 2026",
+              "url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

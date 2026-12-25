@@ -55,3 +55,4 @@
 - [Windows 跳出「Windows 已保護您的電腦」怎麼辦](https://catboss-parts.pages.dev/article-windows-smartscreen)：個人開發者的安裝檔通常沒有付費的程式碼簽章，Windows 會先擋一下。確認檔案沒問題後，兩步就能繼續安裝。
 - [免費申請 Google Gemini API 金鑰](https://catboss-parts.pages.dev/article-gemini-api-key)：LumiTranslate AI 和 HF Lens 的 AI 功能都可以用免費的 Gemini 金鑰。不用綁信用卡，三分鐘就能拿到。
 - [AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪](https://catboss-parts.pages.dev/article-ai-coding-tools)：Claude Code、Grok Build、Antigravity、OpenCode、Orca、Herdr……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。
+- [程式語言改朝換代：從 Fortran 到 Rust，R 又是怎麼來的](https://catboss-parts.pages.dev/article-programming-language-history)：三十年前的第一名是 C，Python 排在第 27；現在 Python 是第一。語言為什麼會輪流當紅？順便說說 R 這個只有一個字母的名字從哪裡來。

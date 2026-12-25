@@ -571,6 +571,10 @@
     if (b.code) return '<div class="kb-code"><pre><code>' + esc(b.code) + '</code></pre><button type="button" class="kb-copy" data-copy="' + esc(b.code) + '">複製</button></div>';
     if (b.tip) return '<p class="kb-note is-tip"><strong>小提醒</strong>' + inline(b.tip) + '</p>';
     if (b.warn) return '<p class="kb-note is-warn"><strong>注意</strong>' + inline(b.warn) + '</p>';
+    if (b.table) return '<div class="kb-table"><table><thead><tr>' + (b.table.head || []).map(function (x) { return '<th>' + inline(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (b.table.rows || []).map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + inline(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    if (b.sources) return '<section class="kb-src"><h2>資料來源</h2><ol>' + b.sources.filter(function (l) { return linkOk(l.url); }).map(function (l) {
+      return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a></li>'; }).join('') + '</ol></section>';
     if (b.links) return '<p class="kb-links">' + b.links.filter(function (l) { return linkOk(l.url); }).map(function (l) {
       var ext = /^https:/.test(l.url);
       return '<a class="pick-link" href="' + esc(l.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l.label) + (ext ? ' ↗' : ' →') + '</a>';
@@ -673,13 +677,14 @@
       .then(function (kb) {
         var cats = kb.categories || [], arts = kb.articles || [];
         function catName(id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
+        var recent = arts.slice().sort(function (a, b) { return String(b.updated).localeCompare(String(a.updated)) || arts.indexOf(b) - arts.indexOf(a); });
         var id = params().get('a') || document.body.dataset.articleId;
         var art = id && arts.filter(function (a) { return a.id === id; })[0];
         if (art) return article(art);
         list();
 
         function catOfKb(id) { return cats.filter(function (x) { return x.id === id; })[0]; }
-        function noOf(a) { return arts.indexOf(a) + 1; }
+        function noOf(a) { return arts.indexOf(a) + 1; } // 新文章加在 articles 最後面，編號才不會變
         function card(a, featured) {
           return '<a class="kb-card' + (featured ? ' is-featured' : '') + '" href="' + artUrl(a.id) + '">' +
             '<span class="kb-cover-wrap">' + kbCover(a, noOf(a), catOfKb(a.category)) + '</span>' +
@@ -690,43 +695,46 @@
         }
 
         function list() {
-          var state = { cat: params().get('cat') || '', q: '' };
+          var PAGE = 13, state = { cat: params().get('cat') || '', q: '', n: PAGE };
           document.title = '知識專區 – ' + data.site.name;
           root.innerHTML =
             '<section class="kb-hero"><p class="picks-kicker">KNOWLEDGE</p><h1>知識專區</h1>' +
-              '<p class="muted">用貓大的軟體會遇到的問題、AI 工具入門，整理成一篇一篇的小知識。</p>' +
+              '<p class="muted">軟體使用教學、AI 與網路時事、程式語言的歷史，整理成一篇一篇的小知識。</p>' +
               '<label class="kb-search"><span class="sr-only">搜尋文章</span>' + icon('search') + '<input id="kb-q" type="search" placeholder="搜尋文章，例如：安裝、Gemini、SHA-256" autocomplete="off"></label></section>' +
             '<nav class="filter-pills" id="kb-cats" aria-label="文章分類"></nav>' +
-            '<div class="kb-grid" id="kb-list"></div><p class="empty" id="kb-empty" hidden>找不到符合的文章，換個關鍵字試試。</p>';
+            '<div class="kb-grid" id="kb-list"></div><p class="empty" id="kb-empty" hidden>找不到符合的文章，換個關鍵字試試。</p>' +
+            '<p class="kb-morebar" id="kb-morebar" hidden><button type="button" class="btn btn-ghost">看更多文章</button></p>';
           function draw() {
-            $('#kb-cats').innerHTML = [{ id: '', name: '全部' }].concat(cats).map(function (c) {
+            $('#kb-cats').innerHTML = [{ id: '', name: '全部' }].concat(cats.filter(function (c) { return arts.some(function (a) { return a.category === c.id; }); })).map(function (c) {
               var n = arts.filter(function (a) { return !c.id || a.category === c.id; }).length;
               return '<button type="button" class="pill' + (state.cat === c.id ? ' active' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '<em>' + n + '</em></button>';
             }).join('');
             var q = state.q.trim().toLowerCase();
-            var shown = arts.filter(function (a) {
+            var shown = recent.filter(function (a) {
               if (state.cat && a.category !== state.cat) return false;
               if (!q) return true;
               return [a.title, a.summary, (a.tags || []).join(' '), JSON.stringify(a.blocks || [])].join(' ').toLowerCase().indexOf(q) >= 0;
             });
-            $('#kb-list').innerHTML = shown.map(function (a, i) { return card(a, i === 0 && !state.q && shown.length > 2); }).join('');
+            $('#kb-morebar').hidden = shown.length <= state.n;
+            $('#kb-list').innerHTML = shown.slice(0, state.n).map(function (a, i) { return card(a, i === 0 && !state.q && shown.length > 2); }).join('');
             $('#kb-empty').hidden = shown.length > 0;
             reveal('.kb-card');
           }
           $('#kb-cats').addEventListener('click', function (e) {
             var b = e.target.closest('[data-cat]'); if (!b) return;
-            state.cat = b.getAttribute('data-cat');
+            state.cat = b.getAttribute('data-cat'); state.n = PAGE;
             var u = new URL(location.href); if (state.cat) u.searchParams.set('cat', state.cat); else u.searchParams.delete('cat');
             history.replaceState(null, '', u); draw();
           });
-          $('#kb-q').addEventListener('input', function (e) { state.q = e.target.value; draw(); });
+          $('#kb-morebar').addEventListener('click', function (e) { if (e.target.closest('button')) { state.n += 12; draw(); } });
+          $('#kb-q').addEventListener('input', function (e) { state.q = e.target.value; state.n = PAGE; draw(); });
           draw();
         }
 
         function article(a) {
           document.title = a.title + ' – 知識專區 – ' + data.site.name;
           var related = (a.related || []).map(function (sid) { return data.software.filter(function (s) { return s.id === sid; })[0]; }).filter(Boolean);
-          var others = arts.filter(function (x) { return x.id !== a.id; }).slice(0, 4);
+          var others = recent.filter(function (x) { return x.id !== a.id; }).sort(function (x, y) { return (y.category === a.category) - (x.category === a.category); }).slice(0, 5);
           root.innerHTML =
             '<nav class="crumbs" aria-label="麵包屑"><a href="./">首頁</a> › <a href="knowledge.html">知識專區</a> › ' + esc(a.title) + '</nav>' +
             '<div class="detail-grid">' +
