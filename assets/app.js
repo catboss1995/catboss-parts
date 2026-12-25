@@ -821,10 +821,73 @@
     sync();
   })();
 
+  /* ---------- 即時查最新版 ----------
+     GitHub Actions 的排程常會延遲，所以開網頁時再直接問一次 GitHub；規則和 scripts/sync-releases.mjs 相同。
+     查詢失敗、太慢，或新版檔案還沒傳齊時，就照 data/software.json 顯示。 */
+  function verCmp(a, b) {
+    var x = a.split('.'), y = b.split('.');
+    for (var i = 0; i < 4; i++) { var d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; }
+    return 0;
+  }
+  function verIn(name) { return (name.match(/\d+(\.\d+)+/) || [''])[0]; }
+  function nameShape(name) { return name.replace(/\d+(\.\d+)+/g, '#'); }
+  function sizeText(n) { var mb = n / 1048576; return mb >= 10 ? Math.round(mb) + ' MB' : mb >= 1 ? mb.toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
+  function twDay(iso) { return new Date(new Date(iso).getTime() + 288e5).toISOString().slice(0, 10); }
+
+  function repoReleases(repo) {
+    var key = 'rel:' + repo, saved = null;
+    try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) { /* 沒有快取 */ }
+    if (saved && Date.now() - saved.at < 6e5) return Promise.resolve(saved.list); // 10 分鐘內不重複查
+    return fetch('https://api.github.com/repos/' + repo + '/releases?per_page=30')
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (list) {
+        list = list.filter(function (r) { return !r.draft && !r.prerelease; }).map(function (r) {
+          return { tag: r.tag_name, at: r.published_at, assets: r.assets.filter(function (a) { return a.state === 'uploaded'; }).map(function (a) { return { name: a.name, size: a.size, digest: a.digest }; }) };
+        });
+        try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), list: list })); } catch (e) { /* 無法快取就算了 */ }
+        return list;
+      });
+  }
+
+  function applyLatest(sw, repo, list) {
+    var prefix = (sw.release && sw.release.tagPrefix) || sw.id + '-v';
+    var news = list.filter(function (r) { return r.tag.indexOf(prefix) === 0 && /^\d+(\.\d+){1,3}$/.test(r.tag.slice(prefix.length)); })
+      .map(function (r) { return { v: r.tag.slice(prefix.length), r: r }; })
+      .filter(function (x) { return verCmp(x.v, sw.version) > 0; })
+      .sort(function (a, b) { return verCmp(b.v, a.v); });
+    if (!news.length) return;
+    var top = news[0], ok = true;
+    var downloads = (sw.downloads || []).map(function (d) {
+      if (!d.file) return d;
+      var a = top.r.assets.filter(function (x) { return nameShape(x.name) === nameShape(d.file); })[0];
+      var sha = a && /^sha256:([0-9a-f]{64})$/.exec(a.digest || '');
+      if (!sha) { ok = false; return d; }
+      var n = Object.assign({}, d, { label: String(d.label || '').replace(verIn(d.file), verIn(a.name)), file: a.name, size: sizeText(a.size), sha256: sha[1] });
+      if (d.url) n.url = 'https://github.com/' + repo + '/releases/download/' + encodeURIComponent(top.r.tag) + '/' + encodeURIComponent(a.name);
+      if (d.tag) n.tag = top.r.tag;
+      return n;
+    });
+    if (!ok) return;
+    sw.version = top.v; sw.updated = twDay(top.r.at); sw.downloads = downloads;
+    sw.changelog = news.map(function (x) { return { version: x.v, date: twDay(x.r.at), notes: ['功能更新與修正'] }; }).concat(sw.changelog || []);
+  }
+
+  function withLatest(data) {
+    if (navigator.webdriver) return data; // 產生靜態頁時只用資料檔
+    var repos = {}, open = true;
+    data.software.forEach(function (sw) { var r = (sw.release && sw.release.repo) || data.site.downloadRepo; if (r) (repos[r] = repos[r] || []).push(sw); });
+    var jobs = Object.keys(repos).map(function (repo) {
+      return repoReleases(repo).then(function (list) { if (open) repos[repo].forEach(function (sw) { applyLatest(sw, repo, list); }); }).catch(function () { /* 用資料檔 */ });
+    });
+    // 最多等 1.2 秒，不讓畫面卡住；太慢的話結果會留在快取，下一頁就用得到
+    return Promise.race([Promise.all(jobs), new Promise(function (done) { setTimeout(done, 1200); })]).then(function () { open = false; return data; });
+  }
+
   /* ---------- 啟動 ---------- */
 
   fetch(DATA_URL, { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) { return document.body.dataset.page === 'knowledge' ? data : withLatest(data); })
     .then(function (data) {
       applySite(data.site);
       var page = document.body.dataset.page;

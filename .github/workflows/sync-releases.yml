@@ -3,7 +3,7 @@
 name: 同步最新版本
 on:
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '7,22,37,52 * * * *' # GitHub 忙的時候會延遲或跳過，排密一點；網頁開啟時也會自己查最新版
   workflow_dispatch:
 permissions:
   contents: write

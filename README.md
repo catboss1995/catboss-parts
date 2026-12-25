@@ -39,7 +39,7 @@ npx serve -l 8080
 
 ## 版本自動同步
 
-`.github/workflows/sync-releases.yml` 每 2 小時檢查一次 GitHub Releases，有新版就更新版本號、日期、下載連結、檔案大小、SHA-256 和更新紀錄，重新產生靜態頁後提交，Cloudflare 會接著部署。想立刻更新：GitHub → Actions → 同步最新版本 → Run workflow。
+`.github/workflows/sync-releases.yml` 每 15 分鐘檢查一次 GitHub Releases（GitHub 忙的時候會延遲或跳過，所以網頁打開時也會直接查一次最新版），有新版就更新版本號、日期、下載連結、檔案大小、SHA-256 和更新紀錄，重新產生靜態頁後提交，Cloudflare 會接著部署。想立刻更新：GitHub → Actions → 同步最新版本 → Run workflow。
 
 - 預設找 `site.downloadRepo` 裡標籤為 `<軟體 id>-v版本號` 的發行版；放在別的倉庫就在軟體資料加 `release`（`repo`、`tagPrefix`、選填 `changelogUrl`），範例見靈光閣。
 - 新版的檔名要和舊版一樣（只有版本號不同），缺檔時會保留舊版並在執行紀錄顯示警告。
