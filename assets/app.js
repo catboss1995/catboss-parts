@@ -767,6 +767,31 @@
     if (name && typeof window.gtag === 'function') window.gtag('event', name, p); // gtag 定義在每頁的 <head>
   }, true);
 
+  /* ---------- 回頂端：捲過一個畫面後出現，外圈顯示閱讀進度 ---------- */
+  (function () {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'to-top';
+    btn.setAttribute('aria-label', '回到頁面頂端');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>TOP</span>';
+    document.body.appendChild(btn);
+    var raf = 0;
+    function sync() {
+      raf = 0;
+      var h = window.innerHeight, max = document.documentElement.scrollHeight - h;
+      // 3D 動畫播放中右下角是「跳過動畫」，先讓開
+      var skip = $('.journey-skip'), r = skip && skip.getBoundingClientRect();
+      var busy = r && r.height > 0 && r.bottom > h - 110 && r.top < h && $('.journey-after') && $('.journey-after').getBoundingClientRect().top > h - 110;
+      btn.classList.toggle('is-on', window.scrollY > h * .8 && !busy);
+      btn.style.setProperty('--p', max > 0 ? Math.min(1, window.scrollY / max).toFixed(3) : 0);
+    }
+    function queue() { if (!raf) raf = requestAnimationFrame(sync); }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    btn.addEventListener('click', function () { window.scrollTo({ top: 0 }); btn.blur(); }); // 平滑與否由 CSS 決定（會尊重「減少動態」）
+    sync();
+  })();
+
   /* ---------- 啟動 ---------- */
 
   fetch(DATA_URL, { cache: 'no-cache' })

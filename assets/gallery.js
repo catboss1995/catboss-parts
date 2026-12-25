@@ -97,7 +97,7 @@
     document.body.appendChild(el);
 
     var track = el.querySelector('.lb-track');
-    var state = { items: [], slider: null, onClose: null, returnFocus: null };
+    var state = { items: [], slider: null, onClose: null, returnFocus: null, timer: 0 };
     state.slider = makeSlider(track, function (i) { if (state.items.length) update(i); });
 
     function update(i) {
@@ -108,11 +108,11 @@
     }
 
     function close() {
-      if (el.hidden) return;
+      if (el.hidden || !el.classList.contains('is-open')) return;
       el.classList.remove('is-open');
       document.documentElement.classList.remove('lb-lock');
       var done = function () { el.hidden = true; };
-      if (reduceMotion) done(); else setTimeout(done, 220);
+      if (reduceMotion) done(); else state.timer = setTimeout(done, 220);
       if (state.onClose) state.onClose(state.slider.index());
       if (state.returnFocus) state.returnFocus.focus({ preventScroll: true });
     }
@@ -143,11 +143,13 @@
         track.innerHTML = items.map(function (it) {
           return '<div class="lb-slide"><img src="' + esc(it.src) + '" alt="' + esc(it.caption) + '" draggable="false"></div>';
         }).join('');
+        clearTimeout(state.timer); // 剛關就再開時，別被上一次的關閉藏起來
         el.hidden = false;
         document.documentElement.classList.add('lb-lock');
         state.slider.go(start, false);
         update(start);
-        requestAnimationFrame(function () { el.classList.add('is-open'); });
+        void el.offsetWidth; // 先套用透明狀態，淡入才會動
+        el.classList.add('is-open');
         el.querySelector('.lb-close').focus({ preventScroll: true });
       }
     };
