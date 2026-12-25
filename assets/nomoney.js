@@ -145,8 +145,8 @@ async function init() {
 
     pose('crowBody', 0, 0, -lift * .008 + lean * .012, 1, 1 + breath * .003);
     pose('head', mx * 4 - lift * 5 + lean * 9, my * 3 - lift * 7 + lean * 5 + breath * 1.2, sin(t * .9) * .012 - lift * .055 + lean * .045 + shake * .012 - open * .018 + mx * .01);
-    const shut = 1 - sm(jawNow, 0, .3), wide = jawNow * .27; // 閉嘴時下喙往上收進上喙後面
-    pose('jaw', 0, -shut * 11, wide - shut * .085); pose('mouth', 0, 0, 0); pose('tongue', 0, -shut * 20, wide * .84 - shut * .07);
+    const shut = 1 - sm(jawNow, 0, .3), wide = jawNow * .27; // 閉嘴時下喙往上貼，但下緣要露出來，臉才不會凹
+    pose('jaw', 0, -shut * 5, wide - shut * .035); pose('mouth', 0, 0, 0); pose('tongue', 0, -shut * 6, wide * .84 - shut * .03);
     pose('armNear', 0, 0, -lift * .15 + shake * .006); pose('armFar', 0, -lift * 3, -lift * .165 + shake * .006);
     pose('bearBody', 0, breath * .6 - shake * 1.5, 0, 1, 1 + sin(t * 1.3 + 1) * .0025);
     pose('bearHand', 0, 0, sin(t * 1.1) * .012 - shake * .01);

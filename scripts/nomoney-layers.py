@@ -3,7 +3,7 @@
 用法：python scripts/nomoney-layers.py 圖層資料夾 舊版原圖.jpg
 圖層資料夾放整張畫布大小（5245×3202）的透明 PNG，檔名是 .clip 裡的圖層編號。座標都是 1600×977。"""
 import json, sys
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 src, old = sys.argv[1], sys.argv[2]
 W, H = 1600, 977
@@ -46,10 +46,16 @@ def drop(layer, box, bad):
     al = c.getchannel('A'); c.putalpha(ImageChops.darker(al, al.filter(ImageFilter.MinFilter(3)))); L[layer].paste(c, box[:2])
 red = lambda r, g, b: r > 70 and r > g * 1.9 and r > b * 1.9
 drop('white', (1290, 340, 1400, 520), red)                                             # 藍狼的紅髮
+drop('white', (1165, 540, 1275, 650), lambda r, g, b: r > g + 14 and r > b + 10)        # 手旁邊的紅點
 drop('white', (1284, 520, 1312, 642), lambda r, g, b: b > r - 4 or red(r, g, b))                        # 藍狼臉的邊
 drop('bear', (1040, 440, 1230, 570), lambda r, g, b: r > g + 45 and b > g + 45)         # 紫色草稿線
 drop('blue', (1300, 420, 1373, 512), lambda r, g, b: not red(r, g, b) and b < r + 14)   # 灰色筆觸
 drop('blue', (1262, 500, 1300, 552), lambda r, g, b: not red(r, g, b) and b < r + 14)
+
+ENVELOPE = [(959, 624), (975, 600), (1005, 580), (1040, 559), (1049, 557), (1110, 575), (1170, 591), (1215, 606), (1234, 618), (1222, 645), (1207, 680), (1184, 706), (1140, 695), (1100, 682), (1050, 662), (1005, 646), (960, 629)]
+messy = ImageChops.multiply(poly([(985, 640), (1222, 640), (1222, 775), (985, 775)]), ImageChops.invert(poly(ENVELOPE)))  # 手指周圍的草稿筆觸
+messy = ImageChops.lighter(messy, poly([(1207, 566), (1222, 578), (1275, 632), (1262, 636), (1216, 590)]))  # 拇指旁的細條
+L['bear'].putalpha(ImageChops.multiply(L['bear'].getchannel('A'), ImageChops.invert(messy)))
 
 ALL = [(-5, -5), (W + 5, -5), (W + 5, H + 5), (-5, H + 5)]
 rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -75,7 +81,7 @@ PARTS = [  # 由後往前：名稱、圖層、輪廓、柔邊、往前方零件�
     ('card3', 'bear', [(1174, 250), (1195, 284), (1215, 318), (1208, 337), (1165, 362), (1140, 352), (1118, 331), (1125, 310), (1150, 280)], 0, 34),
     ('bearHand', 'bear', [(997, 335), (1010, 325), (1030, 317), (1050, 315), (1085, 322), (1118, 334), (1150, 352), (1172, 357), (1174, 368), (1152, 379), (1120, 373), (1112, 376), (1123, 400), (1123, 425), (1108, 450), (1085, 474), (1065, 469), (1050, 451), (1020, 453), (979, 465), (979, 440), (985, 400), (990, 365)], 0, 20),
     ('giveHand', 'bear', [(1072, 570), (1095, 553), (1130, 542), (1165, 539), (1201, 552), (1216, 584), (1262, 640), (1262, 652), (1235, 647), (1180, 702), (1192, 722), (1165, 742), (1118, 758), (1095, 750), (1075, 720), (1060, 710), (1033, 706), (1028, 692), (1008, 676), (1003, 648), (1040, 600)], 0, 70),
-    ('envelope', 'bear', [(959, 624), (975, 600), (1005, 580), (1040, 559), (1049, 557), (1110, 575), (1170, 591), (1215, 606), (1234, 618), (1222, 645), (1207, 680), (1184, 706), (1140, 695), (1100, 682), (1050, 662), (1005, 646), (960, 629)], 0, 10),
+    ('envelope', 'bear', ENVELOPE, 0, 10),
     ('cardOld', 'white', [(1186, 415), (1225, 425), (1290, 465), (1300, 540), (1262, 548), (1190, 525), (1160, 490)], 0, 0),  # 卡片外圍的黑色筆觸，不用
     ('card', 'white', [(1196, 429), (1278, 474), (1256, 533), (1170, 487)], 0, 0),
     ('paw', 'white', [(1240, 455), (1272, 436), (1285, 425), (1300, 417), (1318, 420), (1326, 440), (1325, 465), (1340, 470), (1376, 458), (1368, 504), (1310, 514), (1290, 520), (1286, 535), (1275, 546), (1258, 536), (1254, 524), (1265, 510), (1250, 509), (1236, 499), (1245, 488), (1274, 474), (1262, 462)], 0, 14),
@@ -105,8 +111,8 @@ PARTS = [  # 由後往前：名稱、圖層、輪廓、柔邊、往前方零件�
 ONLY = {
     'armFar': (10, {'crowBody': 40}), 'armNear': (10, {'crowBody': 40}),
     'blueHead': (0, {'blueBody': 40, 'blueEar': 40, 'blueBangs': 24}), 'blueBangs': (0, {}),
-    'bearBody': (12, {'scarf': 60, 'card1': 60, 'card2': 60, 'card3': 60, 'bearHand': 60, 'giveHand': 16}),
-    'jaw': (0, {'head': 34}), 'paw': (0, {}),
+    'bearBody': (12, {'scarf': 60, 'card1': 60, 'card2': 60, 'card3': 60, 'bearHand': 60, 'giveHand': 8}),
+    'jaw': (0, {'head': 34}), 'paw': (0, {}), 'giveHand': (0, {}),
 }
 
 # 1. 切件：前面的零件先拿，剩下的筆觸併回背景
@@ -153,6 +159,10 @@ edge = poly([(444, 320), (470, 316), (480, 330), (500, 332), (560, 362), (592, 3
 hot = cut['head'].convert('RGB').convert('L').point(lambda v: 255 if v > 62 else 0).filter(ImageFilter.MaxFilter(3))
 cut['head'].putalpha(ImageChops.multiply(cut['head'].getchannel('A'), ImageChops.invert(ImageChops.multiply(edge, hot))))
 
+core = cut['jaw'].copy(); a = core.getchannel('A'); core.putalpha(ImageChops.darker(a, a.filter(ImageFilter.MinFilter(5))))  # 下喙邊緣沾到衣服的粉紅：用內側顏色蓋掉
+low = Image.new('L', (W, H)); ImageDraw.Draw(low).polygon([(400, 362), (440, 360), (490, 374), (560, 379), (600, 376), (600, 395), (400, 395)], fill=255)
+edge = spread(core); edge.putalpha(a); cut['jaw'].paste(edge, mask=low)
+
 # 信用卡：整張補完，右半邊原本被手指蓋住
 quad = [(1196, 430), (1277, 474), (1255, 531), (1171, 487)]
 at = lambda u, v: tuple((1 - v) * ((1 - u) * quad[0][k] + u * quad[1][k]) + v * ((1 - u) * quad[3][k] + u * quad[2][k]) for k in (0, 1))
@@ -165,25 +175,13 @@ left = Image.new('L', (W, H)); ImageDraw.Draw(left).polygon([(1160, 415), (1262,
 keep = cut['card'].copy(); keep.putalpha(ImageChops.multiply(keep.getchannel('A'), left.filter(ImageFilter.GaussianBlur(1.5)))); full.alpha_composite(keep); cut['card'] = full
 c = cut['paw'].crop((1230, 410, 1300, 550)); c.putdata([(r, g, b, 0 if b > r + 18 or max(r, g, b) < 34 else a) for r, g, b, a in c.get_flattened_data()]); cut['paw'].paste(c, (1230, 410))
 
-# 遞紅包的手：手背用原稿，紅包下露出的手指重畫成不透明的
-def finger(pts, base, tip):
-    """一根手指：指根在紅包陰影裡，指尖亮，左側受光、右側壓暗"""
-    m = poly(pts).filter(ImageFilter.GaussianBlur(3)).point(lambda v: max(0, min(255, (v - 100) * 5)))
-    x0, y0, x1, y1 = m.getbbox(); g = paint(ALL, base, tip, y0 + 4, y1 - 2, 0)
-    rim = ImageChops.subtract(m, ImageChops.offset(m, -5, -3)).filter(ImageFilter.GaussianBlur(1.6)); lit = ImageChops.subtract(m, ImageChops.offset(m, 6, 1)).filter(ImageFilter.GaussianBlur(2))
-    g.paste((58, 36, 30, 255), mask=rim.point(lambda v: int(v * .8))); g.paste((226, 190, 168, 255), mask=lit.point(lambda v: int(v * .4)))
-    # 疊上原稿手指的筆觸（只取明暗，換成膚色）
-    old = cut['giveHand']; tone = ImageOps.colorize(ImageOps.autocontrast(old.convert('RGB').convert('L'), 2), (62, 42, 36), (206, 168, 146), (138, 104, 88)).convert('RGBA')
-    g.paste(tone, mask=ImageChops.multiply(old.getchannel('A'), m).point(lambda v: int(v * .55)))
-    weave = Image.effect_noise((W, H), 60).resize((W * 2, H // 2)).resize((W, H)).filter(ImageFilter.GaussianBlur(.7)); g = Image.blend(g, Image.merge('RGBA', [weave] * 3 + [Image.new('L', (W, H), 255)]), .09)
-    out = Image.new('RGBA', (W, H)); out.paste((40, 34, 26, 255), mask=m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8))); out.paste(g, mask=m); return out
-palm = poly([(1000, 600), (1080, 570), (1230, 610), (1215, 655), (1180, 690), (1140, 690), (1040, 658), (1000, 645)], 1)
-top = cut['giveHand'].copy(); top.putalpha(ImageChops.multiply(top.getchannel('A'), poly([(1040, 520), (1290, 520), (1290, 660), (1205, 672), (1234, 618), (1215, 606), (1110, 575), (1049, 557)], .5)))
-hand = Image.new('RGBA', (W, H)); hand.paste((128, 94, 80, 255), mask=palm)
-for pts in ([(1000, 632), (1052, 648), (1050, 664), (1034, 674), (1016, 676), (1006, 668), (1000, 650)], [(1080, 662), (1126, 678), (1118, 710), (1102, 732), (1086, 738), (1074, 730), (1074, 706)],
-            [(1040, 645), (1098, 664), (1090, 688), (1068, 706), (1048, 713), (1034, 707), (1034, 690), (1042, 672)], [(1108, 672), (1160, 688), (1152, 720), (1138, 742), (1120, 754), (1106, 748), (1102, 726)]):
-    hand.alpha_composite(finger(pts, (78, 56, 46), (156, 122, 102)))
-hand.alpha_composite(top); cut['giveHand'] = hand
+# 遞紅包的手：.clip 裡紅包底下沒畫完，用舊版完稿上同一隻畫完整的手
+shape = poly([(1165.5, 540.2), (1127.9, 549.1), (1104.4, 568.4), (1080.9, 590.5), (1063.1, 604.6), (1047.1, 625.2), (1034.0, 644.0), (1018.9, 658.1), (1015.2, 668.5), (1020.8, 676.0), (1034.0, 675.0), (1051.8, 668.9), (1041.0, 684.4), (1034.0, 700.9), (1036.8, 712.6), (1047.1, 716.4), (1062.1, 713.1), (1085.6, 698.5), (1106.8, 682.1), (1122.7, 669.4), (1120.4, 684.4), (1111.5, 705.6), (1106.8, 722.0), (1108.7, 739.9), (1117.6, 748.3), (1127.9, 743.6), (1139.7, 726.7), (1148.1, 707.9), (1157.5, 686.8), (1169.3, 665.6), (1183.4, 644.5), (1197.9, 629.5), (1212.5, 637.4), (1228.9, 646.4), (1243.0, 647.3), (1252.9, 639.8), (1254.8, 632.3), (1246.8, 624.3), (1230.3, 611.6), (1211.5, 595.2), (1195.1, 576.4), (1185.7, 559.9), (1190.4, 545.8)]).filter(ImageFilter.GaussianBlur(1.6)).point(lambda v: max(0, min(255, (v - 128) * 3)))
+hand = Image.open(old).convert('RGB').resize((W, H), Image.LANCZOS).convert('RGBA'); env = cut['envelope'].getchannel('A')
+hand.paste((40, 20, 18, 255), mask=ImageChops.offset(env, 1, 7).filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * .5)))  # 紅包落在手上的影子
+hand.putalpha(shape)
+cast = Image.new('RGBA', (W, H), (10, 26, 14, 255)); cast.putalpha(ImageChops.multiply(ImageChops.offset(ImageChops.lighter(shape, env), 3, 11).filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * .45)), poly([(900, 640), (1240, 660), (1240, 800), (900, 800)], 8)))
+cast.alpha_composite(hand); cut['giveHand'] = cast
 
 # 手在桌面上的影子：手的形狀壓低、暈開，只落在桌面
 sil = ImageChops.lighter(cut['armNear'].getchannel('A'), ImageChops.multiply(cut['armFar'].getchannel('A'), poly([(700, 560), (960, 560), (960, 720), (700, 720)], 14)))
@@ -202,6 +200,7 @@ for name, *_, n in reversed(PARTS):
     front = ImageChops.lighter(front, im.getchannel('A'))
 # 藍狼臉往旁邊動時會露出的白狼衣服，整塊補滿
 fill = spread(cut['whiteBody']); fill.putalpha(ImageChops.lighter(final['whiteBody'].getchannel('A'), poly([(1262, 505), (1345, 500), (1345, 655), (1300, 655), (1285, 600)], 2))); final['whiteBody'] = fill
+fill = fill.copy(); fill.putalpha(ImageChops.lighter(fill.getchannel('A'), poly([(1170, 545), (1262, 540), (1290, 620), (1262, 640), (1215, 632), (1180, 600)], 3))); final['whiteBody'] = fill  # 遞紅包的手移開時露出的衣服
 # 下喙的補色只留在嘴角後面
 final['jaw'].putalpha(ImageChops.multiply(final['jaw'].getchannel('A'), poly([(380, 300), (430, 326), (446, 339), (500, 356), (553, 369), (592, 377), (592, 386), (480, 384), (440, 367), (380, 366)], .6)))
 order = [p[0] for p in PARTS]; i = order.index('jaw')
