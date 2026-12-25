@@ -161,7 +161,7 @@
           ]
         },
         {
-          "code": "Get-FileHash .\\LuminaCraft-Setup-5.2.10.exe -Algorithm SHA256"
+          "code": "Get-FileHash .\\LuminaCraft-Setup-5.3.1.exe -Algorithm SHA256"
         },
         {
           "p": "把算出來的 Hash 和介紹頁上的檢查碼比對，每個字元都一樣才算通過（大小寫不影響）。"

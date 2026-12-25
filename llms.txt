@@ -7,7 +7,7 @@
 
 ## 軟體
 
-- [靈光閣 Lumina Craft](https://catboss-parts.pages.dev/software-lumina-craft)（v5.2.10，2026-12-26 更新）：給繪師的委託工作室：排單看板、待收款、交稿月曆、個人門戶頁與認親卡冊，一本帳理清楚。
+- [靈光閣 Lumina Craft](https://catboss-parts.pages.dev/software-lumina-craft)（v5.3.1，2026-12-26 更新）：給繪師的委託工作室：排單看板、待收款、交稿月曆、個人門戶頁與認親卡冊，一本帳理清楚。
   - 委託看板與工作台：依階段分欄拖曳，進度、工時一目了然
   - 線上委託收件匣，審核後直接建單
   - 實收淨額與真實時薪：扣除 PayPal 等手續費，外幣自動換算新台幣
