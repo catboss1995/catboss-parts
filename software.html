@@ -23,6 +23,7 @@
   <meta name="theme-color" content="#f3f1ed">
   <script>/* 先套用皮膚，避免閃一下亮色 */(function(){try{var t=localStorage.getItem('catboss-theme');}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- 中文內文用系統字型；只下載英文標題字 Unbounded，而且不擋住畫面顯示 -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap">
@@ -34,7 +35,7 @@
   <canvas id="starfield" aria-hidden="true"></canvas>
   <header class="nav">
     <div class="nav-bar">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/></svg></span><span data-site-name>貓大的零件開發鋪</span></a>
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span data-site-name>貓大的零件開發鋪</span></a>
       <nav class="nav-links" aria-label="主選單">
         <a href="./#showcase">作品展示</a>
         <a href="./#explore">全部軟體</a>

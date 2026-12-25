@@ -829,6 +829,37 @@
     },
     {
       "group": "ai",
+      "name": "Herdr",
+      "author": "herdrdev",
+      "kind": "AI 代理工作台",
+      "summary": "把很多個 AI 寫程式代理放在同一個視窗管理，誰做完、誰卡住等你回答，一眼就看到；關掉視窗代理也會繼續跑。外觀和功能可以直接請代理幫你改，還有手機 App 能遠端查看。",
+      "url": "https://herdr.dev/",
+      "tags": [
+        "AI",
+        "寫程式",
+        "ADE",
+        "開源"
+      ],
+      "links": [
+        {
+          "label": "官網",
+          "url": "https://herdr.dev/"
+        },
+        {
+          "label": "GitHub（桌面版）",
+          "url": "https://github.com/herdrdev/herdr-app"
+        },
+        {
+          "label": "GitHub（終端機版）",
+          "url": "https://github.com/herdrdev/herdr"
+        }
+      ],
+      "hue": 45,
+      "image": "assets/picks/herdr.webp",
+      "logo": "assets/picks/logos/herdr.png"
+    },
+    {
+      "group": "ai",
       "name": "Google Antigravity",
       "author": "Google",
       "kind": "AI 代理開發平台",

@@ -230,4 +230,5 @@
   }
 
   window.Gallery = Gallery;
+  window.Lightbox = function (items, start) { lightbox().open(items, start || 0); };
 })();

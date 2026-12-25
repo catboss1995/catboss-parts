@@ -86,7 +86,7 @@
         '<div class="footer-brand"><strong>' + esc(site.name) + '</strong><p>' + esc(site.tagline || '') + '</p></div>' +
         '<div class="footer-links"><a href="./#explore">全部軟體</a><a href="./#showcase">作品展示</a><a href="knowledge.html">知識專區</a>' +
           (site.github ? '<a href="' + esc(site.github) + '" rel="noopener">GitHub</a>' : '') + '</div>' +
-        '<p class="footer-copy">© ' + new Date().getFullYear() + ' ' + esc(site.author || site.name) + ' · 本站軟體皆為作者自行開發，免費提供下載。</p>';
+        '<p class="footer-copy">© ' + new Date().getFullYear() + ' ' + esc(site.author || site.name) + ' · 「作品」由貓大開發，免費下載；「推薦」的軟體與網站為原作者所有，名稱與商標屬各自權利人。</p>';
     }
     var gh = $('#nav-gh');
     if (gh && site.github) gh.href = site.github;
@@ -551,7 +551,19 @@
   function inline(t) {
     return esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
   }
+  /* 文章配圖：點了放大；有 dark 的話深色模式換另一張 */
+  function imgOk(u) { return /^assets\/[\w\-./]+\.(webp|png|jpe?g|svg)$/.test(String(u || '')) ? String(u) : ''; }
+  function kbFig(f) {
+    if (!imgOk(f.img)) return '';
+    var size = f.w && f.h ? ' width="' + (+f.w) + '" height="' + (+f.h) + '"' : '', dark = imgOk(f.dark);
+    function tag(src, cls) { return '<img src="' + esc(src) + '"' + size + (cls ? ' class="' + cls + '"' : '') + ' alt="' + esc(f.caption || '') + '" loading="lazy" decoding="async">'; }
+    return '<figure class="kb-fig"><button type="button" class="kb-zoom" aria-label="放大圖片：' + esc(f.caption || '') + '">' +
+      tag(f.img, dark ? 'on-light' : '') + (dark ? tag(dark, 'on-dark') : '') + '</button>' +
+      (f.caption ? '<figcaption>' + esc(f.caption) + '</figcaption>' : '') + '</figure>';
+  }
   function kbBlock(b) {
+    if (b.img) return kbFig(b);
+    if (b.imgs) return '<div class="kb-figs n' + b.imgs.length + '">' + b.imgs.map(kbFig).join('') + '</div>';
     if (b.h) return '<h2>' + inline(b.h) + '</h2>';
     if (b.p) return '<p>' + inline(b.p) + '</p>';
     if (b.ol) return '<ol class="kb-steps">' + b.ol.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ol>';
@@ -740,6 +752,15 @@
             '</div>';
           reveal('.kb-article, .detail-side .panel');
           root.addEventListener('click', function (e) {
+            var z = e.target.closest('.kb-zoom');
+            if (z && window.Lightbox) {
+              var all = [].slice.call(root.querySelectorAll('.kb-zoom'));
+              window.Lightbox(all.map(function (x) {
+                var im = [].slice.call(x.querySelectorAll('img')).filter(function (i) { return i.offsetWidth; })[0] || x.querySelector('img');
+                return { src: im.getAttribute('src'), caption: im.alt };
+              }), all.indexOf(z));
+              return;
+            }
             var b = e.target.closest('.kb-copy'); if (!b) return;
             var t = b.getAttribute('data-copy');
             (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {

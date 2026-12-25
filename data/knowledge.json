@@ -22,7 +22,7 @@
       "title": "安裝還沒上架商店的瀏覽器擴充功能",
       "category": "install",
       "summary": "本站的擴充功能多半還沒上架商店，要用「載入未封裝項目」安裝。Chrome、Edge、Brave 和 Firefox 的步驟一次看懂。",
-      "updated": "2026-12-21",
+      "updated": "2026-12-25",
       "tags": [
         "擴充功能",
         "Chrome",
@@ -51,7 +51,20 @@
           ]
         },
         {
+          "img": "assets/kb/chrome-load.webp",
+          "w": 1200,
+          "h": 960,
+          "caption": "實際畫面：① 打開開發人員模式，② 按「載入未封裝項目」"
+        },
+        {
           "tip": "選資料夾時若跳出「找不到資訊清單檔」，代表選錯層了。打開資料夾看看，選到直接看得到 manifest.json 的那一層。"
+        },
+        {
+          "img": "assets/kb/folder.webp",
+          "w": 1280,
+          "h": 770,
+          "caption": "要選到直接看得到 manifest.json 的資料夾",
+          "dark": "assets/kb/folder-dark.webp"
         },
         {
           "h": "Firefox"
@@ -62,6 +75,13 @@
             "在網址列輸入 `about:debugging#/runtime/this-firefox`。",
             "按「**載入暫時附加元件**」，選擇下載的 xpi 檔。"
           ]
+        },
+        {
+          "img": "assets/kb/firefox.webp",
+          "w": 1280,
+          "h": 1019,
+          "caption": "Firefox 的三個步驟",
+          "dark": "assets/kb/firefox-dark.webp"
         },
         {
           "warn": "未經 Mozilla 簽章的附加元件只能「暫時」載入：關掉 Firefox 再打開後會消失，需要再照上面步驟載入一次。"
@@ -75,6 +95,12 @@
             "回到擴充功能頁面，在該擴充功能上按「**重新載入**」（圓形箭頭圖示）。",
             "重新整理正在使用它的網頁，新版就生效了。"
           ]
+        },
+        {
+          "img": "assets/kb/chrome-reload.webp",
+          "w": 880,
+          "h": 480,
+          "caption": "實際畫面：覆蓋檔案後，按這個圓形箭頭重新載入"
         }
       ],
       "cover": {
@@ -87,7 +113,7 @@
       "title": "下載後怎麼確認檔案沒被改過（SHA-256 檢查碼）",
       "category": "safety",
       "summary": "每個下載檔都附有 SHA-256 檢查碼。花十秒鐘比對，就能確定手上的檔案和作者發布的一模一樣。",
-      "updated": "2026-12-21",
+      "updated": "2026-12-25",
       "tags": [
         "SHA-256",
         "下載安全",
@@ -100,6 +126,20 @@
       "blocks": [
         {
           "p": "SHA-256 檢查碼就像檔案的指紋：檔案只要被改動一個位元組，算出來的檢查碼就會完全不同。本站每個軟體的介紹頁，在「下載」區下方都列有各個檔案的 SHA-256。"
+        },
+        {
+          "img": "assets/kb/hash.webp",
+          "w": 1280,
+          "h": 910,
+          "caption": "只差一個字，算出來的檢查碼就完全不一樣",
+          "dark": "assets/kb/hash-dark.webp"
+        },
+        {
+          "img": "assets/kb/site-sha.webp",
+          "w": 1216,
+          "h": 544,
+          "caption": "本站介紹頁的「下載」區，按鈕下面那一長串就是檢查碼",
+          "dark": "assets/kb/site-sha-dark.webp"
         },
         {
           "h": "Windows"
@@ -115,6 +155,13 @@
         },
         {
           "p": "把算出來的 Hash 和介紹頁上的檢查碼比對，每個字元都一樣才算通過（大小寫不影響）。"
+        },
+        {
+          "img": "assets/kb/terminal.webp",
+          "w": 1280,
+          "h": 898,
+          "caption": "把算出來的結果和介紹頁上的比對",
+          "dark": "assets/kb/terminal-dark.webp"
         },
         {
           "h": "macOS、Linux"
@@ -139,7 +186,7 @@
       "title": "Windows 跳出「Windows 已保護您的電腦」怎麼辦",
       "category": "safety",
       "summary": "個人開發者的安裝檔通常沒有付費的程式碼簽章，Windows 會先擋一下。確認檔案沒問題後，兩步就能繼續安裝。",
-      "updated": "2026-12-21",
+      "updated": "2026-12-25",
       "tags": [
         "Windows",
         "SmartScreen",
@@ -164,6 +211,13 @@
           ]
         },
         {
+          "img": "assets/kb/smartscreen.webp",
+          "w": 1280,
+          "h": 925,
+          "caption": "先按「其他資訊」，核對檔名後再按「仍要執行」",
+          "dark": "assets/kb/smartscreen-dark.webp"
+        },
+        {
           "h": "防毒軟體說它是病毒？"
         },
         {
@@ -179,6 +233,13 @@
         },
         {
           "warn": "只對確定來源的檔案這樣做。從不明網站、轉載站或聊天訊息拿到的安裝檔，即使檢查碼看起來很像，也不要按「仍要執行」。"
+        },
+        {
+          "img": "assets/kb/decide.webp",
+          "w": 1280,
+          "h": 854,
+          "caption": "不確定能不能執行時，照這張圖判斷",
+          "dark": "assets/kb/decide-dark.webp"
         }
       ],
       "cover": {
@@ -191,7 +252,7 @@
       "title": "免費申請 Google Gemini API 金鑰",
       "category": "ai",
       "summary": "LumiTranslate AI 和 HF Lens 的 AI 功能都可以用免費的 Gemini 金鑰。不用綁信用卡，三分鐘就能拿到。",
-      "updated": "2026-12-21",
+      "updated": "2026-12-25",
       "tags": [
         "Gemini",
         "API 金鑰",
@@ -206,6 +267,13 @@
           "p": "Gemini API 有免費方案，申請只需要一個 Google 帳號。拿到的金鑰貼進擴充功能的設定頁，就能使用 AI 翻譯、AI 摘要等功能。"
         },
         {
+          "img": "assets/kb/gemini.webp",
+          "w": 1280,
+          "h": 674,
+          "caption": "整個流程大約三分鐘",
+          "dark": "assets/kb/gemini-dark.webp"
+        },
+        {
           "h": "申請步驟"
         },
         {
@@ -215,6 +283,22 @@
             "複製產生的金鑰（一長串以 `AIza` 開頭的字）。",
             "打開擴充功能的設定頁，貼到 Gemini API Key 欄位，按「測試連線」確認可用後儲存。"
           ]
+        },
+        {
+          "imgs": [
+            {
+              "img": "assets/picks/aistudio.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "Google AI Studio"
+            }
+          ]
+        },
+        {
+          "img": "assets/kb/options-key.webp",
+          "w": 932,
+          "h": 380,
+          "caption": "以 HF Lens 設定頁為例：① 貼上金鑰，② 按「測試連線」"
         },
         {
           "links": [
@@ -233,6 +317,13 @@
             "免費方案有每分鐘、每天的次數上限。用量太大時會暫時失敗（錯誤碼 429），等一下再試即可。",
             "免費方案送出的內容，Google 可能會用來改進產品。機密或個人資料請不要丟進去。"
           ]
+        },
+        {
+          "img": "assets/kb/keysafe.webp",
+          "w": 1280,
+          "h": 600,
+          "caption": "金鑰外流，別人就能用掉你的額度",
+          "dark": "assets/kb/keysafe-dark.webp"
         }
       ],
       "cover": {
@@ -244,8 +335,8 @@
       "id": "ai-coding-tools",
       "title": "AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪",
       "category": "ai",
-      "summary": "Claude Code、Grok Build、Antigravity、OpenCode、Orca……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。",
-      "updated": "2026-12-21",
+      "summary": "Claude Code、Grok Build、Antigravity、OpenCode、Orca、Herdr……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。",
+      "updated": "2026-12-25",
       "tags": [
         "AI",
         "寫程式",
@@ -259,10 +350,33 @@
           "p": "現在的 AI 寫程式工具大多是「代理」（agent）：不只補一兩行程式，而是能讀整個專案、改好幾個檔案、自己執行指令和測試。差別主要在你用什麼介面跟它合作。"
         },
         {
+          "img": "assets/kb/aitypes.webp",
+          "w": 1280,
+          "h": 1029,
+          "caption": "三大類一次看懂",
+          "dark": "assets/kb/aitypes-dark.webp"
+        },
+        {
           "h": "1. CLI 代理：在終端機裡工作"
         },
         {
           "p": "例如 **Claude Code**、**OpenCode**。在專案資料夾打開終端機，用文字交代任務，它會直接修改檔案、跑指令。不綁定編輯器，搭配任何工具都行，適合習慣終端機的人。"
+        },
+        {
+          "imgs": [
+            {
+              "img": "assets/picks/claude-code.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "Claude Code"
+            },
+            {
+              "img": "assets/picks/opencode.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "OpenCode"
+            }
+          ]
         },
         {
           "h": "2. AI 編輯器：在 IDE 裡工作"
@@ -271,10 +385,49 @@
           "p": "例如 **Grok Build**（原 Cursor）、**Google Antigravity**。整個編輯器圍繞 AI 設計，可以一邊看程式碼、一邊把任務交給代理，改了哪些地方一目了然。剛開始接觸 AI 寫程式的人最容易上手。"
         },
         {
+          "imgs": [
+            {
+              "img": "assets/picks/cursor.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "Grok Build（原 Cursor）"
+            },
+            {
+              "img": "assets/picks/antigravity.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "Google Antigravity"
+            }
+          ]
+        },
+        {
           "h": "3. ADE：同時指揮好幾個代理"
         },
         {
-          "p": "ADE 是 Agent Development Environment（代理開發環境）。例如 **Orca**，可以同時開好幾個 CLI 代理，各自在獨立的 git worktree 裡做不同任務，互不干擾，再統一檢查成果。適合任務多、想平行處理的時候。"
+          "p": "ADE 是 Agent Development Environment（代理開發環境）。例如 **Orca**、**Herdr**，可以同時開好幾個 CLI 代理，各自做不同任務（Orca 會幫每個代理開獨立的 git worktree），互不干擾，再統一檢查成果。適合任務多、想平行處理的時候。"
+        },
+        {
+          "img": "assets/kb/ade.webp",
+          "w": 1280,
+          "h": 838,
+          "caption": "一個人同時指揮好幾個代理",
+          "dark": "assets/kb/ade-dark.webp"
+        },
+        {
+          "imgs": [
+            {
+              "img": "assets/picks/orca.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "Orca ADE"
+            },
+            {
+              "img": "assets/picks/herdr.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "Herdr"
+            }
+          ]
         },
         {
           "h": "模型從哪裡來"
@@ -284,6 +437,28 @@
             "**雲端模型**：Claude、GPT、Gemini 等，能力最強，通常依用量或訂閱付費。",
             "**本機模型**：用 **Ollama** 或 **LM Studio** 在自己電腦上跑開源模型，免費、資料不出門，但吃顯示卡與記憶體。",
             "**模型入口**：**OpenRouter** 一個金鑰就能切換幾百種模型，也有免費模型可以試。"
+          ]
+        },
+        {
+          "imgs": [
+            {
+              "img": "assets/picks/ollama.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "Ollama"
+            },
+            {
+              "img": "assets/picks/lmstudio.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "LM Studio"
+            },
+            {
+              "img": "assets/picks/openrouter.webp",
+              "w": 800,
+              "h": 500,
+              "caption": "OpenRouter"
+            }
           ]
         },
         {

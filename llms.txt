@@ -54,4 +54,4 @@
 - [下載後怎麼確認檔案沒被改過（SHA-256 檢查碼）](https://catboss-parts.pages.dev/article-verify-sha256)：每個下載檔都附有 SHA-256 檢查碼。花十秒鐘比對，就能確定手上的檔案和作者發布的一模一樣。
 - [Windows 跳出「Windows 已保護您的電腦」怎麼辦](https://catboss-parts.pages.dev/article-windows-smartscreen)：個人開發者的安裝檔通常沒有付費的程式碼簽章，Windows 會先擋一下。確認檔案沒問題後，兩步就能繼續安裝。
 - [免費申請 Google Gemini API 金鑰](https://catboss-parts.pages.dev/article-gemini-api-key)：LumiTranslate AI 和 HF Lens 的 AI 功能都可以用免費的 Gemini 金鑰。不用綁信用卡，三分鐘就能拿到。
-- [AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪](https://catboss-parts.pages.dev/article-ai-coding-tools)：Claude Code、Grok Build、Antigravity、OpenCode、Orca……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。
+- [AI 寫程式工具怎麼挑：CLI 代理、AI 編輯器、ADE 差在哪](https://catboss-parts.pages.dev/article-ai-coding-tools)：Claude Code、Grok Build、Antigravity、OpenCode、Orca、Herdr……名字一大堆。用「在哪裡工作」來分，三大類一次看懂，再挑適合自己的。

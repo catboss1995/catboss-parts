@@ -14,8 +14,8 @@ body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f3f
 body:before{content:"";position:absolute;right:-180px;top:-220px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,#ff8a3d55,#ff3d6e22 45%,transparent 70%)}
 .l{position:absolute;left:70px;top:64px;width:${shot ? 600 : 1000}px}
 .k{display:flex;align-items:center;gap:12px;font-family:Unbounded;font-weight:700;font-size:18px;letter-spacing:.22em;color:#ff5b1f}
-.k i{width:40px;height:40px;border-radius:12px;background:linear-gradient(120deg,#ff8a3d,#ff5b1f 45%,#ff3d6e);display:grid;place-items:center}
-.k svg{width:22px;height:22px;color:#fff}
+.k i{width:60px;height:60px}
+.k img{width:100%;height:100%;display:block}
 .ic{width:96px;height:96px;border-radius:24px;margin-top:46px;box-shadow:0 10px 26px #0002;background:#fff;object-fit:contain}
 h1{margin-top:${icon ? 26 : 70}px;font-size:${title.length > 16 ? 50 : 62}px;font-weight:900;line-height:1.2;letter-spacing:-.01em}
 p{margin-top:20px;font-size:25px;line-height:1.55;color:#5a524a;font-weight:500;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -26,7 +26,7 @@ p{margin-top:20px;font-size:25px;line-height:1.55;color:#5a524a;font-weight:500;
 .s img{max-width:94%;max-height:94%;border-radius:10px}
 .by{position:absolute;right:56px;bottom:40px;font-size:18px;color:#7a726a;font-weight:700}
 </style></head><body>
-<div class="l"><div class="k"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/></svg></i>${esc(kicker)}</div>
+<div class="l"><div class="k"><i><img src="assets/logo.svg"></i>${esc(kicker)}</div>
 ${icon ? `<img class="ic" src="${esc(icon)}">` : ''}<h1>${title}</h1><p>${esc(sub)}</p></div>
 ${shot ? `<div class="s"><img src="${esc(shot)}"></div>` : ''}
 <div class="c">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>

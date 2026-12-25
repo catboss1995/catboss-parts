@@ -53,8 +53,7 @@ img { max-width: 100%; }
   border: 1px solid rgba(255,255,255,.7); border-radius: 999px; box-shadow: 0 1px 0 rgba(23,19,15,.04), 0 10px 30px -18px rgba(23,19,15,.35); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 900; letter-spacing: .02em; white-space: nowrap; min-width: 0; }
 .brand span[data-site-name] { overflow: hidden; text-overflow: ellipsis; }
-.brand-mark { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: #fff; background: var(--grad); box-shadow: 0 6px 14px -6px rgba(255,91,31,.8); }
-.brand-mark svg { width: 20px; height: 20px; }
+.brand-mark { flex-shrink: 0; width: 42px; height: 42px; background: currentColor; -webkit-mask: url(logo.svg) center / contain no-repeat; mask: url(logo.svg) center / contain no-repeat; } /* LOGO 是單色線稿，跟著文字顏色變深淺 */
 .nav-links { display: flex; gap: 4px; margin-left: 8px; }
 .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: .92rem; padding: 7px 14px; border-radius: 999px; transition: color .2s, background-color .2s; }
 .nav-links a:hover { color: var(--ink); background: rgba(23,19,15,.05); }
@@ -738,6 +737,19 @@ html[data-theme="dark"] .nomoney-text .nomoney-kicker { color: #b6a8e0; }
 .kb-note.is-tip strong { color: #23865a; }
 .kb-note.is-warn { background: rgba(255,91,31,.07); border-color: rgba(255,91,31,.3); }
 .kb-note.is-warn strong { color: var(--accent); }
+.kb-fig { margin: 4px auto 22px; max-width: 640px; }
+.kb-zoom { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface-2); cursor: zoom-in; transition: box-shadow .25s, transform .25s var(--ease); }
+.kb-zoom:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -24px rgba(23,19,15,.55); }
+.kb-zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.kb-zoom img { display: block; width: 100%; height: auto; }
+.kb-fig figcaption { margin-top: 8px; text-align: center; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+.kb-fig .on-dark, html[data-theme="dark"] .kb-fig .on-light { display: none; }
+html[data-theme="dark"] .kb-fig .on-dark { display: block; }
+.kb-figs { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; margin: 4px auto 22px; }
+.kb-figs.n1 { grid-template-columns: 1fr; max-width: 640px; }
+.kb-figs.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kb-figs .kb-fig { margin: 0; width: 100%; }
+@media (max-width: 640px) { .kb-figs.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kb-figs.n3 .kb-fig:first-child { grid-column: 1 / -1; } }
 .kb-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .kb-rel { display: grid; gap: 8px; margin-top: 12px; }
 .kb-rel-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; text-decoration: none; color: var(--text); transition: background-color .2s; }
@@ -774,3 +786,5 @@ html[data-theme="dark"] .nav-links a[aria-current="page"] { background: rgba(255
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   .marquee-track { animation: none; }
 }
+@media (max-width: 640px) { .site-footer .footer-inner { padding-bottom: 84px; } } /* 讓出 TOP 按鈕的位置 */
+@media (max-width: 640px) { .kb-code pre { padding: 50px 18px 16px; } } /* 複製按鈕不壓到指令 */

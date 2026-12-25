@@ -45,6 +45,10 @@ for (const [i, sw] of (data.software || []).entries()) {
   }
 }
 
+for (const a of JSON.parse(readFileSync(join(root, 'data/knowledge.json'), 'utf8')).articles || [])
+  for (const f of (a.blocks || []).flatMap(b => b.imgs || (b.img ? [b] : [])))
+    for (const src of [f.img, f.dark].filter(Boolean)) if (!existsSync(join(root, src))) errors.push(`文章 ${a.id}: 找不到圖片 ${src}`);
+
 warns.forEach(w => console.warn('⚠ ' + w));
 errors.forEach(e => console.error('✗ ' + e));
 if (errors.length) process.exit(1);

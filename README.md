@@ -202,6 +202,8 @@ Cloudflare Pages 會把 `software.html?id=x` 轉成 `/software?id=x`，查詢參
     { "ol": ["步驟一", "步驟二"] },
     { "ul": ["重點一", "重點二"] },
     { "code": "可以一鍵複製的指令" },
+    { "img": "assets/kb/圖.webp", "dark": "assets/kb/圖-dark.webp", "w": 1280, "h": 720, "caption": "圖說（dark 可省略）" },
+    { "imgs": [{ "img": "assets/kb/a.webp", "caption": "並排兩到三張" }, { "img": "assets/kb/b.webp" }] },
     { "tip": "綠色的小提醒" },
     { "warn": "橘色的注意事項" },
     { "links": [{ "label": "按鈕文字", "url": "https://..." }] }
