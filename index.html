@@ -113,13 +113,13 @@
     <!-- 跑馬燈標籤 -->
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
 
-    <!-- 捲動 3D 動畫：拆開貓頭（assets/journey3d.js）。沒有 WebGL、省流量或減少動態時整區不顯示 -->
+    <!-- 捲動 3D 動畫：拆開貓大（assets/journey3d.js）。沒有 WebGL、省流量或減少動態時整區不顯示 -->
     <script>(function(){try{var c=document.createElement('canvas'),n=navigator.connection;if(matchMedia('(prefers-reduced-motion: reduce)').matches||(n&&n.saveData)||!window.WebGL2RenderingContext||!c.getContext('webgl2'))return;document.documentElement.classList.add('has-journey');}catch(e){}})();</script>
-    <section class="journey" id="journey" aria-label="捲動動畫：拆開貓頭看看裡面的零件">
+    <section class="journey" id="journey" aria-label="捲動動畫：拆開長角烏鴉的頭，看看裡面的零件">
       <div class="journey-stage">
         <canvas id="journey-canvas" aria-hidden="true"></canvas>
         <div class="journey-beat is-first is-on" data-on="0,0,.13,.21">
-          <p class="journey-kicker">INSIDE THE CAT</p>
+          <p class="journey-kicker">INSIDE CATBOSS</p>
           <h2>貓大的腦袋裡<br>裝了什麼？</h2>
           <p>往下捲，把它拆開來看看。</p>
         </div>
@@ -192,6 +192,22 @@
         <div id="pick-list"></div>
       </div>
     </section>
+
+    <!-- 會動的插畫：No Money, No Commission!（assets/nomoney.js），沒有 WebGL 或減少動態時顯示靜態圖 -->
+    <section class="wrap" aria-labelledby="nomoney-title">
+      <div class="nomoney">
+        <button type="button" class="nomoney-art" id="nomoney-art" aria-label="點一下，讓貓大拍桌">
+          <img src="assets/art/no-money.webp" width="1600" height="977" loading="lazy" decoding="async" alt="貓大的插畫：戴聖誕帽的長角烏鴉拍著桌子，對面的獸人遞出信用卡，下方手寫字 No Money, No Commission!">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+        <div class="nomoney-text">
+          <p class="nomoney-kicker">HOUSE RULES</p>
+          <h2 id="nomoney-title">軟體免費，<br>委託要付錢。</h2>
+          <p>這隻長角烏鴉就是貓大。小工具隨你下載，想請我畫圖，記得帶錢包。</p>
+          <p class="nomoney-tip">點一下畫面，貓大會拍桌</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer"><div class="wrap footer-inner" id="footer"><!--pre:footer--><div class="footer-brand"><strong>貓大的零件開發鋪</strong><p>貓大親手做的小工具、擴充功能與軟體，免費下載。</p></div><div class="footer-links"><a href="./#explore">全部軟體</a><a href="./#showcase">作品展示</a><a href="knowledge.html">知識專區</a><a href="https://github.com/catboss1995" rel="noopener">GitHub</a></div><p class="footer-copy">© 2026 貓大 · 本站軟體皆為作者自行開發，免費提供下載。</p><!--/pre:footer--></div></footer>
@@ -224,6 +240,16 @@
           import('./assets/journey3d.js').catch(function () { document.documentElement.classList.remove('has-journey'); });
         }, { rootMargin: '60% 0px' });
         addEventListener('load', function () { io.observe(j); });
+      }
+      // 會動的插畫：快捲到時才載入
+      var n = document.getElementById('nomoney-art');
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var io2 = new IntersectionObserver(function (en) {
+          if (!en[0].isIntersecting) return;
+          io2.disconnect();
+          import('./assets/nomoney.js');
+        }, { rootMargin: '40% 0px' });
+        io2.observe(n);
       }
       if (matchMedia('(pointer: fine)').matches) {
         addEventListener('load', function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 2500 }); });

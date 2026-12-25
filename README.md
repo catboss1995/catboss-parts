@@ -11,7 +11,8 @@ assets/style.css      樣式
 assets/icons/         軟體圖示
 assets/screenshots/   軟體截圖（介紹頁以輪播＋全螢幕燈箱顯示）
 assets/gallery.js     截圖輪播與燈箱（可拖曳、觸控滑動、方向鍵、Esc）
-assets/journey3d.js   首頁捲動 3D 動畫「拆開貓頭」（捲到附近才載入）
+assets/journey3d.js   首頁捲動 3D 動畫「拆開貓大」（捲到附近才載入）
+assets/nomoney.js     會動的插畫「No Money, No Commission!」（圖檔與遮罩由 scripts/nomoney-mask.py 產生）
 assets/hero3d.js      首頁 3D 主視覺（three.js，從 jsDelivr CDN 載入；字型來自 Google Fonts）
 screenshots-inbox/    放原始截圖的暫存區（不進 git）
 release-assets/       要上傳到 GitHub Releases 的檔案（不進 git）
@@ -40,7 +41,7 @@ npx serve -l 8080
 
 - 首頁主視覺是 three.js 3D 零件場景（`assets/hero3d.js`），版本在 `index.html` 的 importmap 指定。載入失敗或不支援 WebGL 時會自動退回漸層背景。
 - 主視覺移出畫面或分頁切到背景時會暫停動畫；系統開啟「減少動態」時只顯示靜態畫面，淡入效果也會關閉。
-- 跑馬燈下面的「拆開貓頭」是捲動控制的 3D 動畫（`assets/journey3d.js`）：貓頭轉近 → 炸開 → 穿過齒輪隧道 → 工作台。螢幕自動取最近更新的 4 個軟體的第一張截圖。捲動長度改 `style.css` 的 `.has-journey .journey` 的 `height`，文字在 `index.html` 的 `#journey`。減少動態、省流量或不支援 WebGL2 時整區不顯示。
+- 跑馬燈下面的「拆開貓大」是捲動控制的 3D 動畫（`assets/journey3d.js`）：長角烏鴉轉近 → 炸開 → 穿過齒輪隧道 → 工作台。螢幕自動取最近更新的 4 個軟體的第一張截圖。捲動長度改 `style.css` 的 `.has-journey .journey` 的 `height`，文字在 `index.html` 的 `#journey`。減少動態、省流量或不支援 WebGL2 時整區不顯示。
 - 首頁「OUR WORKS」區塊會從每個軟體取前兩張截圖，輪流排成環形輪播（推薦的軟體排前面），點中間那張進介紹頁。
 - 右上角的月亮／太陽按鈕切換亮色與「星空暗色」皮膚（`assets/theme.js`）。選擇會記在瀏覽器裡；沒選過就跟著系統的深色模式。暗色時背景會畫閃爍的星星與流星，分頁切到背景時暫停。
 - 內容區最寬 1440px（`style.css` 的 `--maxw`）。
