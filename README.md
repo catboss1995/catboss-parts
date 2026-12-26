@@ -234,4 +234,4 @@ node scripts/prerender.mjs
 也會順便產生手機用小張截圖（`assets/screenshots/sm/`）和社群分享縮圖（`assets/og/`）。
 
 需要 Playwright 和 sharp。沒有全域安裝的話，先 `npm i -g playwright sharp`，或設定 `PLAYWRIGHT_FROM`、`SHARP_FROM` 指向任一個裝了它們的專案的 package.json。
-產生的 `index.html`、`software-*.html`、`article-*.html` 要一起提交。舊網址 `software.html?id=…`、`knowledge.html?a=…` 仍然可以用。
+產生的 `index.html`、`knowledge.html`、`404.html`、`software-*.html`、`article-*.html` 要一起提交。舊網址 `software.html?id=…`、`knowledge.html?a=…` 仍然可以用。

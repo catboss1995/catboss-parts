@@ -2,6 +2,8 @@
   "site": {
     "name": "貓大的零件開發鋪",
     "tagline": "貓大親手做的小工具、擴充功能與軟體，免費下載。",
+    "title": "貓大的零件開發鋪｜免費瀏覽器擴充功能與軟體下載",
+    "description": "貓大親手做的免費軟體：繪師委託管理、AI 網頁翻譯、隱藏 Pinterest 廣告、Hugging Face 中文助手。每個下載都附檢查碼，還有安裝教學、AI 工具與程式史文章。",
     "author": "貓大",
     "github": "https://github.com/catboss1995",
     "portfolio": "https://catboss1995.github.io/ravBoss.com/",
@@ -27,6 +29,7 @@
   "software": [
     {
       "id": "lumina-craft",
+      "headline": "免費的繪師委託管理 App",
       "name": "靈光閣 Lumina Craft",
       "category": "desktop",
       "icon": "assets/icons/lumina-craft.png",
@@ -242,6 +245,7 @@
     },
     {
       "id": "pinterest-adblock",
+      "headline": "隱藏 Pinterest 廣告的擴充功能",
       "name": "Pinterest Ad Blocker",
       "category": "browser-extension",
       "icon": "assets/icons/pinterest-adblock.png",
@@ -342,6 +346,7 @@
     },
     {
       "id": "lumitranslate-ai",
+      "headline": "免費 AI 網頁翻譯擴充功能",
       "name": "LumiTranslate AI",
       "category": "browser-extension",
       "icon": "assets/icons/lumitranslate-ai.png",
@@ -462,6 +467,7 @@
     },
     {
       "id": "hf-lens",
+      "headline": "Hugging Face 中文助手擴充功能",
       "name": "HF Lens",
       "category": "browser-extension",
       "icon": "assets/icons/hf-lens.png",

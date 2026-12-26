@@ -122,7 +122,7 @@
 
   function renderHome(data) {
     var site = data.site;
-    document.title = site.name;
+    document.title = site.title || site.name;
     var state = { cat: params().get('cat') || '', q: params().get('q') || '', sort: params().get('sort') || 'updated' };
     var qInput = $('#q'), heroQ = $('#hero-q'), sortSel = $('#sort');
     qInput.value = heroQ.value = state.q;
@@ -444,7 +444,7 @@
     }
 
     var c = catOf(data, sw.category);
-    document.title = sw.name + ' v' + sw.version + ' – ' + site.name;
+    document.title = sw.name + (sw.headline ? '：' + sw.headline : ' v' + sw.version) + ' – ' + site.name;
     var meta = document.querySelector('meta[name="description"]') || document.createElement('meta');
     meta.name = 'description';
     meta.content = sw.summary || '';
@@ -733,7 +733,7 @@
         }
 
         function article(a) {
-          document.title = a.title + ' – 知識專區 – ' + data.site.name;
+          document.title = a.title + ' – ' + data.site.name;
           var related = (a.related || []).map(function (sid) { return data.software.filter(function (s) { return s.id === sid; })[0]; }).filter(Boolean);
           var others = recent.filter(function (x) { return x.id !== a.id; }).sort(function (x, y) { return (y.category === a.category) - (x.category === a.category); }).slice(0, 5);
           root.innerHTML =

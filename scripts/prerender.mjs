@@ -2,6 +2,8 @@
 //   - 首頁：把軟體列表、分類、統計、頁尾寫進 index.html（瀏覽器載入後 app.js 仍會用最新資料重畫）
 //   - 每個軟體：software-<id>.html（網址 /software-<id>）
 //   - 每篇文章：article-<id>.html（網址 /article-<id>）
+//   - 知識專區：把文章列表寫進 knowledge.html（它同時是文章頁的範本，套用前會先清空）
+//   - 404.html：沒有這個檔案的話，Cloudflare Pages 會把打錯的網址都當成首頁
 //   - sitemap.xml、robots.txt、llms.txt
 //
 // 也會先執行 scripts/thumbs.mjs 產生手機用小張截圖。
@@ -21,6 +23,11 @@ const SITE_URL = 'https://parts.ravboss.tw';
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const data = JSON.parse(read('data/software.json'));
 const kb = JSON.parse(read('data/knowledge.json'));
+// 文章頁的範本：拿掉上次寫進 knowledge.html 的列表與搜尋資訊
+const kbTemplate = read('knowledge.html')
+  .replace(/<!--seo-->[\s\S]*?<!--\/seo-->\n?/, '')
+  .replace(/(<main class="wrap" id="kb">)[\s\S]*?(<\/main>)/, '$1\n    <p class="muted">載入中…</p>\n  $2')
+  .replace(/(<div class="wrap footer-inner" id="footer">)[\s\S]*?(<\/div><\/footer>)/, '$1$2');
 
 // 先補齊手機用小張截圖
 try {
@@ -45,6 +52,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
+  if (p === '/knowledge.html') { res.writeHead(200, { 'Content-Type': TYPES['.html'] }); return res.end(kbTemplate); }
   const file = normalize(join(ROOT, p));
   if (!file.startsWith(ROOT) || !existsSync(file)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
@@ -111,13 +119,14 @@ const clean = (html) => html.replace(/\s+class="(is-in|reveal)"/g, '').replace(/
   }
   html = html.replace(/(id="bento-latest" href=")[^"]*(")/, `$1${parts.latestHref}$2`);
   html = html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->\n?/, '');
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(data.site.title || data.site.name)}</title>`);
   html = html.replace('</head>', `<!--seo-->\n${headTags({
-    title: data.site.name,
-    description: data.site.tagline,
+    title: data.site.title || data.site.name,
+    description: data.site.description || data.site.tagline,
     path: '/',
     image: 'assets/og/home.jpg',
     schema: [
-      { '@context': 'https://schema.org', '@type': 'WebSite', name: data.site.name, url: abs('/'), inLanguage: 'zh-Hant-TW', description: data.site.tagline, author },
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: data.site.name, url: abs('/'), inLanguage: 'zh-Hant-TW', description: data.site.description || data.site.tagline, author },
       {
         '@context': 'https://schema.org', '@type': 'ItemList', name: '全部軟體',
         itemListElement: data.software.map((sw, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/software-${sw.id}`), name: sw.name })),
@@ -133,7 +142,7 @@ for (const f of readdirSync(ROOT)) if (/^(software|article)-.+\.html$/.test(f)) 
 for (const sw of data.software) {
   await grab(`/software.html?id=${encodeURIComponent(sw.id)}`, '#detail');
   const { detail, footer } = await page.evaluate(() => ({ detail: document.querySelector('#detail').innerHTML, footer: document.querySelector('#footer').innerHTML }));
-  const title = `${sw.name} v${sw.version} – ${data.site.name}`;
+  const title = `${sw.name}${sw.headline ? `：${sw.headline}` : ` v${sw.version}`} – ${data.site.name}`;
   const cat = data.categories.find((c) => c.id === sw.category);
   const schema = {
     '@context': 'https://schema.org',
@@ -158,6 +167,7 @@ for (const sw of data.software) {
     { '@type': 'ListItem', position: 2, name: sw.name, item: abs(`/software-${sw.id}`) },
   ] };
   let html = swTemplate
+    .replace(/\n  <meta name="robots"[^\n]*/, '')
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${headTags({ title, description: sw.summary, path: `/software-${sw.id}`, image: `assets/og/software-${sw.id}.jpg`, schema: [schema, crumbs] })}`)
     .replace('<body data-page="detail">', `<body data-page="detail" data-sw-id="${esc(sw.id)}">`)
     .replace(/(<main class="wrap" id="detail">)[\s\S]*?(<\/main>)/, `$1${clean(detail)}$2`)
@@ -166,24 +176,59 @@ for (const sw of data.software) {
 }
 
 // ---- 文章頁 ----
-const kbTemplate = read('knowledge.html');
 const blockText = (b) => [b.h, b.p, b.tip, b.warn, ...(b.ol || []), ...(b.ul || []), ...(b.table?.rows || []).flat()].filter((x) => typeof x === 'string').join(' ');
 for (const a of kb.articles) {
   await grab(`/knowledge.html?a=${encodeURIComponent(a.id)}`, '#kb');
   const { body, footer } = await page.evaluate(() => ({ body: document.querySelector('#kb').innerHTML, footer: document.querySelector('#footer').innerHTML }));
-  const title = `${a.title} – 知識專區 – ${data.site.name}`;
+  const title = `${a.title} – ${data.site.name}`;
   const schema = {
     '@context': 'https://schema.org', '@type': 'TechArticle', headline: a.title, description: a.summary,
     dateModified: a.updated, datePublished: a.updated, inLanguage: 'zh-Hant-TW', author, url: abs(`/article-${a.id}`),
+    mainEntityOfPage: abs(`/article-${a.id}`), image: abs('assets/og/knowledge.jpg'), publisher: author,
     keywords: (a.tags || []).join(', ') || undefined,
     articleBody: (a.blocks || []).map(blockText).join('\n').slice(0, 5000) || undefined,
   };
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首頁', item: abs('/') },
+    { '@type': 'ListItem', position: 2, name: '知識專區', item: abs('/knowledge') },
+    { '@type': 'ListItem', position: 3, name: a.title, item: abs(`/article-${a.id}`) },
+  ] };
   let html = kbTemplate
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${headTags({ title, description: a.summary, path: `/article-${a.id}`, type: 'article', image: 'assets/og/knowledge.jpg', schema: [schema] })}`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${headTags({ title, description: a.summary, path: `/article-${a.id}`, type: 'article', image: 'assets/og/knowledge.jpg', schema: [schema, crumbs] })}`)
     .replace(/<body data-page="knowledge">/, `<body data-page="knowledge" data-article-id="${esc(a.id)}">`)
     .replace(/(<main class="wrap" id="kb">)[\s\S]*?(<\/main>)/, `$1${clean(body)}$2`)
     .replace(/(<div class="wrap footer-inner" id="footer">)[\s\S]*?(<\/div><\/footer>)/, `$1${clean(footer)}$2`);
   writeFileSync(join(ROOT, `article-${a.id}.html`), html);
+}
+
+// ---- 知識專區列表 ----
+{
+  await grab('/knowledge.html', '#kb');
+  // 把「看更多文章」全部展開，搜尋引擎才找得到每一篇
+  while (await page.evaluate(() => { const b = document.querySelector('#kb-morebar'); if (!b || b.hidden) return false; b.querySelector('button').click(); return true; }));
+  const { body, footer } = await page.evaluate(() => ({ body: document.querySelector('#kb').innerHTML, footer: document.querySelector('#footer').innerHTML }));
+  const title = `知識專區 – ${data.site.name}`;
+  const recent = kb.articles.slice().reverse();
+  const seo = headTags({
+    title, path: '/knowledge', image: 'assets/og/knowledge.jpg',
+    description: '瀏覽器擴充功能安裝教學、下載檔案安全檢查、AI 工具怎麼選，以及程式語言與網路的歷史，用白話整理成一篇一篇的小知識。',
+    schema: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '知識專區', url: abs('/knowledge'), inLanguage: 'zh-Hant-TW', author,
+      mainEntity: { '@type': 'ItemList', itemListElement: recent.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/article-${a.id}`), name: a.title })) } }],
+  });
+  writeFileSync(join(ROOT, 'knowledge.html'), kbTemplate
+    .replace('</head>', () => `<!--seo-->\n${seo}\n<!--/seo-->\n</head>`)
+    .replace(/(<main class="wrap" id="kb">)[\s\S]*?(<\/main>)/, (m, a, b) => a + clean(body) + b)
+    .replace(/(<div class="wrap footer-inner" id="footer">)[\s\S]*?(<\/div><\/footer>)/, (m, a, b) => a + clean(footer) + b));
+
+  // 404：放在任何網址底下都要讀得到樣式，所以用 <base>
+  writeFileSync(join(ROOT, '404.html'), kbTemplate
+    .replace('<head>', '<head>\n  <base href="/">')
+    .replace(/<title>[^<]*<\/title>/, `<title>找不到這一頁 – ${esc(data.site.name)}</title>\n  <meta name="robots" content="noindex">`)
+    .replace('<body data-page="knowledge">', '<body data-page="404">')
+    .replace(' aria-current="page"', '')
+    .replace(/(<main class="wrap" id="kb">)[\s\S]*?(<\/main>)/, '$1\n    <div class="panel" style="margin-top:28px"><h1>找不到這一頁</h1><p>網址可能打錯，或頁面已經搬家。</p><p><a class="btn" href="/">回到首頁</a> <a class="btn btn-ghost" href="/knowledge">看看知識專區</a></p></div>\n  $2')
+    .replace(/(<div class="wrap footer-inner" id="footer">)[\s\S]*?(<\/div><\/footer>)/, (m, a, b) => a + clean(footer) + b)
+    .replace(/\s*<script src="assets\/(gallery|app)\.js" defer><\/script>/g, ''));
 }
 
 await browser.close();
@@ -191,7 +236,7 @@ server.close();
 
 // ---- sitemap / robots / llms ----
 const urls = [
-  ['/', new Date().toISOString().slice(0, 10)],
+  ['/', [...data.software, ...kb.articles].map((x) => x.updated).sort().at(-1)],
   ['/knowledge', kb.articles.map((a) => a.updated).sort().at(-1)],
   ...data.software.map((sw) => [`/software-${sw.id}`, sw.updated]),
   ...kb.articles.map((a) => [`/article-${a.id}`, a.updated]),
@@ -213,4 +258,4 @@ ${data.software.map((sw) => `- [${sw.name}](${abs(`/software-${sw.id}`)})（v${s
 
 ${kb.articles.map((a) => `- [${a.title}](${abs(`/article-${a.id}`)})：${a.summary}`).join('\n')}
 `);
-console.log(`prerendered: index, ${data.software.length} software, ${kb.articles.length} articles, sitemap/robots/llms`);
+console.log(`prerendered: index, ${data.software.length} software, ${kb.articles.length} articles, knowledge, 404, sitemap/robots/llms`);
