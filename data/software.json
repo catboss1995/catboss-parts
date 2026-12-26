@@ -34,7 +34,7 @@
       "release": {
         "repo": "catboss1995/lumina-craft-releases",
         "tagPrefix": "v",
-        "changelogUrl": "https://lumina-craft.pages.dev/changelog/"
+        "changelogUrl": "https://lumina.ravboss.tw/changelog/"
       },
       "version": "5.3.1",
       "updated": "2026-12-26",
@@ -53,7 +53,7 @@
         "離線"
       ],
       "featured": true,
-      "homepage": "https://lumina-craft.pages.dev/",
+      "homepage": "https://lumina.ravboss.tw/",
       "description": "靈光閣把委託排單看板、待收款、交稿月曆、個人門戶頁和認親卡冊放進同一個 App。打開工作台就知道進行中有幾件、7 天內要交幾件，扣掉手續費後實際拿到多少、時薪多少也都幫你算好。\n\n資料預設存在你自己的裝置，不用註冊、離線也能用；想多台裝置一起用，可以掃 QR 點對點直連，或接上你自己的 Firebase 專案即時同步。Windows、Android 與網頁版都免費。",
       "features": [
         "委託看板與工作台：依階段分欄拖曳，進度、工時一目了然",

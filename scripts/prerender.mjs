@@ -17,7 +17,7 @@ import { dirname, join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE_URL = 'https://catboss-parts.pages.dev';
+const SITE_URL = 'https://parts.ravboss.tw';
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const data = JSON.parse(read('data/software.json'));
 const kb = JSON.parse(read('data/knowledge.json'));

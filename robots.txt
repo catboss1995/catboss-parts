@@ -10,4 +10,4 @@ User-agent: PerplexityBot
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://catboss-parts.pages.dev/sitemap.xml
+Sitemap: https://parts.ravboss.tw/sitemap.xml

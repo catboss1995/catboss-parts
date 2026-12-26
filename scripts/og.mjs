@@ -30,7 +30,7 @@ p{margin-top:20px;font-size:25px;line-height:1.55;color:#5a524a;font-weight:500;
 ${icon ? `<img class="ic" src="${esc(icon)}">` : ''}<h1>${title}</h1><p>${esc(sub)}</p></div>
 ${shot ? `<div class="s"><img src="${esc(shot)}"></div>` : ''}
 <div class="c">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
-${shot ? '' : '<div class="by">貓大的零件開發鋪・catboss-parts.pages.dev</div>'}
+${shot ? '' : '<div class="by">貓大的零件開發鋪・parts.ravboss.tw</div>'}
 </body></html>`;
 }
 

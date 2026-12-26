@@ -51,4 +51,4 @@
 2. `node scripts/prerender.mjs` 通過（缺 sharp 的警告可以忽略）。
 3. 用瀏覽器看新文章：寬 1440 與 375、亮色與深色，圖片都載入，沒有左右捲動。
 4. 只提交這次的文章和重新產生的檔案，推到 `main`。推送被擋下就先合併遠端、重跑 1 和 2 再推，絕不強制推送。
-5. 等一到兩分鐘，確認線上 `https://catboss-parts.pages.dev/article-<id>` 打得開、內容正確。
+5. 等一到兩分鐘，確認線上 `https://parts.ravboss.tw/article-<id>` 打得開、內容正確。
