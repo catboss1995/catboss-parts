@@ -85,6 +85,7 @@
       f.innerHTML =
         '<div class="footer-brand"><strong>' + esc(site.name) + '</strong><p>' + esc(site.tagline || '') + '</p></div>' +
         '<div class="footer-links"><a href="./#explore">全部軟體</a><a href="./#showcase">作品展示</a><a href="knowledge.html">知識專區</a>' +
+          (site.portfolio ? '<a href="' + esc(site.portfolio) + '" rel="noopener">貓大的作品集與委託</a>' : '') +
           (site.github ? '<a href="' + esc(site.github) + '" rel="noopener">GitHub</a>' : '') + '</div>' +
         '<p class="footer-copy">© ' + new Date().getFullYear() + ' ' + esc(site.author || site.name) + ' · 「作品」由貓大開發，免費下載；「推薦」的軟體與網站為原作者所有，名稱與商標屬各自權利人。</p>';
     }

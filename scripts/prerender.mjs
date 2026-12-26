@@ -76,7 +76,7 @@ function headTags({ title, description, path, image, type = 'website', schema = 
   ].filter(Boolean).map((t) => '  ' + t).join('\n');
 }
 
-const author = { '@type': 'Person', name: data.site.author || '貓大', alternateName: 'CatBoss', url: data.site.github };
+const author = { '@type': 'Person', name: data.site.author || '貓大', alternateName: 'CatBoss', url: data.site.portfolio || data.site.github, sameAs: data.site.portfolio ? [data.site.github] : undefined };
 const firstShot = (sw) => (sw.screenshots || []).map((s) => (typeof s === 'string' ? s : s.src)).find(Boolean);
 
 const browser = await playwright.chromium.launch();
@@ -203,7 +203,7 @@ writeFileSync(join(ROOT, 'llms.txt'), `# ${data.site.name}
 > ${data.site.tagline}
 
 - 作者：${data.site.author}（CatBoss），台灣的獨立開發者，全部軟體免費下載。
-- GitHub：${data.site.github}
+${data.site.portfolio ? `- 作品集與繪圖委託：${data.site.portfolio}\n` : ''}- GitHub：${data.site.github}
 
 ## 軟體
 
