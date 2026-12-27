@@ -39,8 +39,8 @@
         "tagPrefix": "v",
         "changelogUrl": "https://lumina.ravboss.tw/changelog/"
       },
-      "version": "5.3.1",
-      "updated": "2026-12-26",
+      "version": "5.3.2",
+      "updated": "2026-12-27",
       "license": "免費",
       "platforms": [
         "Windows",
@@ -123,29 +123,29 @@
       ],
       "downloads": [
         {
-          "label": "下載 v5.3.1（Windows 安裝版）",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.1/LuminaCraft-Setup-5.3.1.exe",
-          "file": "LuminaCraft-Setup-5.3.1.exe",
+          "label": "下載 v5.3.2（Windows 安裝版）",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.2/LuminaCraft-Setup-5.3.2.exe",
+          "file": "LuminaCraft-Setup-5.3.2.exe",
           "size": "116 MB",
-          "sha256": "83b1db77f6a85fe9c8537da08a2a3142a53155bbe8153f07043108c83c3acd25"
+          "sha256": "cfe1bb1576ec7e3bebabf5e947a0d7169bf952c828e67671f54558bd5122b95f"
         },
         {
           "label": "Windows 免安裝版",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.1/LuminaCraft-Portable-5.3.1.exe",
-          "file": "LuminaCraft-Portable-5.3.1.exe",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.2/LuminaCraft-Portable-5.3.2.exe",
+          "file": "LuminaCraft-Portable-5.3.2.exe",
           "size": "93 MB",
-          "sha256": "9dcf0914c4a726482d234e8c801f082bdced193eca80221eb244b4ae658527b8"
+          "sha256": "be941887deea70e3af3a2541e00f476bd24d806f6c7c4494eb4b2d574aaf9948"
         },
         {
           "label": "Android APK",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.1/LuminaCraft-5.3.1.apk",
-          "file": "LuminaCraft-5.3.1.apk",
-          "size": "2.7 MB",
-          "sha256": "aad0beb9b290cebafaf8adb9fa56ea0becda21d755380bb98d1d67b759df5dda"
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.2/LuminaCraft-5.3.2.apk",
+          "file": "LuminaCraft-5.3.2.apk",
+          "size": "2.9 MB",
+          "sha256": "714dbafd905f850224cca2c3fb730d3784e3800a7a04437dc3439caff1408e22"
         },
         {
           "label": "瀏覽器採集外掛 v4.0.1",
-          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.1/LuminaClipper-Extension-4.0.1.zip",
+          "url": "https://github.com/catboss1995/lumina-craft-releases/releases/download/v5.3.2/LuminaClipper-Extension-4.0.1.zip",
           "file": "LuminaClipper-Extension-4.0.1.zip",
           "size": "27 KB",
           "sha256": "1f0e154d703e21772249fc7555f876873fffaa6b02abfc6175938775c07c3760"
@@ -157,6 +157,13 @@
         }
       ],
       "changelog": [
+        {
+          "version": "5.3.2",
+          "date": "2026-12-27",
+          "notes": [
+            "網頁版可以關閉造訪統計，範例作品也換新了。"
+          ]
+        },
         {
           "version": "5.3.1",
           "date": "2026-12-26",
