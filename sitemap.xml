@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://parts.ravboss.tw/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://parts.ravboss.tw/knowledge</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://parts.ravboss.tw/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://parts.ravboss.tw/knowledge</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://parts.ravboss.tw/software-lumina-craft</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://parts.ravboss.tw/software-pinterest-adblock</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://parts.ravboss.tw/software-lumitranslate-ai</loc><lastmod>2026-12-08</lastmod></url>
@@ -15,4 +15,5 @@
   <url><loc>https://parts.ravboss.tw/article-utf-8-history</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://parts.ravboss.tw/article-ruby-4-1-release</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://parts.ravboss.tw/article-ai-attacks-test-sites</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://parts.ravboss.tw/article-ai-model-vram-gguf</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>

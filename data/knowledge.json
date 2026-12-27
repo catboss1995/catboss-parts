@@ -1035,6 +1035,199 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ai-model-vram-gguf",
+      "title": "我的顯卡跑得動這個 AI 模型嗎？看懂 8B、Q4_K_M 和 GGUF",
+      "category": "ai",
+      "summary": "想在自己電腦跑 AI 模型，先看檔案大小，再加上對話要用的記憶體。用一個 8B 模型實際算一遍，順便看懂檔名裡的 8B、Q4_K_M 和 GGUF。",
+      "updated": "2026-12-27",
+      "tags": [
+        "AI 模型",
+        "VRAM",
+        "GGUF",
+        "Hugging Face"
+      ],
+      "related": [
+        "hf-lens"
+      ],
+      "cover": {
+        "word": "GGUF",
+        "sub": "VRAM · 8B · Q4_K_M"
+      },
+      "blocks": [
+        {
+          "p": "快速判斷的方法：**模型檔案大小＋對話要用的記憶體，要小於顯示卡的記憶體**。以 8B 的模型為例，選 Q4_K_M 版本、聊短一點的對話，8 GB 的顯示卡就放得下。"
+        },
+        {
+          "p": "顯示卡自己的記憶體叫 **VRAM**，也常簡稱「顯存」。模型整個放得進去，跑起來才快；放不下的部分得改放到電腦的主記憶體，通常會慢很多。"
+        },
+        {
+          "h": "先看懂檔名"
+        },
+        {
+          "img": "assets/kb/gguf-filename.webp",
+          "dark": "assets/kb/gguf-filename-dark.webp",
+          "w": 1280,
+          "h": 878,
+          "caption": "以 Qwen3-8B 的官方檔案為例"
+        },
+        {
+          "ul": [
+            "**8B**：B 是 billion（十億），8B 就是大約 80 億個參數。參數是模型學到的數字，越多就越占空間。",
+            "**Q4_K_M**：Q 代表**量化**，也就是用比較粗略的數字來存參數，換取更小的檔案。Q 後面的數字越小，檔案越小，也越可能影響回答品質。",
+            "**GGUF**：為 llama.cpp 這套執行程式設計的檔案格式，Ollama、LM Studio 也能用。一般人在自己電腦上聊天，找這種檔案最方便。",
+            "**safetensors**：另一種常見格式，多半是原版模型，通常搭配 Python 工具使用。"
+          ]
+        },
+        {
+          "h": "第一步：看檔案多大"
+        },
+        {
+          "p": "原版模型大多用 16 位元存每個參數，等於一個參數占 2 個位元組。所以「幾 B」乘以 2，就是原版大約需要的 GB 數，8B 約為 16 GB。量化之後會小很多："
+        },
+        {
+          "img": "assets/kb/gguf-size.webp",
+          "dark": "assets/kb/gguf-size-dark.webp",
+          "w": 1280,
+          "h": 682,
+          "caption": "Q4_K_M 的大小不到原版的三分之一"
+        },
+        {
+          "p": "在 Hugging Face 的模型頁打開「Files and versions」，就能看到每個檔案的實際大小。檔案如果拆成好幾份，要全部加起來。"
+        },
+        {
+          "h": "第二步：加上對話的記憶體"
+        },
+        {
+          "p": "模型得記住前面聊過的內容，這些也放在顯存裡。能記多長叫**上下文長度**，單位是 token，也就是模型讀寫文字時切成的小片段。設得越長，占得越多。"
+        },
+        {
+          "img": "assets/kb/gguf-context.webp",
+          "dark": "assets/kb/gguf-context-dark.webp",
+          "w": 1280,
+          "h": 762,
+          "caption": "依模型設定檔計算，對話記憶以 16 位元儲存"
+        },
+        {
+          "p": "這也是「檔案明明放得下，卻還是跑不動」的常見原因。Ollama 在顯存不到 24 GiB 的電腦上，預設只開 4K 的長度，自己調高之前要先算一下。"
+        },
+        {
+          "h": "8B 模型該選哪一個"
+        },
+        {
+          "table": {
+            "head": [
+              "顯示卡記憶體",
+              "可以先試",
+              "對話長度"
+            ],
+            "rows": [
+              [
+                "8 GB",
+                "Q4_K_M（5.0 GB）",
+                "從 4K 開始"
+              ],
+              [
+                "12 GB",
+                "Q8_0（8.7 GB），或 Q4_K_M",
+                "Q8_0 用 4K，Q4_K_M 可到 32K"
+              ],
+              [
+                "16 GB",
+                "Q8_0（8.7 GB）",
+                "可到 32K"
+              ],
+              [
+                "24 GB",
+                "原版（16.4 GB）",
+                "可到 32K"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "這張表是照上面的數字推算的，沒有逐張顯示卡實測。螢幕畫面、瀏覽器和遊戲也會用掉顯存，最好多留 1 GB 以上。"
+        },
+        {
+          "p": "不知道選哪個量化版本，就從 **Q4_K_M** 開始。用 Ollama 執行 Hugging Face 上的模型時，有這個版本就會預設選它。覺得回答品質不夠好、顯存又有剩，再換 Q5、Q6 或 Q8。"
+        },
+        {
+          "h": "實際跑跑看"
+        },
+        {
+          "ol": [
+            "安裝 Ollama，打開終端機，執行下面第一行指令。第一次會下載約 5 GB 的檔案。",
+            "模型開始回答後，另外開一個終端機視窗，執行第二行指令。",
+            "看 `PROCESSOR` 那一欄：`100% GPU` 代表整個放進顯示卡了；出現 `CPU/GPU` 的比例，代表有一部分放到主記憶體。"
+          ]
+        },
+        {
+          "code": "ollama run hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M"
+        },
+        {
+          "code": "ollama ps"
+        },
+        {
+          "p": "沒有完全放進顯示卡時，先把上下文長度調短，再換小一點的量化版本，最後才考慮換參數比較少的模型。"
+        },
+        {
+          "h": "下載前再看兩件事"
+        },
+        {
+          "ul": [
+            "**授權**：能免費下載，不代表能拿來做生意。模型頁會標示授權，有些只允許研究或非商業用途。",
+            "**檔案格式**：副檔名是 `.pt`、`.pth`、`.pkl` 的檔案多半用 pickle 格式，載入時可能執行藏在裡面的程式碼。只下載信任的來源，有 safetensors 或 GGUF 就優先選。"
+          ]
+        },
+        {
+          "tip": "不想自己算的話，本站的 HF Lens 會在 Hugging Face 模型頁上方用中文列出原版與 4-bit 的顯存估算，以及能不能商用。它給的是估算值，下載前還是要對一下檔案大小和授權原文。"
+        },
+        {
+          "sources": [
+            {
+              "label": "Qwen：Qwen3-8B-GGUF 官方檔案清單",
+              "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/main"
+            },
+            {
+              "label": "Qwen：Qwen3-8B 模型設定檔",
+              "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json"
+            },
+            {
+              "label": "Hugging Face：模型記憶體怎麼估、對話快取怎麼算",
+              "url": "https://huggingface.co/docs/transformers/llm_tutorial_optimization"
+            },
+            {
+              "label": "Hugging Face：GGUF 格式與量化類型",
+              "url": "https://huggingface.co/docs/hub/gguf"
+            },
+            {
+              "label": "Hugging Face：用 Ollama 執行 GGUF 模型",
+              "url": "https://huggingface.co/docs/hub/ollama"
+            },
+            {
+              "label": "llama.cpp：量化工具說明",
+              "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md"
+            },
+            {
+              "label": "Ollama：上下文長度",
+              "url": "https://docs.ollama.com/context-length"
+            },
+            {
+              "label": "Ollama：常見問題（ollama ps）",
+              "url": "https://docs.ollama.com/faq"
+            },
+            {
+              "label": "Hugging Face：pickle 檔案的風險",
+              "url": "https://huggingface.co/docs/hub/security-pickle"
+            },
+            {
+              "label": "Hugging Face：模型授權",
+              "url": "https://huggingface.co/docs/hub/repositories-licenses"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

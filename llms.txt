@@ -60,3 +60,4 @@
 - [亂碼為什麼變少了？餐墊紙上誕生的 UTF-8](https://parts.ravboss.tw/article-utf-8-history)：以前開個檔案常常滿螢幕怪字，「許功蓋」三個字還會讓程式出錯。後來全世界的網頁幾乎都改用同一套編碼，它的雛形是 1992 年某天晚餐時寫在餐墊紙上的。
 - [Ruby 4.1 在聖誕節登場：省記憶體、多核心更快，也開始防量子電腦](https://parts.ravboss.tw/article-ruby-4-1-release)：程式語言 Ruby 又在 12 月 25 日準時推出新版。這次少用 16% 記憶體，多核心同時工作快了好幾倍，連 Windows 也有官方編譯好的版本了。
 - [AI 幫駭客找側門：被忘記的測試網站成了目標](https://parts.ravboss.tw/article-ai-attacks-test-sites)：Cloudflare 說 12 月以來的資安求救電話暴增，攻擊者開始用 AI 自動試探網站。最容易出事的往往是沒人在顧的測試版網址。有網站的人可以先檢查這五件事。
+- [我的顯卡跑得動這個 AI 模型嗎？看懂 8B、Q4_K_M 和 GGUF](https://parts.ravboss.tw/article-ai-model-vram-gguf)：想在自己電腦跑 AI 模型，先看檔案大小，再加上對話要用的記憶體。用一個 8B 模型實際算一遍，順便看懂檔名裡的 8B、Q4_K_M 和 GGUF。
