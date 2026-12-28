@@ -62,3 +62,5 @@
 - [AI 幫駭客找側門：被忘記的測試網站成了目標](https://parts.ravboss.tw/article-ai-attacks-test-sites)：Cloudflare 說 12 月以來的資安求救電話暴增，攻擊者開始用 AI 自動試探網站。最容易出事的往往是沒人在顧的測試版網址。有網站的人可以先檢查這五件事。
 - [我的顯卡跑得動這個 AI 模型嗎？看懂 8B、Q4_K_M 和 GGUF](https://parts.ravboss.tw/article-ai-model-vram-gguf)：想在自己電腦跑 AI 模型，先看檔案大小，再加上對話要用的記憶體。用一個 8B 模型實際算一遍，順便看懂檔名裡的 8B、Q4_K_M 和 GGUF。
 - [Pinterest 廣告怎麼擋？隱藏、封鎖和擴充功能一次看懂](https://parts.ravboss.tw/article-block-pinterest-ads)：Pinterest 沒有關閉廣告的開關，但可以隱藏單則廣告、封鎖廣告客戶，用電腦逛的話還能裝擴充功能。三種做法的步驟和限制都整理在這裡。
+- [網頁翻譯工具怎麼選？內建翻譯、雙語對照和 AI 翻譯差在哪](https://parts.ravboss.tw/article-webpage-translation-tools)：看外文網頁，先用瀏覽器內建翻譯就好；想對照原文或要更通順的譯文，再裝擴充功能。Chrome、Edge、Firefox 的用法和隱私差別一次整理。
+- [Flash 為什麼消失了？舊 Flash 遊戲和動畫現在怎麼看](https://parts.ravboss.tw/article-flash-history)：Flash 曾經撐起網頁動畫和小遊戲，2020 年底停止支援。它怎麼紅起來、為什麼退場，以及現在用 Ruffle 等工具安全重溫舊作品的方法。

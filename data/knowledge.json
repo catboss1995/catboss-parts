@@ -1431,6 +1431,347 @@
           ]
         }
       ]
+    },
+    {
+      "id": "webpage-translation-tools",
+      "title": "網頁翻譯工具怎麼選？內建翻譯、雙語對照和 AI 翻譯差在哪",
+      "category": "install",
+      "summary": "看外文網頁，先用瀏覽器內建翻譯就好；想對照原文或要更通順的譯文，再裝擴充功能。Chrome、Edge、Firefox 的用法和隱私差別一次整理。",
+      "updated": "2026-12-29",
+      "tags": [
+        "網頁翻譯",
+        "雙語對照",
+        "AI 翻譯",
+        "擴充功能"
+      ],
+      "related": [
+        "lumitranslate-ai"
+      ],
+      "cover": {
+        "word": "READ",
+        "sub": "BUILT-IN · BILINGUAL · AI"
+      },
+      "blocks": [
+        {
+          "p": "先講結論：**只想看懂大意，用瀏覽器內建的翻譯就夠了**，免費，也不用另外安裝。想邊看原文邊看譯文，或覺得機器翻譯太生硬，再考慮擴充功能和 AI 翻譯。"
+        },
+        {
+          "img": "assets/kb/translate-choose.webp",
+          "dark": "assets/kb/translate-choose-dark.webp",
+          "w": 1280,
+          "h": 1726,
+          "caption": "從你的需求往下找"
+        },
+        {
+          "h": "先試內建翻譯"
+        },
+        {
+          "ul": [
+            "**Chrome**：按網址列右側的「翻譯」圖示，或在網頁上按右鍵選翻譯。只想翻一小段，就先選取文字再按右鍵。",
+            "**Edge**：打開外文網頁時會自動詢問要不要翻譯。沒跳出來，就按網址列的翻譯圖示。想看回原文，選「顯示原始」。",
+            "**Firefox**：也有內建翻譯，支援繁體中文。它最大的不同是在你自己的電腦上翻譯。"
+          ]
+        },
+        {
+          "tip": "Chrome 沒有出現翻譯選項時，到「設定」→「語言」，確認「使用 Google 翻譯」有打開。Edge 也是在「設定」→「語言」裡調整。"
+        },
+        {
+          "h": "什麼時候需要雙語對照"
+        },
+        {
+          "p": "內建翻譯通常會把整頁換成中文，讀起來乾淨，但翻錯了不容易發現。雙語對照會把譯文放在原文旁邊或下面，適合學語言、讀技術文件，或是確認價格、規則這類不能看錯的內容。"
+        },
+        {
+          "img": "assets/kb/translate-bilingual.webp",
+          "dark": "assets/kb/translate-bilingual-dark.webp",
+          "w": 1280,
+          "h": 691,
+          "caption": "同一段內容的兩種呈現方式"
+        },
+        {
+          "h": "AI 翻譯比較好嗎？"
+        },
+        {
+          "p": "AI 模型會參考前後文，遇到長句、口語和語氣時，常常比較通順。代價是通常比較慢，免費額度也有上限，而且它可能漏掉一句，或把不確定的地方翻得很順，讓人看不出有錯。"
+        },
+        {
+          "p": "實際的做法是先用一般翻譯看過整頁，重要或看不懂的段落再交給 AI。合約、醫療和法律內容，不管用哪一種都要回頭核對原文。"
+        },
+        {
+          "h": "翻譯時，文字會傳去哪裡"
+        },
+        {
+          "img": "assets/kb/translate-privacy.webp",
+          "dark": "assets/kb/translate-privacy-dark.webp",
+          "w": 1280,
+          "h": 680,
+          "caption": "依照翻譯在哪裡進行來分"
+        },
+        {
+          "p": "大部分的翻譯服務都要把網頁文字傳到網路上處理。Firefox 的內建翻譯會先把語言模型下載到電腦，再直接在電腦上翻，Mozilla 不會知道你翻了什麼。"
+        },
+        {
+          "warn": "使用免費 AI 額度時要多留意。以 Gemini API 為例，條款寫明免費服務收到的內容會用來改進 Google 的產品，也可能有人工審閱，並要求不要送出敏感、機密或個人資料。公司文件和私人信件不要拿去翻。"
+        },
+        {
+          "h": "四種做法比一比"
+        },
+        {
+          "table": {
+            "head": [
+              "做法",
+              "要安裝嗎",
+              "適合",
+              "要注意"
+            ],
+            "rows": [
+              [
+                "Chrome、Edge 內建",
+                "不用",
+                "快速看懂大意",
+                "文字會傳到網路上"
+              ],
+              [
+                "Firefox 內建",
+                "不用",
+                "在意隱私",
+                "第一次要下載語言模型"
+              ],
+              [
+                "雙語對照擴充功能",
+                "要",
+                "學語言、核對原文",
+                "先看它要求的權限"
+              ],
+              [
+                "AI 翻譯",
+                "要，多半還要金鑰",
+                "長文和口語內容",
+                "有額度上限，也可能翻錯"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "想要雙語對照，可以試本站的工具"
+        },
+        {
+          "p": "本站的 **LumiTranslate AI** 是免費、開放原始碼的翻譯擴充功能，支援 Chrome、Edge 和 Firefox。它能把整頁變成雙語對照，預設用 Bing 和 Google 翻譯，不用申請金鑰。"
+        },
+        {
+          "ol": [
+            "到軟體頁下載並安裝，步驟見下方的安裝教學。",
+            "打開外文網頁，按 `Alt+T` 或右側的「文」按鈕。",
+            "想用 AI 翻譯，再到設定頁填入自己申請的免費金鑰。想留在電腦上處理，可以改接 Ollama。"
+          ]
+        },
+        {
+          "links": [
+            {
+              "label": "下載 LumiTranslate AI",
+              "url": "/software-lumitranslate-ai"
+            },
+            {
+              "label": "安裝教學",
+              "url": "/article-install-unpacked-extension"
+            },
+            {
+              "label": "申請 Gemini 金鑰",
+              "url": "/article-gemini-api-key"
+            }
+          ]
+        },
+        {
+          "p": "它也有不方便的地方：還沒上架商店，要手動安裝；Firefox 版每次重開瀏覽器後都要重新載入。只是偶爾看看外文網頁的話，內建翻譯會更省事。"
+        },
+        {
+          "sources": [
+            {
+              "label": "Google Chrome 說明：翻譯網頁與變更 Chrome 語言",
+              "url": "https://support.google.com/chrome/answer/173424?hl=zh-Hant"
+            },
+            {
+              "label": "Microsoft 支援：在 Edge 中使用 Microsoft 翻譯工具",
+              "url": "https://support.microsoft.com/zh-tw/edge/use-microsoft-translator-in-microsoft-edge-browser"
+            },
+            {
+              "label": "Firefox：網頁翻譯功能",
+              "url": "https://www.firefox.com/en-US/features/translate/"
+            },
+            {
+              "label": "Google：Gemini API 附加服務條款",
+              "url": "https://ai.google.dev/gemini-api/terms"
+            },
+            {
+              "label": "本站：LumiTranslate AI 功能與系統需求",
+              "url": "https://parts.ravboss.tw/software-lumitranslate-ai"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flash-history",
+      "title": "Flash 為什麼消失了？舊 Flash 遊戲和動畫現在怎麼看",
+      "category": "history",
+      "summary": "Flash 曾經撐起網頁動畫和小遊戲，2020 年底停止支援。它怎麼紅起來、為什麼退場，以及現在用 Ruffle 等工具安全重溫舊作品的方法。",
+      "updated": "2026-12-29",
+      "tags": [
+        "程式史",
+        "Flash",
+        "Ruffle",
+        "網頁遊戲"
+      ],
+      "related": [],
+      "cover": {
+        "word": "SWF",
+        "sub": "FLASH · 1996 · 2020"
+      },
+      "blocks": [
+        {
+          "p": "先回答最多人想知道的：**Adobe 的 Flash Player 已經不能用了，但很多舊作品還看得到**。最簡單的方法是到 Internet Archive 的網站直接播放，或安裝免費的模擬器 Ruffle。"
+        },
+        {
+          "p": "Flash 是一套做動畫和互動內容的工具，做好的作品要靠瀏覽器裡的 Flash Player 播放。這種替瀏覽器加功能的程式叫**外掛程式**。2000 年代的網頁小遊戲、動畫和影片，很多都靠它。"
+        },
+        {
+          "img": "assets/kb/flash-timeline.webp",
+          "dark": "assets/kb/flash-timeline-dark.webp",
+          "w": 1280,
+          "h": 1398,
+          "caption": "從畫圖軟體到退場"
+        },
+        {
+          "h": "一開始是給手寫電腦用的"
+        },
+        {
+          "p": "1993 年，Jonathan Gay 和 Charlie Jackson 成立 FutureWave，想替手寫電腦做畫圖軟體 SmartSketch。結果那種電腦沒有流行起來，他們只好把軟體搬到 Windows 和 Mac，跟大公司硬碰硬。"
+        },
+        {
+          "p": "1995 年夏天，很多人建議他們改做動畫，網路也剛開始普及。隔年 5 月，新產品 FutureSplash Animator 上市，微軟和迪士尼的網站都採用。1996 年 12 月公司賣給 Macromedia，產品改名為 **Flash 1.0**。"
+        },
+        {
+          "h": "為什麼會這麼紅"
+        },
+        {
+          "ul": [
+            "**檔案小**：撥接上網的年代，它能把動畫壓得很小。",
+            "**好上手**：不太會寫程式的人，也能做出會動、有聲音的作品。",
+            "**到處都能播**：只要裝了播放器，不同電腦看到的都差不多。"
+          ]
+        },
+        {
+          "p": "依照 Jonathan Gay 的回顧，到 2001 年，Flash 已經有 50 萬名開發者，播放器的使用者超過 3.25 億人。"
+        },
+        {
+          "h": "為什麼會消失"
+        },
+        {
+          "ul": [
+            "**手機不合用**：2010 年 4 月，賈伯斯發表公開信，說明 iPhone 和 iPad 不支援 Flash 的理由，包括安全、耗電、當機，以及它是為滑鼠設計的，不適合觸控。",
+            "**網頁自己就做得到**：HTML5 等開放標準成熟後，瀏覽器不用外掛也能播影片、做動畫。",
+            "**安全負擔**：外掛要一直修補漏洞，瀏覽器廠商也陸續淘汰外掛。"
+          ]
+        },
+        {
+          "img": "assets/kb/flash-usage.webp",
+          "dark": "assets/kb/flash-usage-dark.webp",
+          "w": 1280,
+          "h": 451,
+          "caption": "資料：Google 2017 年 7 月的公告，2014 年是依文中的「三年前」推算"
+        },
+        {
+          "p": "2017 年 7 月，Adobe 和 Apple、Google、Microsoft、Mozilla 等公司一起宣布退場計畫。Flash Player 在 2020 年 12 月 31 日停止支援，2021 年 1 月 12 日起，播放器會直接擋下 Flash 內容。"
+        },
+        {
+          "h": "現在怎麼重溫舊作品"
+        },
+        {
+          "img": "assets/kb/flash-play-now.webp",
+          "dark": "assets/kb/flash-play-now-dark.webp",
+          "w": 1280,
+          "h": 1342,
+          "caption": "看你想找什麼，挑一種就好"
+        },
+        {
+          "ul": [
+            "**Internet Archive**：這個數位圖書館從 2020 年開始收藏 Flash 動畫和遊戲，打開網頁就能播，不用裝外掛。",
+            "**Ruffle**：免費、開放原始碼的 Flash 模擬器，也就是模仿舊播放器的程式。它有 Chrome、Edge、Firefox、Safari 的擴充功能，也有 Windows、macOS、Linux 的桌面版。",
+            "**Flashpoint Archive**：保存網頁遊戲的非營利計畫，已收錄超過 20 萬件遊戲和動畫，要下載專用的啟動程式。"
+          ]
+        },
+        {
+          "p": "模擬器還沒有做到百分之百相容。Ruffle 官方說，用舊版程式語言 ActionScript 1、2 做的作品大多能跑，較新的 ActionScript 3 也有不少能玩，但仍可能遇到畫面或功能不對的情況。"
+        },
+        {
+          "warn": "看到網頁要你「更新 Flash Player」，不要下載。Adobe 早就停止提供，也提醒過非官方的版本是惡意軟體的常見來源。電腦裡如果還有舊的 Flash Player，請直接解除安裝。"
+        },
+        {
+          "h": "自己有舊網站怎麼辦"
+        },
+        {
+          "p": "網站主人可以在網頁裡加入 Ruffle，讓舊的 `.swf` 檔（Flash 作品的檔案格式）繼續播放，做法在 Ruffle 的下載頁。長期來看，重要的內容還是轉成影片或一般網頁比較保險。"
+        },
+        {
+          "p": "Flash 留下的提醒很實際：作品如果只能靠一家公司的軟體打開，那家公司停止支援時，作品也會跟著打不開。**重要的創作最好另外存一份通用格式。**"
+        },
+        {
+          "links": [
+            {
+              "label": "Ruffle 官方下載頁",
+              "url": "https://ruffle.rs/downloads"
+            },
+            {
+              "label": "Flashpoint Archive 官網",
+              "url": "https://flashpointarchive.org/"
+            }
+          ]
+        },
+        {
+          "sources": [
+            {
+              "label": "Jonathan Gay：Flash 的歷史，公司成立與 SmartSketch（網頁存檔）",
+              "url": "https://web.archive.org/web/20070106194202/http://www.adobe.com/macromedia/events/john_gay/page03.html"
+            },
+            {
+              "label": "Jonathan Gay：Flash 的歷史，FutureSplash 的誕生（網頁存檔）",
+              "url": "https://web.archive.org/web/20070107151634/http://www.adobe.com/macromedia/events/john_gay/page04.html"
+            },
+            {
+              "label": "維基百科：FutureWave Software",
+              "url": "https://en.wikipedia.org/wiki/FutureWave_Software"
+            },
+            {
+              "label": "Steve Jobs：Thoughts on Flash（網頁存檔）",
+              "url": "https://web.archive.org/web/20100531072734/http://www.apple.com/hotnews/thoughts-on-flash/"
+            },
+            {
+              "label": "Adobe：2017 年的退場公告",
+              "url": "https://blog.adobe.com/en/publish/2017/07/25/adobe-flash-update"
+            },
+            {
+              "label": "Adobe：Flash Player 停止支援說明（網頁存檔）",
+              "url": "https://web.archive.org/web/20201231235657/https://www.adobe.com/products/flashplayer/end-of-life.html"
+            },
+            {
+              "label": "Google：Chrome 告別 Flash",
+              "url": "https://blog.google/products-and-platforms/products/chrome/saying-goodbye-flash-chrome/"
+            },
+            {
+              "label": "Internet Archive：收藏 Flash 動畫",
+              "url": "https://blog.archive.org/2020/11/19/flash-animations-live-forever-at-the-internet-archive/"
+            },
+            {
+              "label": "Ruffle：相容程度",
+              "url": "https://ruffle.rs/compatibility"
+            },
+            {
+              "label": "Flashpoint Archive",
+              "url": "https://flashpointarchive.org/"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
