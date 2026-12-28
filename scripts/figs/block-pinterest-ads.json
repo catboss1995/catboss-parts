@@ -1,0 +1,5 @@
+{
+  "pin-ads-choose": "<h1>你想做到哪一步？</h1><div class=\"q\">{{icon:no}}只是不想再看到這一則</div><p class=\"dn\">↓ 按廣告上的「…」</p><div class=\"q fin\">隱藏 Pin</div><p style=\"height:26px\"></p><div class=\"q\">{{icon:user}}同一個廣告客戶一直出現</div><p class=\"dn\">↓ 到對方的個人檔案</p><div class=\"q fin\">封鎖廣告客戶</div><p style=\"height:26px\"></p><div class=\"q\">{{icon:shield}}用電腦逛，想把廣告都藏起來</div><p class=\"dn\">↓ 裝在瀏覽器裡</p><div class=\"q fin\">擋廣告的擴充功能</div>",
+  "pin-ads-privacy": "<h1>關掉廣告個人化，會怎樣？</h1><div class=\"two\"><div class=\"card good\"><p class=\"cap\">{{icon:ok}}會改變的</p><ul><li>少看你逛過哪些網站</li><li>少用合作夥伴給的資料</li><li>少分享你的活動紀錄</li></ul></div><div class=\"card bad\"><p class=\"cap\">{{icon:no}}不會改變的</p><ul><li>廣告還是會出現</li><li>首頁和搜尋結果都一樣</li><li>可能變得更不合你的興趣</li></ul></div></div><p class=\"note\">這項設定管的是資料怎麼用，沒有關閉廣告的開關</p>",
+  "pin-ads-gap": "<h1>擴充功能做了哪些事？</h1><div class=\"q\">{{icon:globe}}Pinterest 載入一批圖釘</div><p class=\"dn\">↓</p><div class=\"q\">{{icon:grid}}找出標著「贊助」「推廣」的圖釘</div><p class=\"dn\">↓</p><div class=\"q\">{{icon:no}}把它們藏起來，不刪除</div><p class=\"dn\">↓</p><div class=\"q fin\">{{icon:ok}}下面的圖釘往上補，不留空洞</div><p class=\"note\">全部在你的瀏覽器裡完成，不會另外傳資料出去</p>"
+}

@@ -61,3 +61,4 @@
 - [Ruby 4.1 在聖誕節登場：省記憶體、多核心更快，也開始防量子電腦](https://parts.ravboss.tw/article-ruby-4-1-release)：程式語言 Ruby 又在 12 月 25 日準時推出新版。這次少用 16% 記憶體，多核心同時工作快了好幾倍，連 Windows 也有官方編譯好的版本了。
 - [AI 幫駭客找側門：被忘記的測試網站成了目標](https://parts.ravboss.tw/article-ai-attacks-test-sites)：Cloudflare 說 12 月以來的資安求救電話暴增，攻擊者開始用 AI 自動試探網站。最容易出事的往往是沒人在顧的測試版網址。有網站的人可以先檢查這五件事。
 - [我的顯卡跑得動這個 AI 模型嗎？看懂 8B、Q4_K_M 和 GGUF](https://parts.ravboss.tw/article-ai-model-vram-gguf)：想在自己電腦跑 AI 模型，先看檔案大小，再加上對話要用的記憶體。用一個 8B 模型實際算一遍，順便看懂檔名裡的 8B、Q4_K_M 和 GGUF。
+- [Pinterest 廣告怎麼擋？隱藏、封鎖和擴充功能一次看懂](https://parts.ravboss.tw/article-block-pinterest-ads)：Pinterest 沒有關閉廣告的開關，但可以隱藏單則廣告、封鎖廣告客戶，用電腦逛的話還能裝擴充功能。三種做法的步驟和限制都整理在這裡。

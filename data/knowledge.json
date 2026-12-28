@@ -1228,6 +1228,209 @@
           ]
         }
       ]
+    },
+    {
+      "id": "block-pinterest-ads",
+      "title": "Pinterest 廣告怎麼擋？隱藏、封鎖和擴充功能一次看懂",
+      "category": "install",
+      "summary": "Pinterest 沒有關閉廣告的開關，但可以隱藏單則廣告、封鎖廣告客戶，用電腦逛的話還能裝擴充功能。三種做法的步驟和限制都整理在這裡。",
+      "updated": "2026-12-29",
+      "tags": [
+        "Pinterest",
+        "擋廣告",
+        "擴充功能",
+        "隱私設定"
+      ],
+      "related": [
+        "pinterest-adblock"
+      ],
+      "cover": {
+        "word": "ADS",
+        "sub": "PINTEREST · HIDE · BLOCK"
+      },
+      "blocks": [
+        {
+          "p": "先講結論：**Pinterest 的設定裡沒有辦法完全關閉廣告**，官方說明也是這樣寫的。偶爾看到一則很煩，用內建的「隱藏 Pin」就夠了；常用電腦逛、想把廣告都藏起來，就要靠瀏覽器的擴充功能，也就是裝在瀏覽器裡的小程式。"
+        },
+        {
+          "p": "Pinterest 的廣告是企業付費宣傳的圖釘（Pin），會混在首頁動態和搜尋結果裡，長得和一般圖釘很像。分辨的方法是看圖釘附近有沒有「贊助」、「推廣」這類小字。"
+        },
+        {
+          "img": "assets/kb/pin-ads-choose.webp",
+          "dark": "assets/kb/pin-ads-choose-dark.webp",
+          "w": 1280,
+          "h": 1342,
+          "caption": "依照你想做到的程度挑一種，也可以一起用"
+        },
+        {
+          "h": "方法一：隱藏這一則廣告"
+        },
+        {
+          "ol": [
+            "在廣告圖釘上按「**…**」（省略符號）。",
+            "選「**隱藏 Pin**」。"
+          ]
+        },
+        {
+          "p": "電腦和手機都不用另外裝東西。不過 Pinterest 會把這個動作當成意見回饋，用來挑更合你興趣的廣告，所以之後還是會看到別的廣告。"
+        },
+        {
+          "h": "方法二：封鎖廣告客戶"
+        },
+        {
+          "p": "老是看到同一家的廣告，可以直接封鎖它的帳號："
+        },
+        {
+          "ol": [
+            "點進那個廣告客戶的 Pinterest 個人檔案。",
+            "按「**…**」。企業帳號的按鈕在個人檔案右上角。",
+            "選「**封鎖**」，再按一次「封鎖」確認。"
+          ]
+        },
+        {
+          "p": "最多可以封鎖 1,000 個廣告客戶。對方不會收到通知，但如果來追蹤你或和你的圖釘互動，就會看到警示。封錯了，可以到「設定」→「社群權限」→「已封鎖的帳號」解除。"
+        },
+        {
+          "h": "關掉廣告個人化有用嗎？"
+        },
+        {
+          "p": "有用，但用途是保護隱私，廣告不會因此消失。"
+        },
+        {
+          "img": "assets/kb/pin-ads-privacy.webp",
+          "dark": "assets/kb/pin-ads-privacy-dark.webp",
+          "w": 1280,
+          "h": 685,
+          "caption": "關掉之後，改變的是挑廣告用的資料"
+        },
+        {
+          "ol": [
+            "在電腦登入 Pinterest，打開左下方的選單，按「**設定**」。",
+            "選「**隱私權和資料**」。",
+            "取消勾選「使用網站造訪資訊」、「使用合作夥伴資訊」、「分享活動以製作廣告報告」等項目。",
+            "按「**儲存**」。"
+          ]
+        },
+        {
+          "p": "手機 App 是點右下角的個人檔案照片，再點左上角的照片，就能進到「隱私權和資料」。每個地區看到的選項可能不一樣。"
+        },
+        {
+          "tip": "「調整推薦內容」是另一個功能，可以減少 AI 生成的圖釘，但官方說明寫明它不影響你看到的廣告。"
+        },
+        {
+          "h": "方法三：用擴充功能把廣告藏起來"
+        },
+        {
+          "p": "本站的 **Pinterest Ad Blocker** 就是為這件事做的，免費，可以用在電腦版的 Chrome、Edge 和 Brave。"
+        },
+        {
+          "img": "assets/kb/pin-ads-gap.webp",
+          "dark": "assets/kb/pin-ads-gap-dark.webp",
+          "w": 1280,
+          "h": 1069,
+          "caption": "Pinterest Ad Blocker 的運作方式"
+        },
+        {
+          "ol": [
+            "從本站的軟體頁下載 zip 檔，解壓縮到一個固定的資料夾。",
+            "在網址列輸入 `chrome://extensions`，打開「**開發人員模式**」。",
+            "按「**載入未封裝項目**」，選擇裡面有 `manifest.json` 的資料夾。",
+            "重新整理已經打開的 Pinterest 分頁。"
+          ]
+        },
+        {
+          "links": [
+            {
+              "label": "下載 Pinterest Ad Blocker",
+              "url": "/software-pinterest-adblock"
+            },
+            {
+              "label": "看圖解安裝教學",
+              "url": "/article-install-unpacked-extension"
+            }
+          ]
+        },
+        {
+          "p": "它也有做不到的事："
+        },
+        {
+          "ul": [
+            "**手機 App 用不到**：瀏覽器的擴充功能管不到 Pinterest 的 App，手機上請用前兩個方法。",
+            "**可能會漏**：Pinterest 改版或換了廣告的標示方式，就可能有廣告沒被認出來，要等擴充功能更新。",
+            "**可能閃一下**：剛載入的廣告，偶爾會短暫留下空位才補上。"
+          ]
+        },
+        {
+          "h": "三種做法比一比"
+        },
+        {
+          "table": {
+            "head": [
+              "做法",
+              "能擋多少",
+              "手機 App",
+              "要裝東西嗎"
+            ],
+            "rows": [
+              [
+                "隱藏 Pin",
+                "一次一則",
+                "可以",
+                "不用"
+              ],
+              [
+                "封鎖廣告客戶",
+                "一次一家",
+                "可以",
+                "不用"
+              ],
+              [
+                "擴充功能",
+                "認得出來的都會藏",
+                "不行",
+                "要"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "挑擋廣告工具，先看權限"
+        },
+        {
+          "p": "擋廣告的擴充功能要能讀取和更改網頁內容才能運作，所以要特別留意它可以碰哪些網站。只想處理 Pinterest，就不需要給它「所有網站」的權限。"
+        },
+        {
+          "p": "在 Chrome 打開「管理擴充功能」，按「**詳細資料**」，就能查看並調整它能存取哪些網站。Pinterest Ad Blocker 只會在 Pinterest 的網域執行，另外只用到儲存設定的 `storage` 權限。"
+        },
+        {
+          "sources": [
+            {
+              "label": "Pinterest 說明：廣告",
+              "url": "https://help.pinterest.com/zh-hant/article/promoted-pins"
+            },
+            {
+              "label": "Pinterest 說明：使用者承諾（隱藏 Pin 的步驟）",
+              "url": "https://help.pinterest.com/zh-hant/article/review-the-pinner-promise"
+            },
+            {
+              "label": "Pinterest 說明：封鎖或解除封鎖某人",
+              "url": "https://help.pinterest.com/zh-hant/article/block-or-unblock-someone"
+            },
+            {
+              "label": "Pinterest 說明：管理隱私權與資料設定",
+              "url": "https://help.pinterest.com/zh-hant/article/your-privacy-and-data-settings"
+            },
+            {
+              "label": "Pinterest 說明：調整推薦內容",
+              "url": "https://help.pinterest.com/zh-hant/article/tune-your-home-feed"
+            },
+            {
+              "label": "Chrome 線上應用程式商店說明：安裝及管理擴充功能",
+              "url": "https://support.google.com/chrome_webstore/answer/2664769?hl=zh-Hant"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
